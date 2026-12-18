@@ -60,7 +60,7 @@ See the exact ordered headers and per-field diagnostics for [A1](../data/evidenc
 
 ## Physical source mapping
 
-The [physical column inventory](DATABASE_SCHEMA.md#column-inventory) supersedes conceptual field groups for Phase 03. It specifies types, optional fields and shared columns. The [migration SQL](../backend/alembic/versions/0001_hospitality.sql) defines exact PK, FK, uniqueness, status and check rules. The mappings below are intake contracts. No loader exists yet.
+The [physical column inventory](DATABASE_SCHEMA.md#column-inventory) supersedes conceptual field groups for Phase 03. It specifies types, optional fields and shared columns. The [migration SQL](../backend/alembic/versions/0001_hospitality.sql) defines exact PK, FK, uniqueness, status and check rules. The mappings below govern the [local adapters](ETL.md). Phase 04 refines the public candidates with the evidence-only mapping at the end.
 
 ### Ownership, coordinates and transformations
 
@@ -101,7 +101,7 @@ The [physical column inventory](DATABASE_SCHEMA.md#column-inventory) supersedes 
 
 ### Public columns and availability
 
-Use [A1 headers](../data/evidence/A1.profile.json) and [A2 headers](../data/evidence/A2.profile.json) as the exact source inventories. Existing inspection decisions remain in force. Staging and rejection below are requirements for Phase 04. Unresolved mandatory information blocks canonical promotion.
+Use [A1 headers](../data/evidence/A1.profile.json) and [A2 headers](../data/evidence/A2.profile.json) as the exact source inventories. The following Phase 03 candidates explain the evidence required for future promotion. Use the [implemented mapping](#implemented-public-evidence-mapping) for Phase 04. Unresolved mandatory information blocks promotion to sales.
 
 | Public CSV | Target and withheld fields |
 |---|---|
@@ -113,3 +113,16 @@ Use [A1 headers](../data/evidence/A1.profile.json) and [A2 headers](../data/evid
 | data_preprocessed | DEMAND_DATE → daily_demand.business_date. Each of CALAMARI, FISCH, GARNELEN, HAEHNCHEN, KOEFTE, LAMM and STEAK identifies a product by its header, and its value → servings. Use the documented single-site release context, one distinct source key per date and product, with shared input coordinate. TOTAL, TOTAL_FISCHPROD and TOTAL_FLEISCH are checks only. Ignore the unnamed index and all remaining 281 predictor columns. Preserve missing dates as gaps. |
 
 Zero is a measured value. A null customer denotes anonymous activity. A null monetary or time field is unavailable until supported by evidence. Coverage and registry limitations distinguish unknown from inapplicable. A missing observation has no row. Rejected or quarantined records retain coordinates and reasons without contributing canonical facts. Public currency, timezone, fabricated customers, placeholder dishes and imputed sales have no defaults.
+
+## Implemented public evidence mapping
+
+This supersedes provisional A1 sales targets. All public fields are identified by header. All imported observations have one source coordinate. An outlet or product derived from repeated evidence points to its first qualifying coordinate. Origin, contributor credits, publisher and license remain on the release.
+
+| Source | Stored representation | Limit |
+|---|---|---|
+| Receipt | Store_Num as outlet key and label. Receipt_ID as receipt_observation.source_key. Date to observed_on. Start_Time and End_Time to started and ended. Return and Drive_Thru to raw flags. Sub_Total, Discount_Amt, Tax, Total to nominal decimal controls. item_rows counts linked occurrences before quarantine. | Check_Num repeats, Discount_Type lacks classification and staff fields are private. No status or currency assumptions. |
+| Item_on_receipt | Receipt_ID resolves the parent. Inv_Num to menu_code on an exact menu match. Count, Price and Sales_Total to source_count, source_price and source_total. Source key is record position within the immutable file. | Cost fields lack historical basis. Invalid extension or negative price blocks the observation. Every occurrence retains its coordinate. |
+| Menu_item, Ingredient, Ing_in_item | Inv_Num and Ingredient_ID support lookups. Validate Quantity and Unit for diagnostic flags. Keep row identity and issue only. | Descriptions, classifications, size, Unit_Amt and other attributes cannot prove a dish, food material or effective recipe. |
+| A2 | Calendar date and seven named servings columns as above. The source's single outlet and the seven product headers become reference rows. | No observed weather, total, calendar encoding or lag is a forecast input here. |
+
+B source keys are per-table decimal strings. Validated contiguous B IDs give deterministic dataset-local bigint IDs. The same number in another table or dataset carries no shared identity. Null source references stay null. Each B purchase maps to a document and line with the same origin. Reconciled simultaneous production and final disposition establish closed_at. No earlier availability is assumed.

@@ -4,6 +4,10 @@ Each row is a distinct acceptance obligation. A–J are functional. N covers gov
 
 Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scoped foundation. N06 covers environment setup and Compose, with a real PostgreSQL 17 application-role query verified in Windows PowerShell. N07 covers local configuration, redaction and CORS. N08 covers automated checks and CI configuration, with host and restricted-shell results recorded separately and the formatting correction verified by Foundation run 4. N09 covers the two service contracts. Chrome verified connected, unavailable and restored states in one Windows run. PostgreSQL restarted automatically and readiness returned to 200. Fresh-machine verification under N06 is deferred to Phase 12. The Phase 01 results are historical.
 
+## Phase 04 local ETL evidence
+
+[Run report](PHASE_04_REPORT.md) and [operating guide](ETL.md). I03 adds the approved source readers and paired template preview. I04 and I05 add schema checks, coordinates and issue summaries. I06 covers scoped identity, true repeated occurrences, conflicting keys and replay. I07 covers transactional load, history, recovery and automated fault tests. I08 supplies a revision change only. HTTP, UI, end-user authorization, actual analytical refresh and derived artifacts remain open. N01–N09 remain partial where they span later work. Operational and financial checks provide import evidence only. Windows full verification returned exit 0 with 141 backend tests, six web tests, all four scoped imports/replays, reconciliation and seven measured plans. Phase 04 technical acceptance is 34/34; broader requirement rows retain their existing Partial or Planned status where appropriate. Manual publication and CI remain pending.
+
 ## Phase 03 storage evidence
 
 [Database report](PHASE_03_REPORT.md) and [test procedure](TESTING.md#database-verification-on-windows) record the frozen DDL comparison and the successful PostgreSQL 17.12 host execution. C01 adds ingredient, supplier and unit relations. I07 adds source coordinates, receipt and audit metadata and scoped transaction handling. N03 adds composite foreign keys and forced policies. The supplied Windows run passed all 99 tests, including the migrated catalog, numeric and temporal round trips, scope reuse, invalid references, role restrictions and rollback. All three remain Partial for later CRUD, import promotion and cross-path service work.
@@ -100,12 +104,12 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 |---|---|---|---|---|---|---|---|
 | I01 | Public dataset acquisition and profiling | 02 | A1 and A2 manifests | Source profiles | Verified checksums, mapping and field evidence or explicit unresolved source gate | Compare publisher and local evidence | Verified |
 | I02 | Deterministic relational simulation | 02 | Seed, calendar and configuration | Python generator | Reproducible linked orders, events, stock, customers, waste and expenses | Repeat hashes, vary seed and check invariants | Verified |
-| I03 | CSV and Excel intake | 04,05,10 | CSV and XLSX files | Staging readers | Equivalent encodings of the same records normalize identically | Paired format and bad workbook tests | Planned |
-| I04 | Schema validation and preview | 04,05,10 | Typed staged rows | Validation service | Preview shows sample and counts without business changes | Bad types, missing headers and preview-only test | Planned |
-| I05 | Invalid-record reporting | 04,05,10 | File, sheet, row and field | Issue store | Actionable redacted error for each failing record, blocked commit | Multi-error and sensitive-cell tests | Planned |
-| I06 | Deduplication and idempotency | 04,05,10 | File and row hashes, stable keys | Identity resolver | Same content no-ops, conflicting same key rejected, legitimate repeat dishes retained | Rename, reorder, overlap and concurrency tests | Planned |
+| I03 | CSV and Excel intake | 04,05,10 | CSV and XLSX files | Staging readers | Equivalent encodings of the same records normalize identically | Paired format and bad workbook tests | Partial |
+| I04 | Schema validation and preview | 04,05,10 | Typed staged rows | Validation service | Preview shows sample and counts without business changes | Bad types, missing headers and preview-only test | Partial |
+| I05 | Invalid-record reporting | 04,05,10 | File, sheet, row and field | Issue store | Actionable redacted error for each failing record, blocked commit | Multi-error and sensitive-cell tests | Partial |
+| I06 | Deduplication and idempotency | 04,05,10 | File and row hashes, stable keys | Identity resolver | Same content no-ops, conflicting same key rejected, legitimate repeat dishes retained | Rename, reorder, overlap and concurrency tests | Partial |
 | I07 | Transactional persistence and history | 03,04,05,10 | Batch, audit and revision | Promotion transaction | Commit survives restart, failed batch leaves no facts and an audit trail | Fault injection, replay and restart | Partial |
-| I08 | Analytical refresh | 04,05,08,10,11 | Revisions and run status | Invalidation and reporting | Changed commit updates reads and flags stale derived results | Import delta then compare old and new scopes | Planned |
+| I08 | Analytical refresh | 04,05,08,10,11 | Revisions and run status | Invalidation and reporting | Changed commit updates reads and flags stale derived results | Import delta then compare old and new scopes | Partial |
 
 ## J · Reporting
 

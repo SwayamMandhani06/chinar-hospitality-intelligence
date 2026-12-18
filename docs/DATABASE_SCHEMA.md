@@ -1,6 +1,6 @@
 # PostgreSQL storage contract
 
-Revision `0001_hospitality` starts at Alembic base. [Frozen DDL](../backend/alembic/versions/0001_hospitality.sql) gives exact PostgreSQL types, keys, nullability, named constraints and index definitions. [Role and policy operations](../backend/alembic/versions/0001_hospitality.py) run in the same transaction. [Models](../backend/app/models/__init__.py) register all 37 tables. See [source mappings](DATA_DICTIONARY.md#physical-source-mapping), [migration instructions](TESTING.md#database-verification-on-windows) and [evidence](PHASE_03_REPORT.md). The Alembic version table is outside the business inventory.
+Revision `0001_hospitality` starts at Alembic base. [Frozen DDL](../backend/alembic/versions/0001_hospitality.sql) gives exact PostgreSQL types, keys, nullability, named constraints and index definitions. [Role and policy operations](../backend/alembic/versions/0001_hospitality.py) run in the same transaction. [Models](../backend/app/models/__init__.py) now register 39 tables including the two added in revision 0002_observations. See [source mappings](DATA_DICTIONARY.md#physical-source-mapping), [migration instructions](TESTING.md#database-verification-on-windows) and [evidence](PHASE_03_REPORT.md). The Alembic version table is outside the business inventory.
 
 ## Ownership and lineage
 
@@ -144,3 +144,14 @@ The inventory below groups common fields once. A question mark denotes a nullabl
 | `movement` F | `outlet_id` BIGINT, `ingredient_id` BIGINT, `lot_id` BIGINT, `effective_at` TIMESTAMPTZ, `kind` TEXT, `signed_qty` NUMERIC(24, 9), `batch_id` BIGINT?, `reversal_of` BIGINT? |
 | `adjustment` F | `movement_id` BIGINT, `movement_kind` TEXT, `reason` TEXT |
 | `waste` F | `occurred_at` TIMESTAMPTZ, `movement_id` BIGINT?, `movement_kind` TEXT?, `batch_id` BIGINT?, `qty` NUMERIC(24, 9), `unit` TEXT, `reason` TEXT, `cost_numerator` BIGINT?, `cost_denominator` BIGINT? |
+
+## Revision 0002_observations
+
+[Migration](../backend/alembic/versions/0002_observations.py) and [frozen DDL](../backend/alembic/versions/0002_observations.sql) append two evidence tables. Revision 0001 is unchanged. A receipt has no verified fulfilment status. An observed SKU alone cannot establish a saleable dish or an order line. Requiring the operational keys would force invented values. Both new tables inherit F metadata above, restricted source links and forced release_scope policies. Runtime gets SELECT and INSERT only. The reporting login receives neither. No operational constraint, KPI definition or speculative index changed.
+
+| Table | Required columns beyond F | Checks |
+|---|---|---|
+| receipt_observation | outlet_id bigint, observed_on date, started and ended time, return_flag and drive_thru boolean, subtotal, discount, tax and total numeric(20,6), item_rows bigint | Scoped outlet, nonnegative occurrence count and exact source extension after header concession and tax |
+| item_observation | receipt_id bigint, menu_code text, source_count bigint, source_price and source_total numeric(20,6) | Scoped receipt observation, positive count, nonnegative price and exact extension |
+
+The receipt occurrence count includes source items placed in quarantine. Money-like fields preserve source magnitudes only. Unknown denomination, return semantics, unproven status and partial coverage block financial use. See [full-scale measurements](PHASE_04_REPORT.md).

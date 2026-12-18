@@ -30,7 +30,11 @@ Next.js listens on loopback port 3001 and FastAPI on 8001. Compose maps 127.0.0.
 
 The [schema](DATABASE_SCHEMA.md) and Alembic revision add release metadata, import lineage, operational tables and independent daily observations. [Scoped sessions](../backend/app/database.py) wrap one explicit transaction. A bound transaction-local setting limits reads and writes by dataset and expires at commit or rollback. The API still runs only the two probes and does not create or upgrade any schema. Test provisioning uses an isolated database. Normal operation never needs a bootstrap or migration connection.
 
-The following import, reporting, command and authorization flows are design contracts for later phases. Only storage prerequisites have been implemented.
+## Phase 04 local transaction
+
+The [ETL package](../backend/app/etl) implements release checks, adapters, local dry runs, validated COPY spools, atomic insertion, audit, replay and post-load comparisons. Each promotion uses two connections, one for the locked transaction and one for durable attempt metadata. An advisory lock serializes writers before acquiring the row lock. Failure recording runs after rollback. A1 observations cannot enter the sales ledger. Later business APIs, HTTP preview tokens, reporting and interactive authorization remain design contracts.
+
+The local command validates fresh input while holding its transaction lock. No cross-request token is issued or trusted. The multi-request protocol below describes the later API. See [operating limits and recovery](ETL.md).
 
 ## Responsibilities and boundaries
 

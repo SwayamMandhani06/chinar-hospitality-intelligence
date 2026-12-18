@@ -1,5 +1,11 @@
 # Phase record · Chinar Intelligence
 
+## 18 December 2026 · Phase 04 local ingestion
+
+**TECHNICAL PASS — 34/34. Manual publication approved; pending execution.** The user confirmed Phase 03 publication and authorized Phase 04 only. GitHub main archive 8af196d1f8e174468924eb8530e1c8a7d97968c3 matches [Foundation checks 6](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50334798387), which passed. Older entries describe their respective checkpoints.
+
+The [technical report](PHASE_04_REPORT.md) contains the reviewed change list, source and persisted counts, exceptions, migration results, recovery checks, timing evidence, limitations and 34 acceptance items. The [ETL guide](ETL.md) covers the approved sources and operator procedure. The final Linux regression passed 141 backend tests, six frontend tests, the production build and a healthy live browser scenario. The supplied Windows PowerShell 5.1 full run returned exit 0: PostgreSQL 17.12, 141 backend tests, six web tests, live Chrome, both migration comparisons, Compose, lint/build and Git checks passed. All four isolated imports and replays passed; seven full-scale query plans are recorded in the report. Criteria 28 and 30 are resolved. No publication or automatic migration of the user's development database. Phase 05 is unauthorized.
+
 ## 18 December 2026 · Phase 03 database implementation
 
 **PASS. All 28 Phase 03 technical criteria met on 18 December 2026.** The user approved only Phase 03 and permanently assigned Git publication to the user. The user reports successfully running the Phase 02 publication procedure. The initial checkout was clean on main at feaf94a37d4ece1f77856915d304067f1a3ee192, matching the cached tracking ref. GitHub DNS failed. No remote hash or new CI result is independently confirmed.

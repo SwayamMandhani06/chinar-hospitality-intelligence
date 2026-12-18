@@ -77,6 +77,11 @@ def disposable():
                     db, sql.Identifier(cfg.db_user)
                 )
             )
+        admin.execute(
+            sql.SQL("GRANT TEMP ON DATABASE {} TO {}").format(
+                db, sql.Identifier(roles["runtime"].db_user)
+            )
+        )
         with psycopg.connect(
             host=settings.db_host,
             port=settings.db_port,

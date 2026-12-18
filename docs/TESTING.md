@@ -37,7 +37,7 @@ git diff --cached --check
 git check-ignore .env frontend/.env.local tmp/wheels/example.whl .venv/Scripts/python.exe frontend/node_modules/example frontend/.next/BUILD_ID
 ~~~
 
-Expect one head, 0001_hospitality. Offline SQL rendering does not connect. The full suite provisions an isolated database for migration tests. To isolate the unit suite use `& $py -m pytest backend -q -m "not integration"`. The integration test uses Settings and the application login on 127.0.0.1:5433, mapped to container port 5432. It checks readiness, the actual database, current role, server major version and administrative privileges.
+Expect one head, 0002_observations, after 0001_hospitality. Offline SQL rendering does not connect. The full suite provisions an isolated database for migration tests. To isolate the unit suite use `& $py -m pytest backend -q -m "not integration"`. The integration test uses Settings and the application login on 127.0.0.1:5433, mapped to container port 5432. It checks readiness, the actual database, current role, server major version and administrative privileges.
 
 The launch option starts the development API on 8001 and production UI on 3001, checks the OpenAPI title and paths, and closes its own child processes on exit. Omit the option if both Chinar servers already run. With bundled Chromium installed, omit the Chrome channel setting.
 
@@ -147,3 +147,24 @@ try {
 ~~~
 
 No startup create_all, implicit import or automatic downgrade. The migration expects PostgreSQL 17's default public schema permissions. Do not run on shared or unrelated databases.
+
+## Local ETL verification
+
+Use [the consolidated procedure](ETL.md#verify-without-changing-development-data). The new [script](../scripts/verify_etl.ps1) installs the requirements overlay, checks Node and Python, checks the intended input roots, runs the complete Phase 03 regression script and then the isolated loader. A missing manifest stops verification. Routine CI installs the overlay, checks the CLI and runs the full pytest suite including synthetic A1 and A2, generated small B, concurrency, interrupted writes, quarantine, scope cleanup, replay and source tampering. Full datasets remain local.
+
+For independent reproduction in an already configured environment with the database running, use these commands from the root.
+
+~~~powershell
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$previous = $env:PYTHONPATH
+try {
+    $env:PYTHONPATH = "$PWD;$PWD\backend"
+    $result = 'data\profiles\etl-' + [guid]::NewGuid().ToString('N')
+    & $py backend\tests\verify_imports.py --output $result --full
+    if ($LASTEXITCODE -ne 0) { throw 'ETL verification failed' }
+} finally {
+    $env:PYTHONPATH = $previous
+}
+~~~
+
+The [run report](PHASE_04_REPORT.md) records the successful Windows host verification separately from the earlier isolated Linux measurements. The Windows full run returned exit 0, with 141 backend tests and one non-blocking Starlette TestClient/httpx deprecation warning. All tests use temporary databases except the existing connectivity probe. The DDL owner runs ANALYZE for the full workload, then the restricted runtime obtains seven EXPLAIN ANALYZE plans with buffers. Query timings depend on data, hardware, cache state and concurrency.

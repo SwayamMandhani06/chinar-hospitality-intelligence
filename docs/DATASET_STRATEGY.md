@@ -63,3 +63,7 @@ Use the permanent banner **Simulated hospitality operations · not Chinar record
 6. Close each day with stock, batch, payment entitlement, guest, expense and reference checks. Persist the seed, configuration, code revision, dependency digest and content checksums. Repeat identical inputs to prove determinism. Change the seed to prove variation without breaking constraints.
 
 B uses the same validated ingestion path as A. It never fills gaps in A, trains a public-source model or contributes to public totals. Select only one release for any chart, customer population, model, report or export. Display source kind and revision even on unavailable states.
+
+## ETL acceptance boundary
+
+The [operating guide](ETL.md) defines the immutable release policy. Both B profiles require exact pinned inventories and independent accounting validation. Never union profiles or repair a failing simulation. A1 supplies evidence only, including incomplete receipts and unresolved occurrences. Its source flags do not establish order status or credit treatment. A2 contributes observed product-days only. The [run report](PHASE_04_REPORT.md) separates source counts, quarantine, issues and physical targets.

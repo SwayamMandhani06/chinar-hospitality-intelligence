@@ -26,11 +26,11 @@ def test_frozen_schema_and_policies():
     configure_mappers()
     output = StringIO()
     cfg = Config(str(INI), output_buffer=output)
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["0001_hospitality"]
+    assert ScriptDirectory.from_config(cfg).get_heads() == ["0002_observations"]
     command.upgrade(cfg, "head", sql=True)
     upgrade = normalized(output.getvalue())
     tables = Base.metadata.sorted_tables
-    assert len(tables) == len(Base.registry.mappers) == 37
+    assert len(tables) == len(Base.registry.mappers) == 39
     assert upgrade.count("CREATE TABLE ") == len(tables) + 1  # includes alembic_version
     for table in tables:
         for ddl in [CreateTable(table), *(CreateIndex(i) for i in table.indexes)]:
@@ -51,7 +51,11 @@ def test_frozen_schema_and_policies():
     reverse = StringIO()
     command.downgrade(Config(str(INI), output_buffer=reverse), "head:base", sql=True)
     drops = [line for line in reverse.getvalue().splitlines() if line.startswith("DROP TABLE ")]
-    assert drops == [f"DROP TABLE {table.name};" for table in reversed(tables)] + [
+    added = ["receipt_observation", "item_observation"]
+    migration_order = [t for t in tables if t.name not in added] + [
+        Base.metadata.tables[n] for n in added
+    ]
+    assert drops == [f"DROP TABLE {table.name};" for table in reversed(migration_order)] + [
         "DROP TABLE alembic_version;"
     ]
 

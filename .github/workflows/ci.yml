@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements*.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -33,14 +33,15 @@ jobs:
           python scripts/setup_env.py
           docker compose config --quiet
           docker compose up -d --wait postgres
-      - name: Check API and live database
+      - name: Check API, ETL and live database
         working-directory: backend
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-etl.txt
           python -m pip check
           python -m ruff check . ../scripts
           python -m alembic heads
           python -m alembic upgrade head --sql > /dev/null
+          (cd .. && python -m scripts.etl --help)
           # Includes a disposable PostgreSQL migration cycle, drift checks and integrity tests.
           python -m pytest -q --capture=tee-sys
       - name: Check web client

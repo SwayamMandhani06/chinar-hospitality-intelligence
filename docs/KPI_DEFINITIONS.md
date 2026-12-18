@@ -64,3 +64,7 @@ Reconcile at full precision. One split ticket remains one order. An event order 
 ## Phase 02 application notes
 
 Definitions remain unchanged. B sales and expenses use integer paise. Food lot rates are milli-paise per base unit. Multiply quantities before allocating and keep exact fractions through K07, K13 and K34. Sum the numerator/denominator values per loss, never denominators. Round final INR only. The terminal stock snapshot checks K14 and contributes no movement. B purchasing is a simulator heuristic, separate from K16 and K24 recommendations. A1 header arithmetic alone cannot establish K03 or K07. A2 supports observed-date K29 by product only, with incomplete windows flagged.
+
+## Import controls
+
+Phase 04 compares stored B line gross, concessions, tax and posted credits with exact source controls. The net control is K01 less discounts and posted credits for the entire imported scenario. No tax, quote or event total enters it. Direct and overhead expenses remain separate from stock adjustments. Issues consume inventory once, raw loss links to its posting and prepared discard draws only on produced portions. Validation uses the original waste fraction. A1 nominal controls and A2 servings do not supply revenue. These are consistency checks only. No application reporting view is implemented.

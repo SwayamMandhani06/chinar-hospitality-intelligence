@@ -4,9 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 03 database implementation passed technical verification on Windows.** Manual Git publication and CI confirmation remain pending. See the [database report](docs/PHASE_03_REPORT.md), [physical schema](docs/DATABASE_SCHEMA.md) and [isolated test instructions](docs/TESTING.md#database-verification-on-windows). The first Alembic revision defines 37 scoped tables. The API does not run migrations at startup.
+**Phase 04 adds a local, release-scoped ETL service (34/34 technical criteria passed; manual publication pending).** See the [operating guide](docs/ETL.md), [technical report and gates](docs/PHASE_04_REPORT.md), [data sources](data/README.md) and [39-table schema](docs/DATABASE_SCHEMA.md). The HTTP service still exposes only health and readiness. It never migrates or imports at startup.
 
-Phase 02 passed all 21 technical checks. The [completion report](docs/PHASE_02_REPORT.md) records the measured source profiles and simulation checks. Use the [dataset guide](data/README.md) for acquisition, reproduction and validation. The application still exposes only the Phase 01 health and readiness checks. No business records have been loaded. No production import or Phase 04 work has started.
+Use the configured project environment with Windows PowerShell 5.1. Run `.\scripts\verify_etl.ps1` for small-profile verification or add `-Full` for both simulated profiles, the two pinned public sources and the query workload. Verification uses disposable databases. Existing demonstration data stays in place.
 
 The intended demonstration follows an import from source rows to a persisted change, a reconciled dashboard and a report. Public restaurant observations and simulated hospitality operations will always be labelled separately. Neither represents Chinar's records.
 
@@ -14,7 +14,7 @@ The intended demonstration follows an import from source rows to a persisted cha
 
 Use a normal PowerShell terminal in the project root. The following commands require Python 3.12, Node 24 with npm, Git and Docker Desktop with its Linux engine running. Check `docker info` for a Server section. If the engine pipe is missing, open Docker Desktop from Start and wait for the engine to run. If startup fails, review Docker Desktop's diagnostics before changing system settings. Network access to PyPI, npm, Docker Hub and the Playwright browser distribution is required for a fresh install.
 
-For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For this configured checkout, skip cloning and dependency installation. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
+For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For an existing Phase 03 checkout, skip cloning. The Phase 04 verification script installs the updated Python requirements. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
 
 ~~~powershell
 Set-Location D:\Projects\chinar-hospitality-intelligence
@@ -23,7 +23,7 @@ node --version
 docker info
 python -m venv .venv
 python scripts\setup_env.py
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-etl.txt
 .\.venv\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend ci
 Push-Location frontend

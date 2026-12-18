@@ -87,3 +87,10 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 - D15 keeps current menu prices separate from immutable line prices. A completed catering ticket references a delivered event for the same outlet and date. Multiple bills can refer to that event. K03 still comes only from eligible lines.
 - D16 uses one frozen PostgreSQL migration with typed ORM metadata and separate offline and live drift tests. No extension, trigger, new dependency or KPI change. [Physical mapping](DATA_DICTIONARY.md#physical-source-mapping) records omitted conceptual structures.
 - D17 assigns manual staging, commit and push exclusively to the user after technical approval. This overrides the historical Git handoff from earlier phases. No publication script before approval.
+
+## ETL decisions on 18 December 2026
+
+- D18 freezes one immutable initial business revision per approved release. Input metadata and hashes bind the mapping. Corrections require a separately reviewed release. A1 has one atomic disposition per source occurrence including withheld evidence. No partial operational promotion is allowed.
+- D19 adds two scoped observation relations because A1 lacks a safe required status and line identity. Preserving evidence separately prevents accidental revenue attribution.
+- D20 uses transaction-local COPY staging with regular constrained inserts, a release lock and a separate attempt receipt. The client streams data in bounded blocks. Expensive full runs remain opt-in.
+- D21 keeps the original generator dependency fingerprint stable. The ETL overlay pins defusedxml for a limited value-only workbook reader. No arbitrary upload route or workbook execution.
