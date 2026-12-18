@@ -159,7 +159,9 @@ if __name__ == "__main__":
         "--launch", action="store_true", help="Start temporary API and built UI"
     )
     parser.add_argument(
-        "--verify-only", action="store_true", help="Check healthy services without stopping anything"
+        "--verify-only",
+        action="store_true",
+        help="Check healthy services without stopping anything",
     )
     args = parser.parse_args()
     if args.launch:
