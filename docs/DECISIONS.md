@@ -71,7 +71,7 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 | 03–07 | Developer | Confirm movement history and event cost attribution. With incomplete inputs suppress actual profitability and stock valuation. |
 | 08–09 | Analyst | Freeze eligibility thresholds and selection rules before looking at holdout outcomes. Permit baseline or no segmentation. |
 | 11–13 | Student | Confirm Desktop availability and whether remote access is needed. Default to offline files and local review. |
-| Each gate | Codex and user | Codex verifies the work, updates traceability and checks Git synchronization. Stop for explicit user approval before the next phase. |
+| Each gate | Codex and user | Codex verifies changes, updates traceability and reviews Git read-only. The user handles publication through PowerShell. Require successful publication, CI and separate authorization before further work. |
 | After 12, before 13 | Antigravity and Codex | Complete the independent audit after integration and system testing, resolve blocking findings and verify fixes before deployment. Earlier investigations are optional. |
 
 ## Phase 02 decisions on 18 December 2026
@@ -79,3 +79,11 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 - D10 selects two independently pinned Mendeley releases. A1 supports structural investigation with incomplete line linkage. A2 supports a separate servings benchmark. Keep staff columns restricted and all raw and generated records out of Git. Retain aggregate inspection evidence and attribution. See the [source review](PHASE_02_REPORT.md).
 - D11 uses standard-library Python, deterministic streams, local CSVs and JSON evidence. No new package or ML framework. Freeze [scenario assumptions](../data/README.md) for this release. Data IDs include a digest of generator source, configuration and version. Record the tested Git base separately from the approved publication commit.
 - D12 preserves lot costing and exact rational disposition of batch value. One-line purchasing and one-bill events simplify this offline exercise. No architecture or KPI definition changed. Physical representation remains a separate decision.
+
+## Database decisions on 18 December 2026
+
+- D13 keeps the release identifier from each manifest as text. Composite keys and forced row policies cover metadata and facts. The application selects one authorized scope per transaction. The offline owner manages the registry and grants. A dedicated reader has no write rights. See [security boundaries](SECURITY_AND_PRIVACY.md).
+- D14 stores a purchase document with one or more lines and each receipt as a lot. An opening lot has no purchase line. Movements carry a lot and signed base quantity. Closing observations are reconciliation inputs. There is no independent stock balance. Raw and prepared waste retain exact cost fractions.
+- D15 keeps current menu prices separate from immutable line prices. A completed catering ticket references a delivered event for the same outlet and date. Multiple bills can refer to that event. K03 still comes only from eligible lines.
+- D16 uses one frozen PostgreSQL migration with typed ORM metadata and separate offline and live drift tests. No extension, trigger, new dependency or KPI change. [Physical mapping](DATA_DICTIONARY.md#physical-source-mapping) records omitted conceptual structures.
+- D17 assigns manual staging, commit and push exclusively to the user after technical approval. This overrides the historical Git handoff from earlier phases. No publication script before approval.

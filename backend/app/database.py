@@ -1,4 +1,8 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session
 
 from .config import Settings
 
@@ -19,3 +23,16 @@ def open_engine(settings: Settings) -> Engine:
 def probe(engine: Engine) -> bool:
     with engine.connect() as connection:
         return connection.scalar(text("SELECT 1")) == 1
+
+
+@contextmanager
+def scoped_session(engine: Engine, dataset_id: str) -> Iterator[Session]:
+    """The caller must authorize the dataset before entering this transaction."""
+    if not dataset_id.strip():
+        raise ValueError("A dataset is required")
+    with Session(engine, autobegin=False) as session, session.begin():
+        session.execute(
+            text("SELECT set_config('chinar.dataset_id', :scope, true)"),
+            {"scope": dataset_id},
+        )
+        yield session

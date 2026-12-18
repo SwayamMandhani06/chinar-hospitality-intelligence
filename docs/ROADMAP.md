@@ -1,6 +1,6 @@
 # Approval-gated development roadmap
 
-Each phase depends on the prior gate and explicit user approval. The verification column contains **planned checks**. Codex leads development, testing and verification. Apply the full [QA and Git procedure](../AGENTS.md) to every implementation phase, including automated tests, regression checks, acceptance criteria, fixes, reruns, documentation, traceability, staged review and verified publication. Stop after each phase and wait for explicit approval.
+Each phase depends on the prior gate and explicit user approval. The verification column contains **planned checks**. Codex leads development, testing and verification. Apply the full [QA and Git procedure](../AGENTS.md) to every implementation phase, including automated tests, regression checks, acceptance criteria, fixes, reruns, documentation, traceability, staged review and verified publication. Only the user stages, commits and pushes through Windows PowerShell after technical verification and approval. Codex performs read-only Git review and supplies the publication script. Stop until manual publication, successful CI and separate next-phase approval are confirmed.
 
 Antigravity may investigate difficult issues earlier. A comprehensive independent Antigravity audit is required after Phase 12 integration and system testing and before Phase 13 deployment. Record its findings separately and verify fixes before deployment. Routine phase gates require Codex verification.
 

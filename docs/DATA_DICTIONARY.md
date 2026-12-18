@@ -57,3 +57,59 @@ See the exact ordered headers and per-field diagnostics for [A1](../data/evidenc
 - Event contains booking, decision, service, quote and attendance. Event_menu carries planned dish portions. Reservation records the planned material quantity and terminal status. Consumed closes the plan on delivery, releasing any difference. Only issues measure actual use. Expense links transport to events and keeps overhead separate.
 - Purchase references policy. Lot records received quantities and cost, with no purchase for opening stock. Movement records signed base quantities and optional production batch. Adjustment explains shrinkage. Closing is a terminal control per policy.
 - Batch records actual output and total issue cost. Serving allocates to line. Waste links one movement or one batch. Its exact milli-paise value is cost_numerator divided by cost_denominator. Coverage records one outlet-day. Rejected records one unfilled dish request and reason.
+
+## Physical source mapping
+
+The [physical column inventory](DATABASE_SCHEMA.md#column-inventory) supersedes conceptual field groups for Phase 03. It specifies types, optional fields and shared columns. The [migration SQL](../backend/alembic/versions/0001_hospitality.sql) defines exact PK, FK, uniqueness, status and check rules. The mappings below are intake contracts. No loader exists yet.
+
+### Ownership, coordinates and transformations
+
+- Use manifest dataset_id verbatim for dataset and all its records. Map name, source_type, version, schema_version, license, currency, units, limitations and timezone directly when present. Map public source_url to source_ref and authors, publisher, DOI and supplied notices to attribution. For B use the immutable scenario ID for source_ref, config.seed for seed, generator_sha256 for generator_hash and the canonical configuration digest for config_hash. Map acquired_at or generated_at to source_at. Keep the manifest digest and external version independent of the committed revision counter. An unpopulated registry starts at revision zero. Assign the first verified business revision only on promotion.
+- Each B CSV contributes dataset_id and id plus the columns below. Preserve id as text in source_key within that table. Resolve parent IDs by dataset and source key to internal id. Generate independent bigint IDs without assuming global uniqueness or using them as features. For records split across tables, keep the original source key and coordinate on each. Use stable namespaced business keys for later inputs. Resolve same-minute movement ties in original order.
+- Each attempt carries a mapping version, actor, base revision and ordered manifest digest. Map file name, position, byte count, format and SHA-256 to source_file. Record file, sheet when applicable, 1-based position, row digest, normalized business key and outcome in source_row. Attach a redacted field and issue code to the coordinate for validation errors. Keep no raw row payload. Facts inherit revision, recording clock, optional availability and one originating coordinate or command.
+- Below, identical names map directly. **P** means integer paise divided by 100. **M** means integer milli-paise divided by 100,000. Both produce major-unit decimals. Parent names map to their scoped internal IDs. Times use the B source timezone. Do not infer earlier availability from the final state.
+
+| B CSV | Physical target and column mapping | Requirement support |
+|---|---|---|
+| outlet | outlet · name, timezone from release | A02 |
+| unit | unit · symbol | C01, N05 |
+| category | category · name | B02 |
+| dish | dish · name, category → category_id, unit_price P, serving_unit portion | B02, G05 |
+| ingredient | ingredient · name, unit → unit_id, material_kind food for the simulated recipe materials | C01 |
+| supplier | supplier · code | C01 |
+| customer | customer · alias → pseudonym | F01 |
+| recipe | recipe · dish → dish_id, valid_from, yield_qty → yield_portions, open end | C04 |
+| part | recipe_part · recipe, ingredient, unit → corresponding IDs, qty → input_qty | C04 |
+| policy | stock_policy · outlet, ingredient, supplier → IDs, pack → pack_qty, safety → safety_qty, lead_days, valid_from from scenario start. review_days unavailable | C05 |
+| event | event · outlet and customer → IDs, booked → booking_date, decided → decision_date, service → service_date, kind → event_type, expected and actual → guest counts, status, quote P | D01–D03 |
+| event_menu | event_menu · event and dish → IDs, portions → planned_portions | D04 |
+| reservation | reservation · event and ingredient → IDs, qty → reserved_qty, status | D04 |
+| coverage | coverage · outlet → outlet_id, day → business_date, state, promotion as whole percent, family service and segment all. Cite scenario evidence. Separate evidence required for other families | N02, B04 |
+| orders | sales_order · id → ticket_key, outlet, customer and event → IDs. at → local_time, business_date and ordered_on, served_at only if fulfilled. channel → channel and restaurant or catering segment, status, billed_state from delivered event on completion. gross, discount, tax, amount_due P | B01, B03, B05, G01–G02 |
+| line | order_line · id → line_key, orders → order_id, dish → dish_id, outlet from ticket, qty, price → unit_price P, gross, discount and tax → corresponding amount columns P, cost_basis batch | B02, G01, G03 |
+| refund | refund · id → credit_key, line → line_id, posted → posted_at, amount P, status. No physical return inferred | B05 |
+| purchase | purchase · ordered → ordered_on, due → due_on, outlet and supplier via policy, state received only with matching lot. purchase_line · parent ID, line_no 1 for B, policy → policy_id with matching outlet, supplier and ingredient, qty → ordered_qty, cost → agreed_cost M | C02 |
+| lot | stock_lot · policy → policy_id and matching context, purchase → purchase_line_id via document and B line 1, null for opening. received → received_at and received_on, expiry → expiry_date, qty, cost → unit_cost M | C02, C06–C07 |
+| closing | closing_control · policy → policy_id, qty, as_of from final covered date. Reconcile only | C03, C06 |
+| movement | movement · lot → lot_id and matching outlet and ingredient, at → effective_at, kind, signed → signed_qty, batch → batch_id. Unit via ingredient and cost via lot | C03, C06 |
+| adjustment | adjustment · movement → movement_id, movement_kind from linked posting, reason | C03, G04 |
+| batch | prep_batch · recipe, outlet and event → IDs, dish via recipe, at → completed_at, prepared → prepared_portions, cost → food_cost M. Establish closure by reconciliation | E01, G03 |
+| serving | serving · batch and line → IDs with matching dish and outlet, qty → served_portions, served_at from B simultaneous production and service | E01 |
+| waste | waste · at → occurred_at, movement and batch → exclusive IDs, movement_kind raw only for linked postings, qty, unit, reason, cost_numerator and cost_denominator unchanged as a milli-paise fraction | E02–E03 |
+| expense | expense · outlet and event → IDs, day → incurred_on, kind, amount P. Transport links to the event | D02, G04 |
+| rejected | rejected · outlet and dish → IDs, at → requested_at, qty, reason. No sale or stock posting | H01, H02 |
+
+### Public columns and availability
+
+Use [A1 headers](../data/evidence/A1.profile.json) and [A2 headers](../data/evidence/A2.profile.json) as the exact source inventories. Existing inspection decisions remain in force. Staging and rejection below are requirements for Phase 04. Unresolved mandatory information blocks canonical promotion.
+
+| Public CSV | Target and withheld fields |
+|---|---|
+| Receipt | Store_Num → outlet.source_key, Receipt_ID → sales_order.ticket_key and scoped source_key, Date → candidate business_date subject to service evidence. Keep Start_Time and End_Time as source-local evidence until the service clock is known. Check_Num alone is unsafe. Hold Return, Drive_Thru and Discount_Type for classification. Hold Sub_Total, Discount_Amt, Tax and Total for reconciliation without asserting canonical gross, status, tax, currency or credits. Exclude Server_Name, Server_Title, Cashier_Name and Cashier_Title at first use. |
+| Item_on_receipt | Receipt_ID → candidate order_id, Inv_Num → dish_id only on verified match. Preserve every file position. Count → candidate qty. Price and Sales_Total require price, concession and gross evidence. Withhold Food_Cost and Cost_Total from actual_food_cost. Quarantine negative, conflicting, ambiguous and unmatched records. No deduplication by value. |
+| Menu_item | Inv_Num → dish.source_key, Item_Description → name, Cat_ID and Cat_Description → category key and name only after classification. Size, Sub_Cat_ID and Sub_Cat_Description stay source evidence. Withhold coupons, bundles and ambiguous units. |
+| Ingredient | Ingredient_ID → ingredient.source_key, Description → name only when food classification and base unit are proven. No packaging assumptions. |
+| Ing_in_item | Inv_Num and Ingredient_ID are candidate dish and material lookups. Hold Quantity, Unit and Unit_Amt until yield, units, direction and positive quantities are verified. Do not fabricate recipes. |
+| data_preprocessed | DEMAND_DATE → daily_demand.business_date. Each of CALAMARI, FISCH, GARNELEN, HAEHNCHEN, KOEFTE, LAMM and STEAK identifies a product by its header, and its value → servings. Use the documented single-site release context, one distinct source key per date and product, with shared input coordinate. TOTAL, TOTAL_FISCHPROD and TOTAL_FLEISCH are checks only. Ignore the unnamed index and all remaining 281 predictor columns. Preserve missing dates as gaps. |
+
+Zero is a measured value. A null customer denotes anonymous activity. A null monetary or time field is unavailable until supported by evidence. Coverage and registry limitations distinguish unknown from inapplicable. A missing observation has no row. Rejected or quarantined records retain coordinates and reasons without contributing canonical facts. Public currency, timezone, fabricated customers, placeholder dishes and imputed sales have no defaults.

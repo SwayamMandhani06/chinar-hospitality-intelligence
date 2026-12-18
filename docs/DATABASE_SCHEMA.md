@@ -1,71 +1,146 @@
-# Logical database design
+# PostgreSQL storage contract
 
-Proposed PostgreSQL model for Phase 03. These are entity contracts, with no DDL or migrations. The [dictionary](DATA_DICTIONARY.md) defines fields, signs and optionality. Names are internal, independent of any source headers.
+Revision `0001_hospitality` starts at Alembic base. [Frozen DDL](../backend/alembic/versions/0001_hospitality.sql) gives exact PostgreSQL types, keys, nullability, named constraints and index definitions. [Role and policy operations](../backend/alembic/versions/0001_hospitality.py) run in the same transaction. [Models](../backend/app/models/__init__.py) register all 37 tables. See [source mappings](DATA_DICTIONARY.md#physical-source-mapping), [migration instructions](TESTING.md#database-verification-on-windows) and [evidence](PHASE_03_REPORT.md). The Alembic version table is outside the business inventory.
 
-## Key and time conventions
+## Ownership and lineage
 
-The registry uses dataset_id as its primary key. Every scoped entity below carries dataset_id plus its own id as composite primary key. All references include dataset_id, including nullable relationships, provenance and run output. Enforce natural uniqueness within scope in addition to surrogate IDs. Source keys are preserved as text. Where a file lacks stable line identity require verified disambiguation or reject overlapping reimports. Use restricted deletes. Immutable facts retain source_row_id or command_id, recorded_at, effective business date and creation revision. Amendments link prior facts and preserve audit history.
+The dataset primary key is the manifest's text dataset_id. A unique source type, reference and version identify a release. Use the simulation configuration identity as its reference so different scenarios cannot collide. Each other table has primary key (dataset_id, id) and a restricted foreign key to the registry. Every parent reference includes dataset_id, including credits, optional commands, provenance and reversals. Additional matching columns ensure compatible outlet, product, material, unit and posting type. Supporting UNIQUE constraints that extend a primary key are required as exact composite FK targets.
+
+Each business row has a table-local source_key unique in its dataset, an internal bigint id and exactly one source_row_id or command_id. Several facts can trace to one input. Where several source rows contribute, retain separate typed parent facts and references. A new many-to-one mapping without a suitable parent requires a reviewed linkage migration. Do not discard competing origins. A manifest may have many failed attempts but only one committed receipt per release. Duplicate row contents can occupy distinct file positions. CSV rows with a null sheet still have unique coordinates.
+
+## Entity relationships
+
+Diagrams show stored relationships by domain. Common dataset, source and command links are explained above. A child count of zero is permitted by the keys. Completion and conservation checks apply separately.
 
 ```mermaid
 erDiagram
-    DATASET ||--o{ IMPORT_BATCH : receives
-    IMPORT_BATCH ||--o{ SOURCE_ROW : validates
-    OUTLET ||--o{ SALES_ORDER : serves
-    CUSTOMER o|--o{ SALES_ORDER : places
-    EVENT o|--o{ SALES_ORDER : billed
-    SALES_ORDER ||--o{ ORDER_LINE : contains
-    DISH ||--o{ ORDER_LINE : sold
-    ORDER_LINE ||--o{ REFUND : credits
-    DISH ||--o{ RECIPE : versions
-    RECIPE ||--|{ RECIPE_PART : includes
-    INGREDIENT ||--o{ RECIPE_PART : requires
+    dataset ||--o{ dataset_access : grants
+    dataset ||--o{ import_batch : receives
+    import_batch ||--o{ source_file : lists
+    source_file ||--o{ source_row : locates
+    source_row ||--o{ issue : flags
+    dataset ||--o{ command : scopes
+    command o|--o{ audit_entry : records
+    import_batch o|--o{ audit_entry : records
 ```
 
 ```mermaid
 erDiagram
-    SUPPLIER ||--o{ PURCHASE : supplies
-    PURCHASE ||--|{ PURCHASE_LINE : requests
-    PURCHASE_LINE o|--o{ STOCK_LOT : receives
-    INGREDIENT ||--o{ STOCK_LOT : identifies
-    STOCK_LOT ||--|{ MOVEMENT : posts
-    PREP_BATCH o|--o{ MOVEMENT : consumes
-    PREP_BATCH ||--o{ SERVING : yields
-    ORDER_LINE ||--o{ SERVING : fulfills
-    PREP_BATCH o|--o{ WASTE : discards
-    EVENT o|--o{ PREP_BATCH : commissions
+    outlet ||--o{ coverage : documents
+    outlet ||--o{ daily_demand : observes
+    dish ||--o{ daily_demand : measures
+    category o|--o{ dish : groups
+    outlet ||--o{ sales_order : serves
+    customer o|--o{ sales_order : places
+    event o|--o{ sales_order : bills
+    sales_order ||--o{ order_line : contains
+    dish ||--o{ order_line : identifies
+    order_line ||--o{ refund : credits
+    order_line ||--o{ serving : receives
+    prep_batch ||--o{ serving : supplies
+    outlet ||--o{ rejected : records
+    dish ||--o{ rejected : requested
 ```
 
-## Entities, grain and constraints
+```mermaid
+erDiagram
+    customer o|--o{ event : books
+    outlet ||--o{ event : hosts
+    event ||--o{ event_menu : plans
+    dish ||--o{ event_menu : lists
+    event ||--o{ reservation : reserves
+    ingredient ||--o{ reservation : needs
+    event o|--o{ expense : incurs
+    outlet ||--o{ expense : charges
+    expense o|--o| expense : reverses
+    event o|--o{ prep_batch : commissions
+    outlet ||--o{ prep_batch : prepares
+    dish ||--o{ recipe : versions
+    recipe ||--o{ prep_batch : produces
+    recipe ||--o{ recipe_part : requires
+    ingredient ||--o{ recipe_part : measures
+    unit ||--o{ ingredient : defines
+```
 
-| Entities | Grain and business keys | Integrity and use |
-|---|---|---|
-| dataset, dataset_access | One immutable source version or simulation scenario, one principal grant per scope | Kind public or simulated, unique namespace and release, current revision, explicit role. A1 and A2 are separate public namespaces. |
-| import_batch, source_file, source_row, issue | Attempt, file in attempt, sheet and row in file, validation finding | File hashes, mapping digest, row digest, normalized key, outcome and lineage. Unique committed manifest per dataset. Many input rows may link to one fact through fact_source. |
-| command, audit_entry, coverage | One scoped request key, one action log, one outlet/segment/day/measure-family assertion | Bind request to payload and response. Preserve failures separately. Distinguish complete, partial, closed and unknown periods. |
-| outlet, category, dish, customer | One source location, classification, menu SKU and pseudonymous person | Scope-unique codes. Dish references category when known. Prevent coupon codes becoming dishes. Keep dated classifications if changes occur. |
-| sales_order, order_line, refund | One verified outlet ticket, one sale line per ticket and source position, one posted credit allocation per line and credit key | Composite ticket key includes business date and terminal when needed. Completed orders require fulfilled lines. Cancelled orders may have no lines. A refund references its original line and cannot exceed remaining consideration. |
-| daily_demand, weather_observation | One outlet, product and date observation, one station and observation time per weather variable | Independent benchmark facts without synthetic tickets. No mixing daily facts and rolled-up orders for one target. Weather joins need verified station and availability. |
-| event, event_menu | One booking per outlet and external event key, one dish plan per event | State, guests and service date. Several orders can bill one delivered event. Catering orders require an event in simulation. A quote is never a sale. |
-| ingredient, recipe, recipe_part, unit_conversion | One material, one dated dish yield version, one ingredient per version, one approved material conversion per unit pair and validity period | No overlapping active recipes for a dish. Positive yields, quantities and conversion factors. Keep packaging distinct. |
-| supplier, purchase, purchase_line | One supplier, one purchase document, one ordered item per line number | Outlet and supplier on header. Track expected delivery, remaining quantities and actual receipts separately. |
-| stock_lot, movement, stock_policy, reservation | One received or opening lot, one signed posting, one dated outlet/ingredient policy, one active event-ingredient allocation | Receipt references purchase line unless opening. Enforce unique posting per originating action and lot split. Lock and verify nonnegative stock. Do not reserve the same requirement twice. |
-| prep_batch, serving, waste | One completed production run, one batch-to-line allocation, one loss per lot or batch and incident key | Raw waste references a unique negative movement. Prepared waste references a batch instead. Sum of served and discarded portions cannot exceed yield. Closing stock of prepared food must reconcile. |
-| expense, cost_allocation | One incurred expense, one documented assignment of an expense to a scope | Classify direct event versus overhead. Sum allocations to source amount exactly. Preserve unallocated scope, forbid food purchases or ledger losses as duplicate expenses. |
-| model_run, fold_score, prediction | One model fit or validation run, one fold/series/model/horizon, one run/series/target date/horizon | Track input and evaluation revision, training and forecast dates, failure state, baselines, sufficient statistics, artifact digest. |
-| customer_snapshot, segment_assignment, report_snapshot | One customer per as-of window, one customer per segmentation run, one frozen export manifest per filter hash and revision | Store window and scope, features, cluster diagnostics, metric version, snapshot digest, source label and generation time. |
+```mermaid
+erDiagram
+    outlet ||--o{ stock_policy : manages
+    ingredient ||--o{ stock_policy : governs
+    supplier ||--o{ stock_policy : supplies
+    stock_policy ||--o{ closing_control : reconciles
+    outlet ||--o{ purchase : orders
+    supplier ||--o{ purchase : fulfills
+    purchase ||--o{ purchase_line : contains
+    stock_policy ||--o{ purchase_line : specifies
+    stock_policy ||--o{ stock_lot : identifies
+    purchase_line o|--o{ stock_lot : receives
+    stock_lot ||--o{ movement : posts
+    movement o|--o| movement : reverses
+    prep_batch o|--o{ movement : consumes
+    movement ||--o| adjustment : explains
+    movement o|--o| waste : loses
+    prep_batch o|--o{ waste : discards
+```
 
-## Derived grains and checks
+## Precision and dates
 
-Use typed lineage links with scoped foreign keys for each supported fact type. Keep explicit order date separate from service date. A cancelled ticket may have zero lines, but the completed state requires at least one fulfilled line. On completion verify that any existing serving allocations plus newly posted ones match each prepared dish quantity exactly. Enforce unique source allocation keys, cap allocation at both batch and line capacity, and reject a second posting for the same fulfilment. Historical sources without production records may use the verified line-cost basis or leave cost unavailable.
+- Money and lot rates use NUMERIC(20,6) in the dataset's documented major currency. Base quantities use NUMERIC(24,9). Servings, counts, guests, exact fraction components and whole promotion percentages are bigint. Promotion is bounded from 0 through 100. Numeric checks exclude NaN. PostgreSQL can round surplus scale on assignment. Intake must reject excess precision before binding, use Decimal and preserve exact fractions through allocation. Unknown denomination disables money outputs. Mixed denominations require separate reviewed scopes.
+- B ticket and expense amounts divide by 100, lot, purchase and batch costs by 100,000. The original waste fraction is milli-paise, with a positive denominator. Derive major units only after division at adequate precision. Use half-up final minor-unit rounding and stable largest-remainder allocation as defined in the [KPI contract](KPI_DEFINITIONS.md). Order amount_due includes tax before credits. Revenue excludes tax. Header controls, quotes and menu prices never replace transaction lines.
+- Preserve service, ordering, decision, expiry, receipt, purchase and coverage dates as local DATE. Store proven instants as TIMESTAMPTZ and source timezone on the registry or outlet. Keep a local TIME without offset separately on tickets. B uses Asia/Kolkata, including the 23:30 credit time. A1 clocks have no established offset or overnight interpretation. A2 dates are calendar observations. Keep unavailable instants null or withhold the record where required. Do not derive a business date by truncating a UTC instant. available_at records knowability, recorded_at the database clock.
 
-- sales_line aggregates refund allocations before joining to fulfilled lines. order_totals collapses by ticket. daily_sales aggregates from the correct grain. A payment table is unnecessary unless tender reconciliation becomes a requirement. Never join split tenders into sales lines.
-- lot_balance sums signed quantities through a cutoff. daily_stock_value includes inactive days with a proven opening. batch_cost totals issue values once. served_cost allocates from batches to lines. waste_cost values raw and prepared loss separately.
-- event_result combines billed lines, served food, attributed losses and direct expenses after each has been grouped by event. customer_window uses qualified ticket totals. The same sale contributes once to consolidated results.
-- For simple public sources use only supported entities. Documented actual line food costs may substitute for serving allocations, with an exclusive cost_basis per line. Incompatible definitions disable consolidated food cost.
-- Suggested indexes include scoped outlet/date/status on orders, scoped order on lines, scoped line/posting time on refunds, scoped lot/time on movements, scoped customer/date on orders and scoped revision/status on runs. Validate with execution plans on measured volumes. Enforce cross-row sums inside the locked transaction and run independent reconciliation checks.
+## Integrity boundaries
 
-## Phase 02 evidence for logical refinement
+- The database checks statuses, signs, positive quantities, ordered intervals, nonnegative charges, arithmetic when known, recipe base unit and the exclusive basis for actual line cost. Multiple credits may reference one original line. Completed catering tickets must identify a delivered event matching outlet and service date. Multiple distinct bills are legal. Event expenses are direct or overhead by classification. Positive expense reversals reference a single original and subtract in K33.
+- Opening and receipt movements are positive with one intake per lot. Issues and raw losses are negative. Adjustments and reversals are signed nonzero. Issues require a batch and occur once per batch and lot. A reversal must target the same lot. Lot to purchase line and batch to serving to line provide procurement and ticket lineage. A raw loss references one unique raw posting. Prepared waste has only a batch and whole portions. Closing controls and reservations never post stock.
+- Later writers must lock the scoped dataset, check revision, serialize competing writes and reconcile before promotion. Enforce status transitions, recipe interval non-overlap, direct costs, credit timing and cumulative caps, line and batch capacities, event identity, receipt terms, reversal signs and magnitudes, disposition completeness and source availability. Reject incorrect lot units, duplicate logical actions, unbalanced loss values, missing adjustment explanations and use after expiry. Replay signed stock in (effective_at, id) order per lot, preserve same-time source sequence, prevent negative prefixes and reject unsafe backdating. No row CHECK pretends to verify other rows. No triggers.
+- Source evidence does not justify transfers, independent balance tables, tender facts, separate discount tables, unit conversions, weather, cost allocation splits or model and reporting outputs yet. Add reviewed structures when their inputs and owning phases require them. Existing discount allocations, direct expense links, base units and reversal links support the current data without duplicate facts.
 
-The [field map](DATA_DICTIONARY.md) separates source evidence from eligible facts. Keep the A1 receipt code verbatim. Outlet, date and check number collide. The item file lacks a reliable line key. Keep file hash and row position for lineage and block overlapping changes until disambiguated. A2 uses the release's single-site context with date and product column. Never mint tickets for it.
+## Index strategy
 
-For B only, the flat scenario files compress a single-line purchase into one header with policy identifying outlet, supplier and material. A linked stock lot records its single full receipt. Rejected requests and terminal balances are evidence of unfilled demand and closing reconciliation. Neither posts stock. One line per batch and one bill per delivered event are fixture constraints. Retain general allocation and multibill capability in the design. Consider a scoped rejection fact and a closing control record at schema review. No DDL, database migration or change to the KPI contract is enacted.
+Primary and natural keys start with the scope on business tables. The ticket key covers outlet and day. A separate day index handles all-outlet windows. Customer and event lookups exclude null links. Order and line keys support drill-down. Dish history, credit time, service dates, batch allocations, receipt links, waste time and issue coordinates have explicit indexes. File and row uniqueness cover batch traversal. Partial unique indexes guard committed manifests, active reservations, intake, split issues and reversals.
+
+Movement history follows dataset, outlet, ingredient, time and id. The lot path uses dataset, lot, time and id. These support bounded chronological retrieval with stable ties. Measure write cost and size with real ingestion before adding or removing indexes. No partitioning, derived balance or materialized view. The [plan test](../backend/tests/test_storage.py) prints EXPLAIN ANALYZE with buffers on 5,004 synthetic postings. The Windows host run used ix_movement_history, returned 25 rows with 7 shared buffer hits, and measured 0.040 ms execution and 0.236 ms planning time. This bounded synthetic test does not establish full ledger performance. Full ledger evaluation belongs after authorized ingestion.
+
+## Column inventory
+
+The inventory below groups common fields once. A question mark denotes a nullable column. All other columns are required. Every table except dataset includes dataset_id TEXT and id BIGINT. Tables marked F additionally include source_key TEXT, source_row_id BIGINT?, command_id BIGINT?, revision BIGINT, recorded_at TIMESTAMPTZ and available_at TIMESTAMPTZ?. All tables use scoped keys as described above. See the DDL for exact composite targets and constraints.
+
+| Table | Additional columns |
+|---|---|
+| `dataset` | `dataset_id` TEXT, `name` TEXT, `source_type` TEXT, `source_ref` TEXT, `version` TEXT, `schema_version` BIGINT, `license` TEXT, `attribution` TEXT?, `manifest_hash` TEXT, `seed` BIGINT?, `generator_hash` TEXT?, `config_hash` TEXT?, `currency` TEXT?, `units` TEXT, `timezone` TEXT?, `limitations` TEXT?, `revision` BIGINT, `status` TEXT, `source_at` TIMESTAMPTZ?, `registered_at` TIMESTAMPTZ |
+| `command` | `actor` TEXT, `request_key` TEXT, `payload_hash` TEXT, `revision` BIGINT |
+| `dataset_access` | `principal` TEXT, `permission` TEXT |
+| `import_batch` | `manifest_hash` TEXT, `mapping_version` TEXT, `actor` TEXT, `base_revision` BIGINT, `committed_revision` BIGINT?, `started_at` TIMESTAMPTZ, `finished_at` TIMESTAMPTZ?, `status` TEXT |
+| `audit_entry` | `command_id` BIGINT?, `import_batch_id` BIGINT?, `actor` TEXT, `action` TEXT, `outcome` TEXT, `revision` BIGINT, `recorded_at` TIMESTAMPTZ |
+| `source_file` | `import_batch_id` BIGINT, `position` BIGINT, `file_name` TEXT, `sha256` TEXT, `size_bytes` BIGINT, `format` TEXT |
+| `source_row` | `source_file_id` BIGINT, `sheet` TEXT?, `row_number` BIGINT, `row_hash` TEXT, `business_key` TEXT?, `outcome` TEXT |
+| `category` F | `name` TEXT |
+| `customer` F | `pseudonym` TEXT |
+| `issue` | `source_row_id` BIGINT, `field` TEXT?, `error_code` TEXT, `severity` TEXT |
+| `outlet` F | `name` TEXT, `timezone` TEXT? |
+| `supplier` F | `code` TEXT |
+| `unit` F | `symbol` TEXT |
+| `coverage` F | `outlet_id` BIGINT, `business_date` DATE, `family` TEXT, `segment` TEXT, `state` TEXT, `evidence` TEXT, `promotion` BIGINT? |
+| `dish` F | `name` TEXT, `category_id` BIGINT?, `serving_unit` TEXT, `unit_price` NUMERIC(20, 6)? |
+| `event` F | `outlet_id` BIGINT, `customer_id` BIGINT?, `booking_date` DATE, `decision_date` DATE?, `service_date` DATE, `event_type` TEXT, `expected_guests` BIGINT, `actual_guests` BIGINT?, `status` TEXT, `quote` NUMERIC(20, 6)? |
+| `ingredient` F | `name` TEXT, `unit_id` BIGINT, `material_kind` TEXT |
+| `purchase` F | `outlet_id` BIGINT, `supplier_id` BIGINT, `ordered_on` DATE, `due_on` DATE?, `status` TEXT |
+| `daily_demand` F | `outlet_id` BIGINT, `dish_id` BIGINT, `business_date` DATE, `servings` BIGINT |
+| `event_menu` F | `event_id` BIGINT, `dish_id` BIGINT, `planned_portions` BIGINT |
+| `expense` F | `outlet_id` BIGINT, `incurred_on` DATE, `event_id` BIGINT?, `kind` TEXT, `amount` NUMERIC(20, 6), `reversal_of` BIGINT? |
+| `recipe` F | `dish_id` BIGINT, `valid_from` DATE, `valid_to` DATE?, `yield_portions` BIGINT |
+| `rejected` F | `outlet_id` BIGINT, `dish_id` BIGINT, `requested_at` TIMESTAMPTZ, `qty` BIGINT, `reason` TEXT |
+| `reservation` F | `event_id` BIGINT, `ingredient_id` BIGINT, `reserved_qty` NUMERIC(24, 9), `status` TEXT |
+| `sales_order` F | `outlet_id` BIGINT, `customer_id` BIGINT?, `event_id` BIGINT?, `billed_state` TEXT?, `ticket_key` TEXT, `business_date` DATE, `ordered_on` DATE?, `local_time` TIME?, `served_at` TIMESTAMPTZ?, `segment` TEXT?, `channel` TEXT?, `status` TEXT, `gross` NUMERIC(20, 6)?, `discount` NUMERIC(20, 6)?, `tax` NUMERIC(20, 6)?, `amount_due` NUMERIC(20, 6)? |
+| `stock_policy` F | `outlet_id` BIGINT, `ingredient_id` BIGINT, `supplier_id` BIGINT, `valid_from` DATE, `pack_qty` NUMERIC(24, 9), `safety_qty` NUMERIC(24, 9), `lead_days` BIGINT, `review_days` BIGINT? |
+| `closing_control` F | `policy_id` BIGINT, `as_of` DATE, `qty` NUMERIC(24, 9) |
+| `order_line` F | `order_id` BIGINT, `outlet_id` BIGINT, `line_key` TEXT, `dish_id` BIGINT, `qty` BIGINT, `unit_price` NUMERIC(20, 6)?, `gross_amount` NUMERIC(20, 6)?, `discount_amount` NUMERIC(20, 6)?, `tax_amount` NUMERIC(20, 6)?, `cost_basis` TEXT?, `actual_food_cost` NUMERIC(20, 6)? |
+| `prep_batch` F | `recipe_id` BIGINT, `dish_id` BIGINT, `outlet_id` BIGINT, `event_id` BIGINT?, `completed_at` TIMESTAMPTZ, `closed_at` TIMESTAMPTZ?, `prepared_portions` BIGINT, `food_cost` NUMERIC(20, 6)? |
+| `purchase_line` F | `purchase_id` BIGINT, `line_no` BIGINT, `policy_id` BIGINT, `outlet_id` BIGINT, `supplier_id` BIGINT, `ingredient_id` BIGINT, `ordered_qty` NUMERIC(24, 9), `agreed_cost` NUMERIC(20, 6)? |
+| `recipe_part` F | `recipe_id` BIGINT, `ingredient_id` BIGINT, `unit_id` BIGINT, `input_qty` NUMERIC(24, 9) |
+| `refund` F | `line_id` BIGINT, `credit_key` TEXT, `posted_at` TIMESTAMPTZ, `amount` NUMERIC(20, 6), `returned_qty` BIGINT?, `status` TEXT |
+| `serving` F | `batch_id` BIGINT, `line_id` BIGINT, `outlet_id` BIGINT, `dish_id` BIGINT, `served_at` TIMESTAMPTZ, `served_portions` BIGINT |
+| `stock_lot` F | `policy_id` BIGINT, `outlet_id` BIGINT, `ingredient_id` BIGINT, `supplier_id` BIGINT, `purchase_line_id` BIGINT?, `received_on` DATE, `received_at` TIMESTAMPTZ, `expiry_date` DATE?, `qty` NUMERIC(24, 9), `unit_cost` NUMERIC(20, 6)? |
+| `movement` F | `outlet_id` BIGINT, `ingredient_id` BIGINT, `lot_id` BIGINT, `effective_at` TIMESTAMPTZ, `kind` TEXT, `signed_qty` NUMERIC(24, 9), `batch_id` BIGINT?, `reversal_of` BIGINT? |
+| `adjustment` F | `movement_id` BIGINT, `movement_kind` TEXT, `reason` TEXT |
+| `waste` F | `occurred_at` TIMESTAMPTZ, `movement_id` BIGINT?, `movement_kind` TEXT?, `batch_id` BIGINT?, `qty` NUMERIC(24, 9), `unit` TEXT, `reason` TEXT, `cost_numerator` BIGINT?, `cost_denominator` BIGINT? |

@@ -2,6 +2,10 @@
 
 The [Phase 02 evidence](PHASE_02_REPORT.md) supersedes the early candidate review below. Six pinned originals were acquired and inspected on 18 December 2026. Keep A1 for transaction quality and linkage analysis and A2 for independent observed-date demand experiments. Block full A1 revenue, menu and COGS mappings. Use the [scenario guide](../data/README.md) for the actual simulation parameters and the [field map](DATA_DICTIONARY.md) for accepted and rejected mappings. The releases have never been combined or imported.
 
+## Database compatibility
+
+[Physical mappings](DATA_DICTIONARY.md#physical-source-mapping) retain the exact release keys. A1 denomination, offset, status, cost and coverage remain unverified. Preserve one source coordinate per occurrence, omit staff and tender information, quarantine invalid or unresolved links and block promotion when required evidence fails. A2 has seven product counts per observed date, including true zeros. Leave the five missing dates absent and exclude outcome-derived and weather features. The two B scenarios have separate keys even with the same generator version and seed. No files were changed or loaded in Phase 03.
+
 ## Historical planning review
 
 Reviewed 18 December 2026. This is a metadata and hosted preview review. No local acquisition, full-file profiling or import has been performed. Source statements, observed previews and future verification are distinguished below. All candidates are independent of Chinar.

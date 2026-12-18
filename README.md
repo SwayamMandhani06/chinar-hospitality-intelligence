@@ -4,7 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 02 passed all 21 technical checks and publication is approved.** The [completion report](docs/PHASE_02_REPORT.md) records the measured source profiles and simulation checks. Use the [dataset guide](data/README.md) for acquisition, reproduction and validation. The application still exposes only the Phase 01 health and readiness checks. No business records have been loaded. Phase 03 still requires separate approval.
+**Phase 03 database implementation passed technical verification on Windows.** Manual Git publication and CI confirmation remain pending. See the [database report](docs/PHASE_03_REPORT.md), [physical schema](docs/DATABASE_SCHEMA.md) and [isolated test instructions](docs/TESTING.md#database-verification-on-windows). The first Alembic revision defines 37 scoped tables. The API does not run migrations at startup.
+
+Phase 02 passed all 21 technical checks. The [completion report](docs/PHASE_02_REPORT.md) records the measured source profiles and simulation checks. Use the [dataset guide](data/README.md) for acquisition, reproduction and validation. The application still exposes only the Phase 01 health and readiness checks. No business records have been loaded. No production import or Phase 04 work has started.
 
 The intended demonstration follows an import from source rows to a persisted change, a reconciled dashboard and a report. Public restaurant observations and simulated hospitality operations will always be labelled separately. Neither represents Chinar's records.
 
@@ -87,4 +89,4 @@ The roadmap describes the intended sequence. The phase record describes work act
 
 ## Development workflow
 
-Codex handles development, automated tests, regression checks and verification at each approved phase. Antigravity can investigate difficult issues earlier and conducts the comprehensive independent audit after integration and system testing, before deployment. Update status and traceability, review staged changes and stop for explicit approval. Phase 02 remote CI requires verification against the published commit. Follow the [Git and QA rules](AGENTS.md) and disclose any incomplete checks or push failures.
+Codex handles development, automated tests, regression checks and verification at each approved phase. Antigravity can investigate difficult issues earlier and conducts the comprehensive independent audit after integration and system testing, before deployment. Codex inspects Git read-only and reviews all proposed files. After technical verification and explicit approval, Codex supplies one PowerShell script with a reviewed path list. Only the user stages, reviews the staged diff, commits and pushes. Confirm the live commit and successful CI before authorizing another phase. Follow the [Git and QA rules](AGENTS.md) and disclose any incomplete checks or push failures.

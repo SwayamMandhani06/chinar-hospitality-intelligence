@@ -4,6 +4,12 @@ Each row is a distinct acceptance obligation. A–J are functional. N covers gov
 
 Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scoped foundation. N06 covers environment setup and Compose, with a real PostgreSQL 17 application-role query verified in Windows PowerShell. N07 covers local configuration, redaction and CORS. N08 covers automated checks and CI configuration, with host and restricted-shell results recorded separately and the formatting correction verified by Foundation run 4. N09 covers the two service contracts. Chrome verified connected, unavailable and restored states in one Windows run. PostgreSQL restarted automatically and readiness returned to 200. Fresh-machine verification under N06 is deferred to Phase 12. The Phase 01 results are historical.
 
+## Phase 03 storage evidence
+
+[Database report](PHASE_03_REPORT.md) and [test procedure](TESTING.md#database-verification-on-windows) record the frozen DDL comparison and the successful PostgreSQL 17.12 host execution. C01 adds ingredient, supplier and unit relations. I07 adds source coordinates, receipt and audit metadata and scoped transaction handling. N03 adds composite foreign keys and forced policies. The supplied Windows run passed all 99 tests, including the migrated catalog, numeric and temporal round trips, scope reuse, invalid references, role restrictions and rollback. All three remain Partial for later CRUD, import promotion and cross-path service work.
+
+N01 records manual Git responsibility and the stop gate. N02 adds the release registry. N05 adds exact monetary and quantity types and optional currency. N06 adds isolated migrations. N07 adds restricted roles and scoped sessions. N08 adds passing host integration tests and CI configuration awaiting publication. N09 adds successful model-to-database comparison and migration round trip. All remain Partial. B, C02–C07, D, E, F, G and H have storage support only. I03–I06 and I08 still require ingestion services. No new business outcome is Verified.
+
 ## Phase 02 evidence
 
 [I01 and I02 evidence](PHASE_02_REPORT.md) covers the pinned A1 and A2 originals, per-column profiles, B manifests, ledger replay and deterministic repeat. Both dataset requirements are verified within this scope. No business module, persistence, modelling or reporting requirement is closed. N01 remains partial under the explicit stop after approved Git finalization. N02 and N05 now cover release metadata, time, units and unavailable public currency. Windows host evidence clears the N06 and N08 live regression blocker. Both remain partial for later environment and audit obligations. N07 includes staff suppression and ignored originals. N09 adds only the offline contract. No cross-path isolation claim under N03.
@@ -31,7 +37,7 @@ Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scop
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| C01 | Ingredient and supplier management | 03,07,10 | Material codes, base units, suppliers | Master data API | Create and retrieve valid scoped records, reject duplicate keys | CRUD and isolation tests | Planned |
+| C01 | Ingredient and supplier management | 03,07,10 | Material codes, base units, suppliers | Master data API | Create and retrieve valid scoped records, reject duplicate keys | CRUD and isolation tests | Partial |
 | C02 | Purchases and stock receipts | 07,10 | Purchase lines, lots, prices | Receiving service | Partial receipts update remaining supply and one ledger entry per lot | Replay delivery and reconcile | Planned |
 | C03 | Consumption and adjustments | 07,10 | Issues, reasons and reversals | Stock ledger | K14 and K23 tie to opening and movement history, impossible negatives blocked | Concurrent issue and rollback test | Planned |
 | C04 | Recipe requirements | 07,10 | Yield, versions, units | Recipe service | K31 uses exactly one valid version per dish and date | Boundary and incompatible-unit tests | Planned |
@@ -98,7 +104,7 @@ Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scop
 | I04 | Schema validation and preview | 04,05,10 | Typed staged rows | Validation service | Preview shows sample and counts without business changes | Bad types, missing headers and preview-only test | Planned |
 | I05 | Invalid-record reporting | 04,05,10 | File, sheet, row and field | Issue store | Actionable redacted error for each failing record, blocked commit | Multi-error and sensitive-cell tests | Planned |
 | I06 | Deduplication and idempotency | 04,05,10 | File and row hashes, stable keys | Identity resolver | Same content no-ops, conflicting same key rejected, legitimate repeat dishes retained | Rename, reorder, overlap and concurrency tests | Planned |
-| I07 | Transactional persistence and history | 03,04,05,10 | Batch, audit and revision | Promotion transaction | Commit survives restart, failed batch leaves no facts and an audit trail | Fault injection, replay and restart | Planned |
+| I07 | Transactional persistence and history | 03,04,05,10 | Batch, audit and revision | Promotion transaction | Commit survives restart, failed batch leaves no facts and an audit trail | Fault injection, replay and restart | Partial |
 | I08 | Analytical refresh | 04,05,08,10,11 | Revisions and run status | Invalidation and reporting | Changed commit updates reads and flags stale derived results | Import delta then compare old and new scopes | Planned |
 
 ## J · Reporting
@@ -116,7 +122,7 @@ Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scop
 |---|---|---|---|---|---|---|---|
 | N01 | Original work and approval boundaries | 00–14 | Approval record and scoped files | Contributor protocol | No unrelated assets, implementation limited to approved phase | Inspect phase log, origins and changed files | Partial |
 | N02 | Truthful provenance and labelling | 02–14 | Release, seed, attribution and evidence | Catalogue and all outputs | Origin and revision remain visible, no simulated or public data claimed as company data | Inspect UI, run, download and demo | Partial |
-| N03 | Isolation across every path | 03–13 | Dataset grants, foreign keys and scopes | PostgreSQL policies and services | No mixed-source reads, writes, jobs, exports or cached responses | Adversarial cross-scope integration tests | Planned |
+| N03 | Isolation across every path | 03–13 | Dataset grants, foreign keys and scopes | PostgreSQL policies and services | No mixed-source reads, writes, jobs, exports or cached responses | Adversarial cross-scope integration tests | Partial |
 | N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Planned |
 | N05 | Currency and unit preservation | 02–12 | Currency evidence and conversions | Normalization and display | No unjustified conversion or aggregation of unlike units | Foreign, unknown and mixed unit tests | Partial |
 | N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Partial |

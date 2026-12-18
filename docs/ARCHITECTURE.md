@@ -24,7 +24,13 @@ flowchart TD
 
 The diagram above describes the target application. The current slice consists of a Next.js status page, two FastAPI checks and a Compose definition for PostgreSQL 17. Next.js and Uvicorn run on the host. Compose manages only the database, so no application container dependency is necessary. The API creates a lazy SQLAlchemy engine in its lifespan and disposes it on shutdown. Only readiness touches PostgreSQL. The browser requests both checks independently and requires explicit response contracts. Rechecking replaces previous results. A failed API connection cannot establish database failure.
 
-Next.js listens on loopback port 3001 and FastAPI on 8001. Compose maps 127.0.0.1:5433 to PostgreSQL port 5432 inside the container. A named volume keeps the database across Compose restarts. First boot provisions an application login without administrative powers. The owner password is separate. No hospitality migrations, data imports, domain endpoints or models are present. The Windows outage test verified that FastAPI stayed live and readiness recovered after the checker restarted PostgreSQL. See [setup](../README.md) and [test evidence](PHASE_STATUS.md).
+Next.js listens on loopback port 3001 and FastAPI on 8001. Compose maps 127.0.0.1:5433 to PostgreSQL port 5432 inside the container. A named volume keeps the database across Compose restarts. First boot provisions an application login without administrative powers. The owner password is separate. At the foundation checkpoint there were no hospitality migrations, imports, domain endpoints or models. The Windows outage test verified that FastAPI stayed live and readiness recovered after the checker restarted PostgreSQL. See [setup](../README.md) and [test evidence](PHASE_STATUS.md).
+
+## Phase 03 persistence boundary
+
+The [schema](DATABASE_SCHEMA.md) and Alembic revision add release metadata, import lineage, operational tables and independent daily observations. [Scoped sessions](../backend/app/database.py) wrap one explicit transaction. A bound transaction-local setting limits reads and writes by dataset and expires at commit or rollback. The API still runs only the two probes and does not create or upgrade any schema. Test provisioning uses an isolated database. Normal operation never needs a bootstrap or migration connection.
+
+The following import, reporting, command and authorization flows are design contracts for later phases. Only storage prerequisites have been implemented.
 
 ## Responsibilities and boundaries
 

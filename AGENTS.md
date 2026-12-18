@@ -35,9 +35,15 @@ Generated code or prose alone cannot pass a gate. Never turn an unrun check into
 
 ## Git workflow
 
+Codex owns implementation, testing, regression checks, documentation and technical verification. Only the user stages, commits and pushes, manually in Windows PowerShell. Codex may inspect Git read-only and must never run git add, git commit or git push. Never bypass filesystem or network controls, retry known restrictions repeatedly, relocate Git metadata or reinitialize the repository.
+
+Review every modified and untracked file, including ignored-material boundaries. After successful technical verification and explicit user approval, supply one consolidated, fail-fast PowerShell publication script. Run from the designated project root. Check main, the exact origin below and the live branch hash against the reviewed base before staging. Stop on any staged files, unexpected paths, conflicts or unexpected commits. Use an explicit reviewed allowlist, never blanket staging. Validate the staged file set, show the staged summary and full diff, and require user confirmation before committing. Keep workflow changes with the implementation.
+
+The following publication steps are for the user.
+
 - Keep a clean, professional history. Commit meaningful, logically related changes together. Never fabricate, backdate or artificially split commits.
 - Write short, natural, specific imperative subjects, preferably 3–8 words. Omit phase numbers, emojis, unnecessary prefixes and AI commentary. Examples include `Add project documentation` and `Fix inventory balance calculation`.
 - Check the branch, working tree, remote URL and remote history. Stop and report unexpected commits or conflicting files. Never force-push or rewrite history without explicit authorization.
 - Stage only intended paths. Never commit secrets, credentials, confidential records, raw or restricted datasets, dependency directories, model artifacts, generated build files or temporary files. Review safe examples, migrations, lockfiles and documentation for inclusion.
 - Before committing completed work, run the relevant verification and regression checks. Review `git diff --cached`, check for confidential material and run both `git diff --check` and `git diff --cached --check`. Fix issues and verify again before committing.
-- After each approved phase, push verified changes to [GitHub](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence) using `git push -u origin main`. Verify `git rev-parse main` against the live hash from `git ls-remote origin refs/heads/main`, check tracked files and confirm a clean working tree. Report failed or unverified pushes honestly. Never infer synchronization from a cached tracking ref.
+- After technical approval and staged review, push verified changes to [GitHub](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence) using `git push -u origin main`. Verify `git rev-parse main` against the live hash from `git ls-remote origin refs/heads/main`, check tracked files and confirm a clean working tree. Report failed or unverified pushes honestly. Never infer synchronization from a cached tracking ref. Show the GitHub Actions URL. Require evidence of successful manual publication and CI for that exact commit plus separate explicit authorization before the next phase.

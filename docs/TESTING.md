@@ -22,7 +22,7 @@ docker compose -p chinar-intelligence -f compose.yaml ps postgres
 & $py -m pip check
 & $py -m ruff check backend scripts
 & $py -m alembic -c backend\alembic.ini heads
-& $py -m alembic -c backend\alembic.ini current
+& $py -m alembic -c backend\alembic.ini upgrade head --sql > $null
 & $py -m pytest backend -q
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run typecheck
@@ -37,7 +37,7 @@ git diff --cached --check
 git check-ignore .env frontend/.env.local tmp/wheels/example.whl .venv/Scripts/python.exe frontend/node_modules/example frontend/.next/BUILD_ID
 ~~~
 
-No migrations exist yet. Alembic heads should be empty. Current checks the live connection without applying revisions. To isolate the unit suite use `& $py -m pytest backend -q -m "not integration"`. The integration test uses Settings and the application login on 127.0.0.1:5433, mapped to container port 5432. It checks readiness, the actual database, current role, server major version and administrative privileges.
+Expect one head, 0001_hospitality. Offline SQL rendering does not connect. The full suite provisions an isolated database for migration tests. To isolate the unit suite use `& $py -m pytest backend -q -m "not integration"`. The integration test uses Settings and the application login on 127.0.0.1:5433, mapped to container port 5432. It checks readiness, the actual database, current role, server major version and administrative privileges.
 
 The launch option starts the development API on 8001 and production UI on 3001, checks the OpenAPI title and paths, and closes its own child processes on exit. Omit the option if both Chinar servers already run. With bundled Chromium installed, omit the Chrome channel setting.
 
@@ -76,7 +76,7 @@ The following are hypothetical unit-test inputs only. They are neither demo data
 
 Use the project-local locked tools after their phases exist. Typical commands from the relevant package root are `python -m pytest -q`, `npx vitest run`, `npm run build` and `npx playwright test`. Run database tests against an isolated disposable target only. Never reset a user's working data. A skipped suite is unverified. A phase with no meaningful executable check cannot pass by generated content alone.
 
-Codex leads development, testing and verification throughout the project. For every phase record date, revision, changed IDs, configuration digest, commands and working directories, process exit codes, passed/failed/skipped counts, evidence path, defect, fix, rerun and remaining risk in [phase status](PHASE_STATUS.md). Update matrix rows accordingly. Automated tests, acceptance checks, regression testing and documentation remain mandatory. Review staged changes and verify the push under the [Git workflow](../AGENTS.md). Stop for explicit user approval before starting another phase.
+Codex leads development, testing and verification throughout the project. For every phase record date, revision, changed IDs, configuration digest, commands and working directories, process exit codes, passed/failed/skipped counts, evidence path, defect, fix, rerun and remaining risk in [phase status](PHASE_STATUS.md). Update matrix rows accordingly. Automated tests, acceptance checks, regression testing and documentation remain mandatory. Codex reviews every changed and new file read-only. After technical verification and approval the user performs staged review, commit and push under the [Git workflow](../AGENTS.md). Wait for publication, CI confirmation and separate phase approval.
 
 ## Independent audit
 
@@ -96,4 +96,54 @@ Push-Location backend
 Pop-Location
 ~~~
 
-The [current run record](PHASE_02_REPORT.md) records the restricted-shell readiness failure and the successful Windows host rerun with all 62 tests and the healthy Chrome scenario passing.
+The [Phase 02 run record](PHASE_02_REPORT.md) records the restricted-shell readiness failure and the successful Windows host rerun with all 62 tests and the healthy Chrome scenario passing.
+
+## Database verification on Windows
+
+Use a normal Windows PowerShell terminal with Docker Desktop running, the configured project environment and installed Chrome. Free ports 8001 and 3001 for temporary servers. Use the standard loopback Compose configuration and avoid shell overrides. The script stops on nonzero exit, does not induce an outage and leaves the project service running.
+
+~~~powershell
+Set-Location 'D:\Projects\chinar-hospitality-intelligence'
+.\scripts\verify_database.ps1
+~~~
+
+The [complete procedure](../scripts/verify_database.ps1) validates Compose, starts only the project postgres service, shows its status, runs pip check, the CI lint command, Alembic heads and the full pytest suite with live output. It then runs frontend lint, types, tests, build, Chrome verify-only and read-only Git checks. Retain the PostgreSQL version, migration comparisons, plan, pytest summary, browser result and exit codes. Share only sanitized errors if a command fails.
+
+The existing readiness test queries chinar_dev as chinar_app. The new fixture uses the existing local bootstrap credential only to create and clean up a randomly named chinar_test_ database and three temporary limited roles. A test owner creates tables in public. Application and reader tests connect with their own credentials. From an empty template, upgrade to head, run Alembic check, downgrade to base, verify only alembic_version remains, upgrade and check again. The downgrade guard requires the exact generated test name. Catalog assertions cover all model constraints, indexes and forced policies. Interrupted cleanup may leave a test database or roles. Investigate the exact run before cleanup. Never remove project volumes or run a development downgrade.
+
+The [Phase 03 Windows evidence](PHASE_03_REPORT.md#successful-windows-host-verification) records exit 0 for the complete script, all 99 backend tests, both migration comparisons, six web tests, and the healthy browser scenario. The development schema was left untouched.
+
+## Applying the schema separately
+
+The host verification above does not require a persistent owner or change the development schema. For an authorized new development database, provision roles once from the project root. Check existing roles first. Stop if names collide. Keep the owner password private and separate. The interactive psql password prompt avoids putting it in command history.
+
+~~~powershell
+docker compose -p chinar-intelligence -f compose.yaml exec postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d chinar_dev
+~~~
+
+~~~sql
+CREATE ROLE chinar_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE chinar_reader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+GRANT CONNECT ON DATABASE chinar_dev TO chinar_owner;
+GRANT CREATE ON SCHEMA public TO chinar_owner;
+\password chinar_owner
+\q
+~~~
+
+Run the following only when applying the approved migration. Use a separate PowerShell session and close it afterwards. Keep the API on the existing application login.
+
+~~~powershell
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$owner = Get-Credential -UserName chinar_owner -Message 'Migration login'
+try {
+    $env:CHINAR_OWNER_PASSWORD = $owner.GetNetworkCredential().Password
+    & $py -m alembic -c backend\alembic.ini upgrade head
+    if ($LASTEXITCODE -ne 0) { throw 'Upgrade failed' }
+    & $py -m alembic -c backend\alembic.ini check
+    if ($LASTEXITCODE -ne 0) { throw 'Schema comparison failed' }
+} finally {
+    Remove-Item Env:CHINAR_OWNER_PASSWORD -ErrorAction SilentlyContinue
+}
+~~~
+
+No startup create_all, implicit import or automatic downgrade. The migration expects PostgreSQL 17's default public schema permissions. Do not run on shared or unrelated databases.

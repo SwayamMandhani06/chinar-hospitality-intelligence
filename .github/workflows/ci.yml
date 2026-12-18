@@ -40,7 +40,9 @@ jobs:
           python -m pip check
           python -m ruff check . ../scripts
           python -m alembic heads
-          python -m pytest -q
+          python -m alembic upgrade head --sql > /dev/null
+          # Includes a disposable PostgreSQL migration cycle, drift checks and integrity tests.
+          python -m pytest -q --capture=tee-sys
       - name: Check web client
         working-directory: frontend
         run: |
