@@ -1,0 +1,32 @@
+{
+  "acquired_at": "2026-12-18T11:30:42.865041+00:00",
+  "authors": "Fabian Taigel",
+  "currency": null,
+  "dataset_id": "xv5kp6mxv7.1",
+  "date_coverage": [
+    "2013-10-04",
+    "2015-11-07"
+  ],
+  "doi": "10.17632/xv5kp6mxv7.1",
+  "files": {
+    "data_preprocessed.csv": {
+      "bytes": 962803,
+      "rows": 760,
+      "sha256": "eb7d66f029043e000016015666410ab0b6921d268b20c290a01b1c8949673e8b",
+      "url": "https://data.mendeley.com/public-files/datasets/xv5kp6mxv7/files/e5a09515-e549-472b-bf6c-93bd05c59f67/file_downloaded"
+    }
+  },
+  "intended": "Independent daily servings benchmark",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "limitations": "Single preprocessed site. Exclude supplied outcome and weather features.",
+  "name": "Restaurant Sales Data with Features",
+  "published": "2019-11-06",
+  "publisher": "Mendeley Data",
+  "redistribution": "Attribution and changes required. Project excludes all originals from Git.",
+  "revision": 1,
+  "schema_version": 1,
+  "source_type": "public",
+  "source_url": "https://data.mendeley.com/datasets/xv5kp6mxv7/1",
+  "units": "Servings. Other feature units unverified.",
+  "version": "1"
+}

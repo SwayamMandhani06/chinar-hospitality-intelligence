@@ -67,6 +67,10 @@ data/private/
 data/interim/
 data/processed/
 data/generated/
+data/profiles/
+data/incoming/
+data/**/*.csv
+data/**/*.zip
 datasets/raw/
 datasets/restricted/
 uploads/

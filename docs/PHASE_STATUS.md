@@ -1,5 +1,21 @@
 # Phase record · Chinar Intelligence
 
+## 18 December 2026 - Phase 02 dataset review
+
+**PASS. All 21 technical criteria met on 18 December 2026.** The attached Phase 02 brief authorized acquisition, profiling, deterministic simulation, verification and documentation. The user reviewed and explicitly approved committing and pushing the verified Phase 02 implementation on 18 December 2026. Phase 03 remains unauthorized. No import, migration, business service, dashboard, model or deployment. No new independent review. The post-Phase 12 audit remains mandatory.
+
+Started on clean main at b6331f4c9842ee2ab2a1615a7f483830553acd6a. The formatting correction is present. [Foundation run 4](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50283184313) succeeded on that commit. This result covers the old revision only. Live Git CLI comparison failed DNS resolution.
+
+The [completion report](PHASE_02_REPORT.md) contains the changed-file list, environment, commands, exit codes, defects, fixes, counts, checksums, privacy review, complete acceptance checklist and Windows PostgreSQL verification. [Reproduction](../data/README.md) uses the project Python environment. I01 and I02 verified. N01, N02, N05 through N09 remain partial. The restricted shell returned 503. The user's Windows PowerShell transcript resolves criterion 17. Compose reported healthy, all 62 backend tests passed in 7.06 s with one Starlette warning, and Chrome passed the healthy verify-only check in 4.5 s. The outage cycle was not repeated. Publication approval is recorded. The entries below are historical.
+
+### Approved publication review
+
+- User approved Phase 02 publication on 18 December 2026. The requested commit subject is Add hospitality datasets and reconciliation checks.
+- Final focused rerun from backend using the project Python environment: the exact CI command python -m ruff check . ../scripts exited 0. python -m pytest -q tests/test_datasets.py exited 0 with 41 passed in 19.50 s. Previous live Windows regression and full generation evidence remain applicable. No full regeneration or outage was repeated.
+- Reviewed 71 publication candidate paths, including 31 changed or new paths. Rechecked all 60 manifest hashes and simulated generator identity. Publisher attribution and CC BY 4.0 confirmed against both versioned release pages. Staff values suppressed, category labels reviewed, raw and generated data, credentials and caches excluded. Limited pattern checks found only synthetic test fixtures.
+- GitHub browser shows main at b6331f4c9842ee2ab2a1615a7f483830553acd6a and Foundation run 4 successful. No Phase 02 run exists yet. Git CLI live remote check failed DNS. Staging the exact 31 intended paths failed with exit 128 because .git/index.lock creation was denied. Index remains empty. No new commit or push was performed. Publication requires normal Windows PowerShell staging, staged review, commit, push and live hash comparison. Do not infer new CI success from the prior run.
+- Technical verdict PASS. No later phase or requirement is authorized.
+
 ## 18 December 2026 · Phase 01 foundation
 
 **Phase 01 technical verification PASS. Automatic database recovery PASS.** The user reviewed the results and approved the commit and push to main. Remote CI is pending GitHub publication. Phase 02 has not started and requires separate approval. The independent Antigravity audit is scheduled after Phase 12 and before deployment.

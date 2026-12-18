@@ -73,3 +73,9 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 | 11–13 | Student | Confirm Desktop availability and whether remote access is needed. Default to offline files and local review. |
 | Each gate | Codex and user | Codex verifies the work, updates traceability and checks Git synchronization. Stop for explicit user approval before the next phase. |
 | After 12, before 13 | Antigravity and Codex | Complete the independent audit after integration and system testing, resolve blocking findings and verify fixes before deployment. Earlier investigations are optional. |
+
+## Phase 02 decisions on 18 December 2026
+
+- D10 selects two independently pinned Mendeley releases. A1 supports structural investigation with incomplete line linkage. A2 supports a separate servings benchmark. Keep staff columns restricted and all raw and generated records out of Git. Retain aggregate inspection evidence and attribution. See the [source review](PHASE_02_REPORT.md).
+- D11 uses standard-library Python, deterministic streams, local CSVs and JSON evidence. No new package or ML framework. Freeze [scenario assumptions](../data/README.md) for this release. Data IDs include a digest of generator source, configuration and version. Record the tested Git base separately from the approved publication commit.
+- D12 preserves lot costing and exact rational disposition of batch value. One-line purchasing and one-bill events simplify this offline exercise. No architecture or KPI definition changed. Physical representation remains a separate decision.

@@ -1,5 +1,9 @@
 # Evidence, source isolation and simulation plan
 
+The [Phase 02 evidence](PHASE_02_REPORT.md) supersedes the early candidate review below. Six pinned originals were acquired and inspected on 18 December 2026. Keep A1 for transaction quality and linkage analysis and A2 for independent observed-date demand experiments. Block full A1 revenue, menu and COGS mappings. Use the [scenario guide](../data/README.md) for the actual simulation parameters and the [field map](DATA_DICTIONARY.md) for accepted and rejected mappings. The releases have never been combined or imported.
+
+## Historical planning review
+
 Reviewed 18 December 2026. This is a metadata and hosted preview review. No local acquisition, full-file profiling or import has been performed. Source statements, observed previews and future verification are distinguished below. All candidates are independent of Chinar.
 
 ## A · Public restaurant observations

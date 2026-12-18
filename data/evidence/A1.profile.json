@@ -1,0 +1,609 @@
+{
+  "checks": {
+    "cost_count_differs": 0,
+    "coupon_rows": 0,
+    "end_before_start": 11,
+    "header_ids_without_items": 185234,
+    "inferred_item_dates": {
+      "blank": 0,
+      "distinct": 355,
+      "expected": "%m/%d/%Y",
+      "inferred": "date",
+      "invalid": 0,
+      "max": "2013-03-24",
+      "min": "2012-04-01"
+    },
+    "item_ids_without_header": 0,
+    "item_ticket_ids": 390273,
+    "item_without_header": 0,
+    "item_without_menu": 497836,
+    "matched_id_sales_differ_from_last_subtotal": 190075,
+    "menu_codes_with_links": 47,
+    "negative_coupon_sales": 0,
+    "price_count_differs": 8,
+    "repeated_receipt_id": 0,
+    "repeated_receipt_menu_pair": 169957,
+    "repeated_recipe_pair": 0,
+    "repeated_store_date_check": 1209,
+    "subtotal_less_discount_plus_tax_differs": 0,
+    "subtotal_plus_tax_differs": 25734,
+    "unknown_recipe_ingredients": 0,
+    "unknown_recipe_items": 18
+  },
+  "files": {
+    "Ing_in_item.csv": {
+      "columns": {
+        "Ingredient_ID": {
+          "blank": 0,
+          "distinct": 17,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Inv_Num": {
+          "blank": 0,
+          "distinct": 58,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Quantity": {
+          "blank": 0,
+          "distinct": 2,
+          "expected": "numeric?",
+          "inferred": "integer",
+          "invalid": 0,
+          "max": "1",
+          "mean": "0.9871794871794871794871794872",
+          "median": "1",
+          "min": "0",
+          "negative": 0,
+          "outside_iqr_fences": 1,
+          "q1": "1",
+          "q3": "1",
+          "zero": 1
+        },
+        "Unit": {
+          "blank": 1,
+          "distinct": 1,
+          "expected": "category",
+          "frequencies": {
+            "EACH": 77
+          },
+          "inferred": "category"
+        },
+        "Unit_Amt": {
+          "blank": 0,
+          "distinct": 2,
+          "expected": "numeric?",
+          "inferred": "integer",
+          "invalid": 0,
+          "max": "1",
+          "mean": "0.9871794871794871794871794872",
+          "median": "1",
+          "min": "0",
+          "negative": 0,
+          "outside_iqr_fences": 1,
+          "q1": "1",
+          "q3": "1",
+          "zero": 1
+        }
+      },
+      "duplicate_records": 0,
+      "fields": [
+        "Ingredient_ID",
+        "Inv_Num",
+        "Quantity",
+        "Unit",
+        "Unit_Amt"
+      ],
+      "rows": 78,
+      "separator": ",",
+      "unique_nonblank_columns": [],
+      "width": 5
+    },
+    "Ingredient.csv": {
+      "columns": {
+        "Description": {
+          "blank": 0,
+          "distinct": 274,
+          "expected": "text",
+          "inferred": "text"
+        },
+        "Ingredient_ID": {
+          "blank": 0,
+          "distinct": 279,
+          "expected": "code",
+          "inferred": "text"
+        }
+      },
+      "duplicate_records": 0,
+      "fields": [
+        "Ingredient_ID",
+        "Description"
+      ],
+      "rows": 279,
+      "separator": ",",
+      "unique_nonblank_columns": [
+        "Ingredient_ID"
+      ],
+      "width": 2
+    },
+    "Item_on_receipt.csv": {
+      "columns": {
+        "Cost_Total": {
+          "blank": 0,
+          "distinct": 2274,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "201.2",
+          "mean": "1.744844234127267958896597764",
+          "median": "1.1107",
+          "min": "-3.954",
+          "negative": 22,
+          "outside_iqr_fences": 36909,
+          "q1": "0.5096",
+          "q3": "2.1603",
+          "zero": 3658
+        },
+        "Count": {
+          "blank": 0,
+          "distinct": 44,
+          "expected": "integer",
+          "inferred": "integer",
+          "invalid": 0,
+          "max": "256",
+          "mean": "1.626741053334287008559235152",
+          "median": "1",
+          "min": "1",
+          "negative": 0,
+          "outside_iqr_fences": 37417,
+          "q1": "1",
+          "q3": "2",
+          "zero": 0
+        },
+        "Food_Cost": {
+          "blank": 0,
+          "distinct": 827,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "7.2289",
+          "mean": "1.164943476527668502491476528",
+          "median": "0.8823",
+          "min": "-0.9885",
+          "negative": 22,
+          "outside_iqr_fences": 173,
+          "q1": "0.4094",
+          "q3": "2.012",
+          "zero": 3658
+        },
+        "Inv_Num": {
+          "blank": 0,
+          "distinct": 305,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Price": {
+          "blank": 0,
+          "distinct": 116,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "180",
+          "mean": "3.447821061917364041675607372",
+          "median": "2",
+          "min": "-36",
+          "negative": 4658,
+          "outside_iqr_fences": 2495,
+          "q1": "1.1",
+          "q3": "5",
+          "zero": 315
+        },
+        "Receipt_ID": {
+          "blank": 0,
+          "distinct": 390273,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Sales_Total": {
+          "blank": 0,
+          "distinct": 357,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "1080",
+          "mean": "5.015945430703573897909067067",
+          "median": "4",
+          "min": "-360",
+          "negative": 4658,
+          "outside_iqr_fences": 48644,
+          "q1": "1.6",
+          "q3": "5.75",
+          "zero": 315
+        }
+      },
+      "duplicate_records": 169946,
+      "fields": [
+        "Receipt_ID",
+        "Inv_Num",
+        "Price",
+        "Food_Cost",
+        "Count",
+        "Sales_Total",
+        "Cost_Total"
+      ],
+      "rows": 1048575,
+      "separator": ",",
+      "unique_nonblank_columns": [],
+      "width": 7
+    },
+    "Menu_item.csv": {
+      "columns": {
+        "Cat_Description": {
+          "blank": 0,
+          "distinct": 5,
+          "expected": "category",
+          "frequencies": {
+            "BEVERAGES": 41,
+            "BREAKFAST": 16,
+            "COUPONS": 62,
+            "MISCELLANEOUS": 112,
+            "SANDWICHES": 329
+          },
+          "inferred": "category"
+        },
+        "Cat_ID": {
+          "blank": 0,
+          "distinct": 5,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Inv_Num": {
+          "blank": 0,
+          "distinct": 560,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Item_Description": {
+          "blank": 0,
+          "distinct": 559,
+          "expected": "text",
+          "inferred": "text"
+        },
+        "Size": {
+          "blank": 422,
+          "distinct": 6,
+          "expected": "text",
+          "inferred": "text"
+        },
+        "Sub_Cat_Description": {
+          "blank": 0,
+          "distinct": 39,
+          "expected": "category",
+          "frequencies": {
+            "12OZ": 2,
+            "12OZ FRUIZLE": 5,
+            "16OZ": 3,
+            "21OZ": 3,
+            "24OZ FRUIZLE": 4,
+            "30OZ": 1,
+            "32OZ": 1,
+            "40OZ": 1,
+            "6 INCH": 13,
+            "6 INCH FLATBREAD": 74,
+            "ADD ONS": 45,
+            "APPLES": 1,
+            "BAKED GOODS": 4,
+            "BEVERAGES": 2,
+            "BREAKFAST 6 INCH": 1,
+            "BREAKFAST DELI": 2,
+            "BREAKFAST MINIS": 5,
+            "CASH CARD & GIFT CERTIFICATE": 3,
+            "CHIPS": 13,
+            "COFFEE": 2,
+            "COOKIES": 8,
+            "DELI": 32,
+            "FOOTLONG": 33,
+            "JUICE": 2,
+            "LARGE CHIPS": 1,
+            "MINIS": 26,
+            "MISCELLANEOUS": 95,
+            "OTHER": 19,
+            "OTHER BREADS": 6,
+            "PARTY": 2,
+            "PARTY PLATTERS": 15,
+            "PARTY SUBS": 4,
+            "REFILLS": 1,
+            "SALAD": 62,
+            "SOUP": 2,
+            "TWIST-N-GO": 1,
+            "VALUE MEALS": 13,
+            "VM CHOICES": 4,
+            "WRAPS": 49
+          },
+          "inferred": "category"
+        },
+        "Sub_Cat_ID": {
+          "blank": 0,
+          "distinct": 11,
+          "expected": "code",
+          "inferred": "text"
+        }
+      },
+      "duplicate_records": 0,
+      "fields": [
+        "Inv_Num",
+        "Item_Description",
+        "Size",
+        "Cat_ID",
+        "Cat_Description",
+        "Sub_Cat_ID",
+        "Sub_Cat_Description"
+      ],
+      "rows": 560,
+      "separator": ",",
+      "unique_nonblank_columns": [
+        "Inv_Num"
+      ],
+      "width": 7
+    },
+    "Receipt.csv": {
+      "columns": {
+        "Cashier_Name": {
+          "blank": 0,
+          "distinct": 117,
+          "expected": "restricted text",
+          "inferred": "suppressed"
+        },
+        "Cashier_Title": {
+          "blank": 57568,
+          "distinct": 5,
+          "expected": "restricted text",
+          "inferred": "suppressed"
+        },
+        "Check_Num": {
+          "blank": 0,
+          "distinct": 794,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Date": {
+          "blank": 0,
+          "distinct": 357,
+          "expected": "%m/%d/%y",
+          "inferred": "date",
+          "invalid": 0,
+          "max": "2013-03-24",
+          "min": "2012-04-01"
+        },
+        "Discount_Amt": {
+          "blank": 0,
+          "distinct": 780,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "304",
+          "mean": "0.09765316494847152163223036384",
+          "median": "0",
+          "min": "-9.28",
+          "negative": 99,
+          "outside_iqr_fences": 25734,
+          "q1": "0",
+          "q3": "0",
+          "zero": 549773
+        },
+        "Discount_Type": {
+          "blank": 549773,
+          "distinct": 11,
+          "expected": "category",
+          "frequencies": {
+            "10% DISCOUNT ": 4795,
+            "100% DISCOUNT ": 399,
+            "15% DISCOUNT ": 22,
+            "20% DISCOUNT ": 10,
+            "30% DISCOUNT ": 6,
+            "40% DISCOUNT ": 9,
+            "EMPLOYEE MEAL ": 7679,
+            "MISCELLANEOUS ": 2416,
+            "OPEN DOLLAR DISCOUNT ": 159,
+            "SANDWICH COUPON ": 9,
+            "SENIOR CITIZEN ": 10230
+          },
+          "inferred": "category"
+        },
+        "Drive_Thru": {
+          "blank": 0,
+          "distinct": 2,
+          "expected": "category",
+          "frequencies": {
+            "0": 520482,
+            "1": 55025
+          },
+          "inferred": "category"
+        },
+        "End_Time": {
+          "blank": 0,
+          "distinct": 1138,
+          "expected": "%H:%M",
+          "inferred": "time",
+          "invalid": 0,
+          "max": "23:58:00",
+          "min": "00:03:00"
+        },
+        "Receipt_ID": {
+          "blank": 0,
+          "distinct": 575507,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Return": {
+          "blank": 0,
+          "distinct": 2,
+          "expected": "category",
+          "frequencies": {
+            "0": 573150,
+            "1": 2357
+          },
+          "inferred": "category"
+        },
+        "Server_Name": {
+          "blank": 0,
+          "distinct": 117,
+          "expected": "restricted text",
+          "inferred": "suppressed"
+        },
+        "Server_Title": {
+          "blank": 57558,
+          "distinct": 5,
+          "expected": "restricted text",
+          "inferred": "suppressed"
+        },
+        "Start_Time": {
+          "blank": 0,
+          "distinct": 1126,
+          "expected": "%H:%M",
+          "inferred": "time",
+          "invalid": 0,
+          "max": "23:58:00",
+          "min": "00:02:00"
+        },
+        "Store_Num": {
+          "blank": 0,
+          "distinct": 10,
+          "expected": "code",
+          "inferred": "text"
+        },
+        "Sub_Total": {
+          "blank": 0,
+          "distinct": 2264,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "1145.6",
+          "mean": "8.454445662693937693199213911",
+          "median": "7",
+          "min": "-360",
+          "negative": 2349,
+          "outside_iqr_fences": 37857,
+          "q1": "5",
+          "q3": "10.5",
+          "zero": 29343
+        },
+        "Tax": {
+          "blank": 0,
+          "distinct": 1061,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "90.5",
+          "mean": "0.5245414564896691091507140660",
+          "median": "0.46",
+          "min": "-29.88",
+          "negative": 1825,
+          "outside_iqr_fences": 13512,
+          "q1": "0",
+          "q3": "0.74",
+          "zero": 154757
+        },
+        "Total": {
+          "blank": 0,
+          "distinct": 5026,
+          "expected": "numeric?",
+          "inferred": "decimal",
+          "invalid": 0,
+          "max": "1236.1",
+          "mean": "8.881333954235135280717697613",
+          "median": "7.55",
+          "min": "-389.88",
+          "negative": 2353,
+          "outside_iqr_fences": 40773,
+          "q1": "5.4",
+          "q3": "11",
+          "zero": 29740
+        }
+      },
+      "duplicate_records": 0,
+      "fields": [
+        "Receipt_ID",
+        "Store_Num",
+        "Date",
+        "Start_Time",
+        "End_Time",
+        "Check_Num",
+        "Return",
+        "Drive_Thru",
+        "Server_Name",
+        "Server_Title",
+        "Cashier_Name",
+        "Cashier_Title",
+        "Sub_Total",
+        "Tax",
+        "Discount_Type",
+        "Discount_Amt",
+        "Total"
+      ],
+      "rows": 575507,
+      "separator": ",",
+      "unique_nonblank_columns": [
+        "Receipt_ID"
+      ],
+      "width": 17
+    }
+  },
+  "source": {
+    "acquired_at": "2026-12-18T11:30:41.575480+00:00",
+    "authors": "Trent Spaulding, Hayden X. Laws, Veronika W. Davenport, Edgar E. Hassler, Joseph A. Cazier",
+    "currency": null,
+    "dataset_id": "bfkvybtpj6.2",
+    "date_coverage": [
+      "2012-04-01",
+      "2013-03-24"
+    ],
+    "doi": "10.17632/bfkvybtpj6.2",
+    "files": {
+      "Ing_in_item.csv": {
+        "bytes": 1676,
+        "rows": 78,
+        "sha256": "1b014b796efc4e854ed045a1d288ff1b379f9dedfae467fdc091294184eb8769",
+        "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/5adb54d6-c7ed-496e-adbd-afdc49fbed18/file_downloaded"
+      },
+      "Ingredient.csv": {
+        "bytes": 6375,
+        "rows": 279,
+        "sha256": "ba2a5d663fa6e32ca49f619d4d1aedb945ccca82b1e737ad4bc80d6f38457837",
+        "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/bd77299a-510b-46bd-8168-369799d7cc31/file_downloaded"
+      },
+      "Item_on_receipt.csv": {
+        "bytes": 59225253,
+        "rows": 1048575,
+        "sha256": "301d6044e26d119c7cf78e30995e2fb0bb72b49b0f4e6df60b52f9b063ddc7e4",
+        "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/64686408-108d-407e-aad7-faeffe4bc1a9/file_downloaded"
+      },
+      "Menu_item.csv": {
+        "bytes": 30308,
+        "rows": 560,
+        "sha256": "c727a88ae67e163259872c26eacf4931cf5b0ff862a3b54f8a5327dfd1d34fef",
+        "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/5af1c1f3-485a-47b3-861b-60dc344a79ec/file_downloaded"
+      },
+      "Receipt.csv": {
+        "bytes": 71402680,
+        "rows": 575507,
+        "sha256": "3137193ddf7b42ac1086b4f2555944daa0baf84bd4163addd59f50fe4366179e",
+        "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/37582a3e-9092-44ff-941b-863918f5b6a0/file_downloaded"
+      }
+    },
+    "intended": "Receipt, item and recipe linkage investigation",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "limitations": "Partial release. Staff fields restricted. Ticket completeness and costs uncertain.",
+    "name": "Sandwich Analytics Part II: Transaction and Weather Data for 10 Quickserve Sandwich Locations Over a One Year Period",
+    "published": "2020-12-23",
+    "publisher": "Mendeley Data",
+    "redistribution": "Attribution and changes required. Project excludes all originals from Git.",
+    "revision": 1,
+    "schema_version": 1,
+    "source_type": "public",
+    "source_url": "https://data.mendeley.com/datasets/bfkvybtpj6/2",
+    "units": "Source Count and recipe Unit. Monetary denomination undocumented.",
+    "version": "2"
+  }
+}

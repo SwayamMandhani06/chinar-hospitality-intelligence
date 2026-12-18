@@ -33,3 +33,9 @@ Proposed checks are minimum cluster size of max(5, 5% rounded up), positive mean
 ## Run evidence
 
 Persist task, seed, code version, dependency lock digest, feature list, hyperparameters, dataset ID and revision, input checksum, cutoff, training time, split boundaries, scoring vintage, model and baseline metrics, artifact digest and failure reasons. Store forecasts separately from observations. Display run age and origin. On revision change mark stale and require fresh evaluation or refit as appropriate. Test feature leakage by modifying future rows and proving earlier features and predictions stay identical under fixed seeds.
+
+## Phase 02 coverage evidence
+
+A2 spans 2013-10-04 through 2015-11-07 with [five unknown dates](../data/evidence/A2.profile.json). Preserve observed zero product counts. Exclude windows with gaps. A1 item-to-receipt and menu coverage fails completeness checks. Do not treat unmatched or repeated observations as true daily demand.
+
+B full covers 731 dates per outlet in 2024–25, including closed 1 May. Daily or complete-week K29 can use fulfilled portions by outlet or dish, with rejected demand flagged. Isolate ordinary service from event plans. B revenue uses K03 after same-day 23:30 credits and day close. No earlier origin knows those credits. Derive calendar effects and lagged history within each fold. Only use plans after booking and decisions after the decision date. Actual attendance, terminal reservations, filled quantities, waste, expenses and realised promotions are unavailable ahead of time. No promotion announcement time is recorded. Avoid row IDs encoding future order. This is a bounded window without carry-in bookings or future service beyond its end. No training, preprocessing fit or scoring occurred.

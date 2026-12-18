@@ -63,3 +63,9 @@ Use typed lineage links with scoped foreign keys for each supported fact type. K
 - event_result combines billed lines, served food, attributed losses and direct expenses after each has been grouped by event. customer_window uses qualified ticket totals. The same sale contributes once to consolidated results.
 - For simple public sources use only supported entities. Documented actual line food costs may substitute for serving allocations, with an exclusive cost_basis per line. Incompatible definitions disable consolidated food cost.
 - Suggested indexes include scoped outlet/date/status on orders, scoped order on lines, scoped line/posting time on refunds, scoped lot/time on movements, scoped customer/date on orders and scoped revision/status on runs. Validate with execution plans on measured volumes. Enforce cross-row sums inside the locked transaction and run independent reconciliation checks.
+
+## Phase 02 evidence for logical refinement
+
+The [field map](DATA_DICTIONARY.md) separates source evidence from eligible facts. Keep the A1 receipt code verbatim. Outlet, date and check number collide. The item file lacks a reliable line key. Keep file hash and row position for lineage and block overlapping changes until disambiguated. A2 uses the release's single-site context with date and product column. Never mint tickets for it.
+
+For B only, the flat scenario files compress a single-line purchase into one header with policy identifying outlet, supplier and material. A linked stock lot records its single full receipt. Rejected requests and terminal balances are evidence of unfilled demand and closing reconciliation. Neither posts stock. One line per batch and one bill per delivered event are fixture constraints. Retain general allocation and multibill capability in the design. Consider a scoped rejection fact and a closing control record at schema review. No DDL, database migration or change to the KPI contract is enacted.

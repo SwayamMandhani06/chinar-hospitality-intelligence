@@ -1,0 +1,56 @@
+{
+  "acquired_at": "2026-12-18T11:30:41.575480+00:00",
+  "authors": "Trent Spaulding, Hayden X. Laws, Veronika W. Davenport, Edgar E. Hassler, Joseph A. Cazier",
+  "currency": null,
+  "dataset_id": "bfkvybtpj6.2",
+  "date_coverage": [
+    "2012-04-01",
+    "2013-03-24"
+  ],
+  "doi": "10.17632/bfkvybtpj6.2",
+  "files": {
+    "Ing_in_item.csv": {
+      "bytes": 1676,
+      "rows": 78,
+      "sha256": "1b014b796efc4e854ed045a1d288ff1b379f9dedfae467fdc091294184eb8769",
+      "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/5adb54d6-c7ed-496e-adbd-afdc49fbed18/file_downloaded"
+    },
+    "Ingredient.csv": {
+      "bytes": 6375,
+      "rows": 279,
+      "sha256": "ba2a5d663fa6e32ca49f619d4d1aedb945ccca82b1e737ad4bc80d6f38457837",
+      "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/bd77299a-510b-46bd-8168-369799d7cc31/file_downloaded"
+    },
+    "Item_on_receipt.csv": {
+      "bytes": 59225253,
+      "rows": 1048575,
+      "sha256": "301d6044e26d119c7cf78e30995e2fb0bb72b49b0f4e6df60b52f9b063ddc7e4",
+      "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/64686408-108d-407e-aad7-faeffe4bc1a9/file_downloaded"
+    },
+    "Menu_item.csv": {
+      "bytes": 30308,
+      "rows": 560,
+      "sha256": "c727a88ae67e163259872c26eacf4931cf5b0ff862a3b54f8a5327dfd1d34fef",
+      "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/5af1c1f3-485a-47b3-861b-60dc344a79ec/file_downloaded"
+    },
+    "Receipt.csv": {
+      "bytes": 71402680,
+      "rows": 575507,
+      "sha256": "3137193ddf7b42ac1086b4f2555944daa0baf84bd4163addd59f50fe4366179e",
+      "url": "https://data.mendeley.com/public-files/datasets/bfkvybtpj6/files/37582a3e-9092-44ff-941b-863918f5b6a0/file_downloaded"
+    }
+  },
+  "intended": "Receipt, item and recipe linkage investigation",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "limitations": "Partial release. Staff fields restricted. Ticket completeness and costs uncertain.",
+  "name": "Sandwich Analytics Part II: Transaction and Weather Data for 10 Quickserve Sandwich Locations Over a One Year Period",
+  "published": "2020-12-23",
+  "publisher": "Mendeley Data",
+  "redistribution": "Attribution and changes required. Project excludes all originals from Git.",
+  "revision": 1,
+  "schema_version": 1,
+  "source_type": "public",
+  "source_url": "https://data.mendeley.com/datasets/bfkvybtpj6/2",
+  "units": "Source Count and recipe Unit. Monetary denomination undocumented.",
+  "version": "2"
+}

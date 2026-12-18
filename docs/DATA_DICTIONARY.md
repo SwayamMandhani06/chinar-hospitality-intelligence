@@ -36,4 +36,24 @@ Design vocabulary for [schema](DATABASE_SCHEMA.md) and [measures](KPI_DEFINITION
 | customer_snapshot / segment_assignment | customer_id, window_start, as_of, recency_days, frequency, monetary, currency, run_id, cluster_id, diagnostics | Identity linked only within the selected dataset. Preserve fitted transformations and cluster stability evidence. |
 | report_snapshot | filter_hash, revision, kpi_version, generated_at, source_manifest, checksum, location | Exact scope, source label, coverage, result types and attribution travel with a report. |
 
-Phase 02 must append a source-to-target map for verified columns, parsing rules, coverage evidence, business keys and rejected mappings before any import is accepted.
+## Phase 02 source-to-target map
+
+See the exact ordered headers and per-field diagnostics for [A1](../data/evidence/A1.profile.json) and [A2](../data/evidence/A2.profile.json). These are inspection decisions only. Keep codes as strings. No public input is eligible for an automatic financial import.
+
+| CSV grain | Candidate representation | Withheld or conditional |
+|---|---|---|
+| A1 Receipt | Receipt_ID is unique. Store_Num identifies 10 stores. Date parses as month/day/two-digit year. Start_Time and End_Time are local hour:minute with unknown offset. Check_Num is a reused code. | Return and Drive_Thru are binary flags. Sub_Total, Tax, Discount_Amt and Total are decimal source amounts. Discount_Type is a label. Require semantics for status, return links, concessions, service time and currency. Exclude Server_Name, Cashier_Name, Server_Title and Cashier_Title. |
+| A1 Item_on_receipt | Receipt_ID references header. Inv_Num is a partial menu reference. Preserve source positions including identical lines. Count is a positive integer. Price, Food_Cost, Sales_Total and Cost_Total parse as decimals. | No stable unique line key, proof of completeness, bundle rules, verified food-only cost basis or currency. No deduplication by value. |
+| A1 Menu_item | Inv_Num is unique. Item_Description and Size describe SKUs. Cat_ID, Cat_Description, Sub_Cat_ID and Sub_Cat_Description are source classifications. | Size has 422 blanks. Separate coupons and miscellaneous items before assigning dishes. |
+| A1 Ingredient and Ing_in_item | Ingredient_ID maps to Description. Ingredient_ID plus Inv_Num is unique in links. Quantity and Unit_Amt are integers. Unit is EACH or blank. | Packaging possible. Missing links, zero inputs and no confirmed yield or unit semantics prevent recipe projection. |
+| A2 data_preprocessed | Semicolon-delimited. DEMAND_DATE parses as month.day.year. Each of CALAMARI, FISCH, GARNELEN, HAEHNCHEN, KOEFTE, LAMM and STEAK maps to daily servings at its observed date. | Unnamed first field is a candidate row index. Exclude the three totals from products and all supplied predictors from training until independently reconstructed. No fabricated receipts, prices or missing dates. |
+
+## Simulation file contract
+
+[Ordered fields, types and foreign keys](../scripts/hospitality/schema.py) are versioned with the generator. Every row begins with dataset_id and a table-local consecutive integer id. Resolve references only within that release. A question mark permits an empty cell, @ names a parent, zero allows a nonnegative integer, int denotes nonzero signed movement and unmarked numbers are positive. Dates use ISO calendar form. Minute timestamps use local Asia/Kolkata time. The scenario assumes immediate recording at occurrence. Booking, decision and actual service information become available separately.
+
+- Outlet, unit, category, dish, ingredient, customer and supplier establish shared keys. Customer alias is synthetic. Policy identifies the outlet, material, supplier, pack, safety and lead time. Recipe refers to a dish. Part links recipe to material in its base unit.
+- Orders carry time, optional customer and optional event. Catering channel determines the segment. Cancelled orders have no lines. Line holds the transaction price, gross, allocated discount and tax. Refund references that line. Header amount_due precedes refunds and includes tax.
+- Event contains booking, decision, service, quote and attendance. Event_menu carries planned dish portions. Reservation records the planned material quantity and terminal status. Consumed closes the plan on delivery, releasing any difference. Only issues measure actual use. Expense links transport to events and keeps overhead separate.
+- Purchase references policy. Lot records received quantities and cost, with no purchase for opening stock. Movement records signed base quantities and optional production batch. Adjustment explains shrinkage. Closing is a terminal control per policy.
+- Batch records actual output and total issue cost. Serving allocates to line. Waste links one movement or one batch. Its exact milli-paise value is cost_numerator divided by cost_denominator. Coverage records one outlet-day. Rejected records one unfilled dish request and reason.

@@ -4,7 +4,7 @@ The [matrix](TRACEABILITY.md) lists the obligation and the [roadmap](ROADMAP.md)
 
 ## Approved foundation results
 
-Windows verification passed with 21 backend tests, six frontend unit tests and three Chrome runs in one uninterrupted stack check. Automatic recovery took 5.8 seconds. The Starlette TestClient warning is non-blocking. Remote CI is pending publication. In Phase 12, repeat setup on a fresh machine from a clean checkout and record installation and test results before the independent audit.
+Windows verification passed with 21 backend tests, six frontend unit tests and three Chrome runs in one uninterrupted stack check. Automatic recovery took 5.8 seconds. The Starlette TestClient warning is non-blocking. [Foundation run 4](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50283184313) passed on the formatting fix. In Phase 12, repeat setup on a fresh machine from a clean checkout and record installation and test results before the independent audit.
 
 ## Run the foundation checks
 
@@ -81,3 +81,19 @@ Codex leads development, testing and verification throughout the project. For ev
 ## Independent audit
 
 Antigravity may investigate complex issues earlier. Routine phase reviews do not require an independent audit. After Phase 12 integration and system testing, run a comprehensive independent Antigravity audit before Phase 13 deployment. Supply the tested revision, clean setup steps, data scopes, source hashes, expected invariants, traceability and test results. Review data isolation, financial reconciliation, time leakage, security, recovery and reporting parity. Record findings separately from Codex checks. Codex must fix blockers, rerun affected suites and document closure against the release revision. Reassess affected audit findings if that revision changes. Any mixed data, fabricated result, leakage, destructive replay or unexplained reconciliation difference blocks release.
+
+## Dataset regression
+
+From the repository root use the existing interpreter and run the [dataset procedure](../data/README.md). Backend pytest discovers offline tests automatically, with the repository root added only to its test import path. No public download or large generation runs in ordinary CI. Fixtures use fictional rows in temporary directories. Corruption cases recompute inventory metadata so that accounting failures cannot pass solely because a checksum changed.
+
+~~~powershell
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+Push-Location backend
+& $py -m ruff check . ../scripts
+& $py -m pytest -q tests/test_datasets.py
+& $py -m pytest -q -m "not integration"
+& $py -m pytest -q
+Pop-Location
+~~~
+
+The [current run record](PHASE_02_REPORT.md) records the restricted-shell readiness failure and the successful Windows host rerun with all 62 tests and the healthy Chrome scenario passing.

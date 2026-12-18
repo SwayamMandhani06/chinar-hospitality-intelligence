@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", ".."]
 markers = ["integration: requires a running PostgreSQL 17 application database"]
 
 [tool.ruff]

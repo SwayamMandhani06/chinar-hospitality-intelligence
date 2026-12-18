@@ -1,0 +1,167 @@
+{
+  "config": {
+    "days": 731,
+    "profile": "full",
+    "seed": 20261218,
+    "start": "2024-01-01"
+  },
+  "currency": "INR",
+  "dataset_id": "B-503be444d015d7d5",
+  "date_coverage": [
+    "2024-01-01",
+    "2025-12-31"
+  ],
+  "files": {
+    "adjustment.csv": {
+      "bytes": 24299,
+      "rows": 609,
+      "sha256": "7c7753bac9812e5d568878c62c5b83ea943db2e245882ca8c99f944b372f4d96"
+    },
+    "batch.csv": {
+      "bytes": 8956491,
+      "rows": 153608,
+      "sha256": "d784aa2598f541cbf58fde79265d9cf33640ac8cf2b634fea05677944d114d31"
+    },
+    "category.csv": {
+      "bytes": 236,
+      "rows": 8,
+      "sha256": "fb64e27d9a4b5b4ce2e48a7e38c161919ddbf9478f46cfd89872a849d0c895c3"
+    },
+    "closing.csv": {
+      "bytes": 9468,
+      "rows": 312,
+      "sha256": "72d5e4a156064ec45c63e54c17569d1d09508675d63be5fef44d0a77f3c7d967"
+    },
+    "coverage.csv": {
+      "bytes": 104416,
+      "rows": 2193,
+      "sha256": "a20d189236bd2163aab3db07c0e6067c0f582fcd784b88af5d6125f381d2edf2"
+    },
+    "customer.csv": {
+      "bytes": 91913,
+      "rows": 3000,
+      "sha256": "5c04bf9a2da72e64d14aedfd35d0dc3d9d437722cdb604e570dd2343696b48d5"
+    },
+    "dish.csv": {
+      "bytes": 2846,
+      "rows": 64,
+      "sha256": "7e31b680985871268b14ad99a2df9ca6183c515399523fea0819c44f362db2c0"
+    },
+    "event.csv": {
+      "bytes": 35264,
+      "rows": 371,
+      "sha256": "aa0a8eb874113a098a69b947bc344c20e9f647a4234dc9443ba697dc78c11419"
+    },
+    "event_menu.csv": {
+      "bytes": 48726,
+      "rows": 1484,
+      "sha256": "a851185b0aae0cd6e7a7f1728a767ea88174a6d515713656be6107d7a8bd07eb"
+    },
+    "expense.csv": {
+      "bytes": 359439,
+      "rows": 6899,
+      "sha256": "419257ac97ad533ad4f1761a9af1a1f8ea0bacb30f7e939aee865d634cc7a8ee"
+    },
+    "ingredient.csv": {
+      "bytes": 3349,
+      "rows": 104,
+      "sha256": "8ee1bfbab9e76890a428d083171f7f6944e3950982897063dc37b3a07b23fa29"
+    },
+    "line.csv": {
+      "bytes": 8356402,
+      "rows": 153608,
+      "sha256": "85022bdf60bd05fbbf346863922232699574827aa3eb92c9e7963a3e9aad671a"
+    },
+    "lot.csv": {
+      "bytes": 9369181,
+      "rows": 129127,
+      "sha256": "0f43f6bf5a9301ee79195993e57426b5d88a792ab4036fe2e528a53b6e0486d0"
+    },
+    "movement.csv": {
+      "bytes": 74501976,
+      "rows": 1149776,
+      "sha256": "98242b1069b4b1cedf86ea461166dfd1e958f1ee0197b5d83fe65a1dcacfcb44"
+    },
+    "orders.csv": {
+      "bytes": 5710519,
+      "rows": 66268,
+      "sha256": "90be2e80ad6689032067388a735d9bb3b895812801be31f38472950773458f79"
+    },
+    "outlet.csv": {
+      "bytes": 112,
+      "rows": 3,
+      "sha256": "34b8e186b404264813b8466bc871b21eff766b6977d3548aec5f730e78946af4"
+    },
+    "part.csv": {
+      "bytes": 12775,
+      "rows": 384,
+      "sha256": "6fab7169983f2ccc1c34f6560d408c0b344792241b45f965298d0821a0a02362"
+    },
+    "policy.csv": {
+      "bytes": 12402,
+      "rows": 312,
+      "sha256": "338fee44d1f8f1b646020fa747fec61013c2dc115dcf6090fbab4869597dd9ba"
+    },
+    "purchase.csv": {
+      "bytes": 7784300,
+      "rows": 128815,
+      "sha256": "22cf277503046d0c929a4cc609e086b3fe7c0c3286bdc96e188c707676e3f860"
+    },
+    "recipe.csv": {
+      "bytes": 2454,
+      "rows": 64,
+      "sha256": "fe69e9a19ab80aa62dc1136a76f1af1f6dca3d6e554481791f81145d4eac0303"
+    },
+    "refund.csv": {
+      "bytes": 163705,
+      "rows": 2755,
+      "sha256": "d125e5d38fe3a0be757975cfd5fe5dbdcb1812e237c17cc112d0a4d168ac68b4"
+    },
+    "rejected.csv": {
+      "bytes": 36757,
+      "rows": 659,
+      "sha256": "08962e12ad2698e6627c6e683af66bc60b806c0fac78cf234ee172c04714776b"
+    },
+    "reservation.csv": {
+      "bytes": 389558,
+      "rows": 8904,
+      "sha256": "6821877a4a1e7841e4413b4ab44596f990e3c12c74b7e91cfe919f677282b014"
+    },
+    "serving.csv": {
+      "bytes": 6119734,
+      "rows": 153608,
+      "sha256": "e395d4279254d1346052705fc7a08a6e101da5f6dea1cdc335b89d838db1cc77"
+    },
+    "supplier.csv": {
+      "bytes": 496,
+      "rows": 18,
+      "sha256": "3ca2fe3a4c7780b912dd07e11ff6cf318b8dd9ecb7c3a3ae41dab0730d80febd"
+    },
+    "unit.csv": {
+      "bytes": 68,
+      "rows": 2,
+      "sha256": "6239c084c8714fc0fc32b0f35edd888e316731f590923b2e4fc30864a06bf218"
+    },
+    "waste.csv": {
+      "bytes": 1600207,
+      "rows": 21584,
+      "sha256": "deb1f25e67db6dbca41c3d22f5d9dce94f54f3c8850250a314243dafe8b231eb"
+    }
+  },
+  "generated_at": "2026-12-18T11:38:19.992947+00:00",
+  "generator_sha256": "4db71618bfc780c7a7a6364e0b359ae63be51bb6fa3978ce508d7484e294bbea",
+  "intended": "Operational reconciliation and chronological experiments",
+  "license": "Project demonstration only",
+  "limitations": "Fictional assumptions. Fulfilled sales exclude rejected demand.",
+  "name": "Simulated hospitality operations \u2014 not Chinar records",
+  "python": "3.12.10",
+  "redistribution": "Local generated files excluded from Git",
+  "requirements_sha256": "f3958e684521bf52e42ddc3a7255f45420f98b965be6fd1fc81bcc88b85aeb08",
+  "revision": 1,
+  "schema_version": 1,
+  "source_type": "simulated",
+  "source_url": null,
+  "timezone": "Asia/Kolkata",
+  "units": "Sales and expenses in paise. Lot, batch and waste costs in milli-paise. g, mL, portion.",
+  "version": "1.0"
+}
