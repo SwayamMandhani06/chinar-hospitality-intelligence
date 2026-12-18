@@ -1,0 +1,43 @@
+# Architecture and data flow
+
+**Confirmed constraints** include validated input, PostgreSQL as authority, SQL and Python analytics, FastAPI interfaces, Next.js presentation, shared calculations, isolation, provenance and reproducibility. **Selected design for planning** is a modular monolith, one PostgreSQL instance and one web client. A local Python command can invoke the same services for large batches or training. No queue, separate warehouse or independently deployed model server is necessary for the proposed demonstration.
+
+```mermaid
+flowchart TD
+    A["Public source release"] --> C["Scoped preview and validation"]
+    B["Labelled simulation"] --> C
+    C --> D{"Valid and confirmed?"}
+    D -->|No| E["Errors and audit only"]
+    D -->|Yes| F["Atomic PostgreSQL commit"]
+    F --> G["Scoped SQL views"]
+    G --> H["Python KPI service"]
+    G --> I["Time-bounded model training"]
+    I --> J["Versioned runs and predictions"]
+    J --> K["FastAPI"]
+    H --> K
+    K --> L["Next.js and downloads"]
+    H --> M["Scoped reporting snapshot"]
+    M --> N["Power BI Desktop"]
+```
+
+## Responsibilities and boundaries
+
+- The data registry assigns each immutable source release or simulation scenario its own dataset ID. Only the catalogue spans IDs and exposes authorized metadata. Each request, CLI operation, run, export and log context selects exactly one ID. Never infer it from the last user session.
+- Use composite foreign keys including dataset ID, a non-owner runtime role, forced PostgreSQL row-level security on scoped tables and invoker-rights views. At transaction start set transaction-local scope from the authorized request. Missing context denies access. Never grant runtime BYPASSRLS. Test pooled connections with alternating scopes. The migration owner stays offline during normal use.
+- Keep mutable business state normalized. Derive line, order, daily demand, stock ledger, event cost and customer views at named grains. Preaggregate one-to-many sides independently. Query ordinary views in one repeatable-read transaction per report. Measure before introducing materializations. Index dataset plus date, scoped natural keys and common joins.
+- The SQL layer calculates contributions. A shared Python service handles filters, completeness, ratios, time series, reasons and deterministic comparisons. FastAPI owns validation and serialization. The web client requests results, formats and plots. It does not sum lines, recalculate ratios or invent gaps. Use no shared data cache initially. Discard late responses after scope changes.
+- For Power BI, expose a small logical star through read-only reporting views or a scoped export. Date, outlet, segment and dish dimensions filter separate sales-line, daily stock, event and waste facts. Never join fact to fact. Supply precomputed KPI snapshots keyed by exact supported filter sets and revision for non-additive measures. Require one matching snapshot or show unavailable. Avoid a second set of DAX business formulas.
+
+## Import protocol
+
+1. Persist an attempt with source, principal, mapping version, ordered file hashes, dataset, base revision and time. Stream bounded input into isolated staging, outside the business transaction. Validate structure, typed values, reference order, grain, signs, cross-file totals and duplicates. Return a bounded preview, issue counts, row coordinates and a scoped expiring token bound to the validated manifest. A failed preview changes no facts.
+2. On confirmation recheck actor, token, hashes and version. Lock the dataset row and serialize its writers. An already committed identical manifest returns the original receipt. An outdated preview otherwise requires revalidation. A unique business key with identical canonical content is a no-op, changed content is a conflict, and ambiguous identity blocks promotion. Detect duplicates within staged rows and against committed rows. Never collapse multiple legitimate lines by dish alone.
+3. In one transaction write parents, children, any ledger effects, coverage, lineage, successful receipt, revision increment and model invalidation. Validate totals and conservation before commit. All-no-op replays record an audit outcome without incrementing the revision. A crash rolls back all business effects. Record failure in a separate transaction and recover abandoned attempts by checking the commit receipt before retrying.
+4. Subsequent reads see the new committed revision. Refresh the frontend, flag old exports and model runs by revision, and regenerate reporting snapshots on request. Rerun training explicitly off the request path. Publish results as current only if the input revision still matches. A late training job remains historical.
+5. Corrections use linked reversals or new effective versions with reasons. If historical stock valuation would change, reject backdating until deterministic replay from a known opening has been validated. Maintain original evidence for each past report via its immutable manifest and retained scoped snapshot. No promise of arbitrary historical database queries.
+
+## Operational writes and reproducibility
+
+Each command has a scoped idempotency key and payload hash. Use the same write lock, validation, audit, invalidation and revision rules as imports. Booking confirmation reserves stock without consuming it. A delivery creates one receipt movement per lot. Preparation posts issues and batch cost together. Serving links the batch to a fulfilled line, and discard creates exactly one stage-specific loss. Reject impossible transitions and unauthorized public-source edits.
+
+Record source and mapping checksums, simulation configuration, timezone basis, metric version, cutoff, code revision and environment lock digest. Persist model inputs as a checksummed snapshot or reproducible manifest, and record actual run time separately from historical forecast origin. Prefer local persistent database volumes and tested logical restore. See [storage](DATABASE_SCHEMA.md), [interfaces](API_SPEC.md) and [decisions](DECISIONS.md).

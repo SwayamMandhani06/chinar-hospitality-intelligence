@@ -1,0 +1,20 @@
+# Security and privacy plan
+
+These are proposed controls and verification obligations from the first relevant phase. No security audit has been performed. Threats include accidental source mixing, unauthorized operational edits, hostile spreadsheets, sensitive payment records and misleading exports.
+
+| Boundary | Control | Evidence to require |
+|---|---|---|
+| Local demo | Bind services to loopback by default, separate operator from reviewer and use restricted application credentials. No public database exposure. | Reviewer can read permitted aggregates only. Unauthenticated and unauthorized mutations fail. |
+| Browser and API | Prefer same-origin access, authenticated sessions with HttpOnly, SameSite and Secure over TLS, CSRF protection for state changes and explicit origin allowlist. Validate typed input, bound queries and allowlisted sort keys. | Test forged requests, mismatched sessions, expired grants, forbidden origins and parameter validation. |
+| PostgreSQL | Separate migration, application and read-only roles. Enforce scoped keys, row policies, transaction-local ID and invoker-rights views. Restrict catalogue and artifact access independently. | Test missing context and pooled connection reuse, cross-scope foreign keys, downloads and run lookup. See [PostgreSQL row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html). |
+| Files | Allow only CSV and XLSX with verified structure. Reject macros, links, executable content, spreadsheet formulas, nested archives and unsafe paths. Use generated storage names outside the web root, hardened XML handling, bounded parsing, time and expanded-size limits. | Exercise malformed, oversized and compressed inputs without promoting a row. Size limits must accommodate verified A1 files through the local path. See [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). |
+| Exports | Authorize the exact scope again. For free text with formula prefixes, control characters or delimiter tricks, neutralize as text and verify with target readers. Use typed numeric cells where possible. Omit unsafe fields when safe round trips cannot be assured. | Test spreadsheet open and re-open, delimiters and newlines. Quoting alone is inadequate. See [OWASP CSV injection](https://owasp.org/www-community/attacks/CSV_Injection). |
+| Privacy | Use pseudonyms only. Exclude names, phone numbers, card data, tender identifiers and unnecessary demographic fields. No customer reidentification. Mask samples, errors, logs and screenshots. | Inspect exported files, browser responses, logs and error messages for forbidden fields. Suppress identifiable groups in shared reports. |
+| Secrets and artifacts | Environment-based configuration, ignored local secrets, least privilege, secret scanning, no public client secrets. Load only trusted, checksummed local models. | Check tracked files, bundles, configuration failures, checksum mismatch and sanitized exceptions. |
+| Recovery | Protect backups, separate credentials and test logical restore into an isolated database. Ensure retained manifests match restored revisions. | Compare record and reconciliation counts, permissions and current model status after restore. |
+
+## Proposed retention and response
+
+Keep preview payloads only until confirmation or a proposed 24-hour expiry. Purge abandoned staging files. Retain licensed, minimized source evidence, configuration and checksums locally through independent review, then review retention with the owner. Avoid sensitive inputs in the first place. Record actor, scope, time, action, revision and outcome without payloads. Do not log credentials. If scope leakage or an incorrect report is found, suspend affected access, invalidate exports and runs, identify impacted revisions, correct and rerun isolation and reconciliation checks before resuming.
+
+Remote demonstration requires explicit authorization, TLS, restricted authentication, rate and resource limits, provider terms review and a tested rollback. Keep a local-only fallback. No private Chinar records are authorized.

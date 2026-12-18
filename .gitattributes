@@ -1,0 +1,18 @@
+# Normalize text for cross-platform checkouts.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary formats must remain byte-for-byte intact.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
+*.pbix binary
+*.pbit binary
