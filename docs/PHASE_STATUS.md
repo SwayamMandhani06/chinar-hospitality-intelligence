@@ -6,6 +6,10 @@
 
 The user reported manually publishing the initial commit after the earlier environment restriction. At entry the project was clean on main, with repository-local .git and both HEAD and the cached origin/main at `8355962348cde2e9aaff2483404d50d9d5b2c553`. Live `git ls-remote origin refs/heads/main` failed DNS resolution. The previously recorded separate metadata location is historical. No Git initialization, metadata relocation or history rewrite was performed in this phase.
 
+### CI follow-up
+
+The initial `verify` job (run 50281984793) failed in Ruff on `scripts/check_stack.py:162` (`E501`, 101 characters against the 100-character limit). Wrapped the existing `--verify-only` argparse declaration without changing behavior. On Python 3.12.3, `python -m ruff check . ../scripts` passed with Ruff 0.14.10, and `python -m pytest tests/test_dev_scripts.py -q` passed all five tests with pytest 8.4.2. These are local targeted checks; the remote workflow rerun is pending publication.
+
 ### Work and scope
 
 - N01, N06, N07, N08 and N09 are Partial. All business rows are Planned. No business data, tables, migrations, analytics, dashboards, forecasts or cloud resources were created.
