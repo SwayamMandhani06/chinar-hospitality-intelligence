@@ -34,6 +34,21 @@ Choose supported patched releases within these targets when available. Check ups
 
 Phase 01 should record runtime versions, select one package manager per ecosystem, resolve exact transitive versions with lockfiles, check peers and wheels, audit dependencies and prove a clean reinstall in an isolated environment. Keep environment-specific URLs, secrets, storage paths, origins, size limits and seeds outside source. Document safe defaults and fail on missing required settings. Pin container image digests when selected.
 
+## Phase 01 environment findings
+
+The following observations supersede recommendations for this checkpoint only. They do not establish cross-platform compatibility.
+
+| Area | Evidence and decision |
+|---|---|
+| Host | Windows PowerShell 5.1.26100.10248, Git 2.55.0.windows.3, Python 3.12.10, pip 25.0.1, Node 24.18.0, npm 11.16.0, Docker CLI 29.9.2, Compose v5.6.1. The user verified the Linux engine and image pull in Windows PowerShell. The restricted shell lacks Docker pipe permission. No native PostgreSQL tools were found on PATH or in the standard installation directory. |
+| Backend | Project venv installed FastAPI 0.141.1, Uvicorn 0.52.4, Pydantic 2.13.4, pydantic-settings 2.15.0, HTTPX 0.28.1 and pytest 8.4.2 from cached wheels. FastAPI was chosen from the available wheels and tested with this installed set. Starlette 1.8.0 still supports HTTPX 0.28.1 through a deprecated TestClient fallback when httpx2 is absent. The warning is non-blocking. Test migration to httpx2 before upgrading Starlette. |
+| Database driver and tooling | Confirmed SQLAlchemy 2.0.45, psycopg and psycopg-binary 3.3.2, Alembic 1.17.2 and Ruff 0.14.10. The application uses psycopg 3. The earlier diagnostic psycopg2-binary 2.9.13 remains unused. Direct pins are recorded in [requirements](../backend/requirements.txt). A complete transitive Python lock still needs an online solve and clean verification. |
+| Web | Next 16.3.4, React and React DOM 19.2.8, TypeScript 5.9.3, Tailwind and its PostCSS adapter 4.3.3, PostCSS 8.5.32 and ESLint 9.39.5 with matching Next lint config 16.3.4. npm reports ESLint 9 is unsupported. Reassess a compatible supported release before release. Use the tested webpack production build. |
+| Browser and unit tests | Vitest 3.2.7 with Vite 7.3.7, jsdom 26.1.0, Testing Library React 16.3.3, DOM 10.4.2 and Playwright 1.64.1. The local cache had a complete Vitest 3 set, not the planned 4 set. Unit tests passed. See the [phase record](PHASE_STATUS.md) for live Chrome results. |
+| Lock and deferred packages | [npm lock](../frontend/package-lock.json) resolved from cached registry metadata with optional platform entries reconciled from published package records. Offline npm ci succeeded on Windows. Linux CI, online audit and fresh network install remain unverified. Cached Recharts 3.10.1 metadata admits React 19 peers. Charting, analytics, ML and reporting packages are deferred until needed. |
+
+Use the official postgres:17 image for local development. Record the resolved image digest when the engine can pull it. No cloud service or global configuration change is part of this checkpoint.
+
 ## Hosting alternatives
 
 | Option | Benefit | Decision boundary |
@@ -49,7 +64,8 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 
 | When | Owner | Question and default until resolved |
 |---|---|---|
-| 01 | Developer | Can this machine run the locked stack with containers? Prove clean setup or document a native path. |
+| 01 | Developer | Windows container verification and automatic recovery passed. Git publication approved. Remote CI pending publication. |
+| 12 | Developer | Verify installation on a fresh machine before the Antigravity audit. |
 | 02 | Data owner / student | Verify both manifests, source keys, dates, currency, tax, discount, reversal and cost semantics. Keep unsupported capabilities off. |
 | 02 | Student | Freeze labelled simulation scale, units, seed, demand assumptions and expense coverage after sizing. No company calibration assumed. |
 | 03–07 | Developer | Confirm movement history and event cost attribution. With incomplete inputs suppress actual profitability and stock valuation. |

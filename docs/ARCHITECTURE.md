@@ -20,6 +20,12 @@ flowchart TD
     M --> N["Power BI Desktop"]
 ```
 
+## Phase 01 implementation boundary
+
+The diagram above describes the target application. The current slice consists of a Next.js status page, two FastAPI checks and a Compose definition for PostgreSQL 17. Next.js and Uvicorn run on the host. Compose manages only the database, so no application container dependency is necessary. The API creates a lazy SQLAlchemy engine in its lifespan and disposes it on shutdown. Only readiness touches PostgreSQL. The browser requests both checks independently and requires explicit response contracts. Rechecking replaces previous results. A failed API connection cannot establish database failure.
+
+Next.js listens on loopback port 3001 and FastAPI on 8001. Compose maps 127.0.0.1:5433 to PostgreSQL port 5432 inside the container. A named volume keeps the database across Compose restarts. First boot provisions an application login without administrative powers. The owner password is separate. No hospitality migrations, data imports, domain endpoints or models are present. The Windows outage test verified that FastAPI stayed live and readiness recovered after the checker restarted PostgreSQL. See [setup](../README.md) and [test evidence](PHASE_STATUS.md).
+
 ## Responsibilities and boundaries
 
 - The data registry assigns each immutable source release or simulation scenario its own dataset ID. Only the catalogue spans IDs and exposes authorized metadata. Each request, CLI operation, run, export and log context selects exactly one ID. Never infer it from the last user session.

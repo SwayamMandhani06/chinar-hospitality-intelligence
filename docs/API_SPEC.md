@@ -1,8 +1,17 @@
-# Proposed FastAPI contract
+# FastAPI contract
 
-No endpoints exist yet. Plan a versioned OpenAPI contract under `/api/v1`. Only health and the authorized catalogue live outside `/datasets/{dataset_id}`. The routes below are relative to that dataset prefix. Never accept a second dataset ID in a request. Authenticate and authorize before looking up scoped objects.
+Phase 01 provides two unscoped, read-only routes under `/api/v1`. No business endpoints exist. The catalogue and the dataset-scoped routes below remain planned. Never accept a second dataset ID in a request. Authenticate and authorize before looking up scoped objects.
 
-## Common semantics
+## Service checks
+
+| GET route | Success | Failure |
+|---|---|---|
+| `/api/v1/health` | 200 with `{"status":"ok"}` if FastAPI responds. No database call. | A transport failure means process health is unknown to the caller. |
+| `/api/v1/ready` | 200 with `{"status":"ready"}` only after a fresh SQLAlchemy connection checkout and `SELECT 1` returning one. | 503 with code `DATABASE_UNAVAILABLE` for SQLAlchemy connectivity errors or failed probe. |
+
+Both return `Cache-Control: no-store` and a generated `X-Request-ID`. Application errors carry code, safe message and request_id. Unexpected exceptions return a generic 500. CORS preflight rejection is handled separately by middleware. Swagger and OpenAPI are enabled only in development. Neither check reads business records or represents dataset availability. The local server uses http://127.0.0.1:8001 and the development OpenAPI title is Chinar Intelligence. See [live verification](PHASE_STATUS.md).
+
+## Planned dataset semantics
 
 - A read response carries dataset ID, kind, origin label, release, revision, source attribution, coverage, effective filters, as-of cutoff, timezone basis, metric version and request ID. Use ISO dates and offset-aware timestamps. For period queries require from and exclusive to. Allow only enumerated grains, sort fields, outlet, segment and resource filters defined by the [KPI contract](KPI_DEFINITIONS.md).
 - Return each measure with ID, value, unit, currency where relevant, status, reason and evidence count. Amounts and ratios are decimal strings. Status is observed, simulated, forecast, estimated or unavailable, with source kind preserved independently. Unavailable values are null with a reason such as MISSING_COST, UNKNOWN_CURRENCY, INCOMPLETE_PERIOD, ZERO_DENOMINATOR, NO_IDENTITY or INSUFFICIENT_HISTORY. Unsupported filters fail visibly.
@@ -13,7 +22,7 @@ No endpoints exist yet. Plan a versioned OpenAPI contract under `/api/v1`. Only 
 
 | Method and route | Request and response intent | Delivery |
 |---|---|---|
-| GET `/health` and GET `/datasets` at version root | Minimal readiness and permitted release names, kinds, dates, attribution and capabilities | 05 |
+| GET `/datasets` at version root | Permitted release names, kinds, dates, attribution and capabilities | 05 |
 | POST `/imports/preview` | Multipart CSV or XLSX file group, mapping ID and manifest. Return attempt ID, validation state, digest, token if ready, bounded redacted sample, duplicates, counts and expiry. Large local batches can call the same service through CLI. | 04 service, 05 HTTP |
 | GET `/imports`, `/imports/{id}` and `/imports/{id}/issues` | History with actor, status, counts, revision and safe row, sheet, field, code and resolution details | 05 |
 | POST `/imports/{id}/commit` | Valid preview token and manifest hash. Return committed revision, insertion and no-op counts, or original receipt on replay. | 05 |

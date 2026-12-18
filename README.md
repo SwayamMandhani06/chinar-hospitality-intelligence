@@ -4,9 +4,72 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 00 covers planning only.** There is no runnable application, installed project environment, database, imported data or trained model. Start with the [phase record](docs/PHASE_STATUS.md). Phase 01 requires explicit approval.
+**Phase 01 technical verification and automatic database recovery passed.** The web shell checks FastAPI liveness and PostgreSQL readiness. There are no business records, tables, analytics or forecasts. See the [phase record](docs/PHASE_STATUS.md) for results. Git publication is approved. Phase 02 has not started. Fresh-machine verification is deferred to Phase 12.
 
 The intended demonstration follows an import from source rows to a persisted change, a reconciled dashboard and a report. Public restaurant observations and simulated hospitality operations will always be labelled separately. Neither represents Chinar's records.
+
+## Windows setup
+
+Use a normal PowerShell terminal in the project root. The following commands require Python 3.12, Node 24 with npm, Git and Docker Desktop with its Linux engine running. Check `docker info` for a Server section. If the engine pipe is missing, open Docker Desktop from Start and wait for the engine to run. If startup fails, review Docker Desktop's diagnostics before changing system settings. Network access to PyPI, npm, Docker Hub and the Playwright browser distribution is required for a fresh install.
+
+For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For this configured checkout, skip cloning and dependency installation. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+python --version
+node --version
+docker info
+python -m venv .venv
+python scripts\setup_env.py
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+npm.cmd --prefix frontend ci
+Push-Location frontend
+npx.cmd playwright install chromium
+Pop-Location
+docker compose config --quiet
+docker compose up -d --wait postgres
+docker compose ps
+~~~
+
+If the local environment already exists, reuse it and skip the venv creation. The setup helper creates missing files only. Keep the same root `.env` while reusing the database volume. The role initialization script runs on the first initialization of an empty volume. Updating passwords in a file alone does not rotate existing PostgreSQL credentials. Never remove a volume to resolve a connection issue.
+
+## Start and stop
+
+For a normal session, start PostgreSQL with `docker compose -p chinar-intelligence -f compose.yaml up -d --wait postgres`. From the root start the API in one terminal and the web client in another.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8001 --no-access-log
+~~~
+
+~~~powershell
+npm.cmd --prefix frontend run dev
+~~~
+
+Open [System status](http://127.0.0.1:3001), [development API docs](http://127.0.0.1:8001/docs), [health](http://127.0.0.1:8001/api/v1/health) or [readiness](http://127.0.0.1:8001/api/v1/ready). The UI checks both routes on load and on **Check again**. A database outage should leave liveness available. An unreachable backend leaves the database state unverified.
+
+Use Ctrl+C in each server terminal. Run `docker compose -p chinar-intelligence -f compose.yaml stop postgres` to stop just this service and retain the named volume. For production-mode verification stop the dev server, run `npm.cmd --prefix frontend run build`, then `npm.cmd --prefix frontend run start`.
+
+These loopback ports avoid existing host services on 5432, 8000 and 3000. For older checkouts, change only DB_PORT to 5433 and both CORS origins to port 3001 in the root `.env`. Set `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8001/api/v1` in `frontend/.env.local`. Restart the API and rebuild the client. The setup helper preserves existing files. Check the development OpenAPI title is **Chinar Intelligence** if unexpected 404s recur.
+
+## Configuration
+
+| File and variable | Purpose |
+|---|---|
+| Root `.env` · `POSTGRES_PASSWORD` | Local PostgreSQL bootstrap credential, generated separately from the app password. Used by Compose only. |
+| `POSTGRES_DB`, `DB_USER`, `DB_PASSWORD` | Dedicated database, non-superuser role and local password. Defaults to chinar_dev and chinar_app. Require a password of at least 16 characters. |
+| `DB_HOST`, `DB_PORT` | API connection address, normally 127.0.0.1 and 5433 (container port 5432). DB_PORT also controls the loopback host mapping. |
+| `DB_DRIVER` | Optional, defaults to psycopg 3. Explicit psycopg2 is supported only for the documented offline diagnostic with its separate driver installed. |
+| `APP_ENV` | development enables OpenAPI and Swagger. test and production disable both. |
+| `CORS_ORIGINS` | JSON array of explicit frontend origins. Defaults in the template allow localhost and 127.0.0.1 on port 3001. |
+| Frontend `.env.local` · `NEXT_PUBLIC_API_BASE_URL` | Public versioned API address. Never include credentials. Rebuild after changing it for production mode. |
+| Test process · `PLAYWRIGHT_CHANNEL`, `EXPECT_DB_DOWN` | Optional installed browser channel such as chrome, and expected outage flag used by the recovery check. Neither changes application behaviour. |
+
+Keep private values out of frontend configuration. Only the two blank-password example templates belong in Git. Avoid printing expanded Compose configuration in shared logs.
+
+## Verification
+
+The [test guide](docs/TESTING.md) covers backend and frontend commands, production build, live browser checks, outage simulation and recovery. The [decision register](docs/DECISIONS.md) separates installed versions from target pins.
 
 ## Reading guide
 
@@ -20,8 +83,8 @@ The intended demonstration follows an import from source rows to a persisted cha
 | What to build and check | [Roadmap](docs/ROADMAP.md) · [Testing](docs/TESTING.md) · [Demo plan](docs/DEMO_PLAN.md) |
 | Rules for contributors | [Permanent instructions](AGENTS.md) |
 
-Read the roadmap commands as future checks. Only the phase record describes work actually performed.
+The roadmap describes the intended sequence. The phase record describes work actually performed.
 
 ## Development workflow
 
-Codex handles development, automated tests, regression checks and verification at each approved phase. Antigravity can investigate difficult issues earlier and conducts the comprehensive independent audit after integration and system testing, before deployment. Each phase ends with a status and traceability update, review of staged changes, a verified push to `origin/main` and a stop for explicit approval. Follow the [Git and QA rules](AGENTS.md) and disclose any incomplete checks or push failures.
+Codex handles development, automated tests, regression checks and verification at each approved phase. Antigravity can investigate difficult issues earlier and conducts the comprehensive independent audit after integration and system testing, before deployment. Update status and traceability, review staged changes and stop for explicit approval. Remote CI is pending publication of the approved foundation. Follow the [Git and QA rules](AGENTS.md) and disclose any incomplete checks or push failures.

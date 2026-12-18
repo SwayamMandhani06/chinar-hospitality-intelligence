@@ -1,6 +1,8 @@
 # Requirement traceability
 
-Each row is a distinct acceptance obligation. A–J are functional. N covers governance and quality. Phases are planned delivery or verification points, with inclusive ranges for continuing obligations. A row stays Planned until work is authorized. During implementation add evidence and use Partial, Blocked or Verified only as justified. Phase 00 checks documentation only. Nothing below is implemented.
+Each row is a distinct acceptance obligation. A–J are functional. N covers governance and quality. Phases are planned delivery or verification points, with inclusive ranges for continuing obligations. A row stays Planned until work is authorized. Use Partial, Blocked or Verified only as justified.
+
+Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scoped foundation. N06 covers environment setup and Compose, with a real PostgreSQL 17 application-role query verified in Windows PowerShell. N07 covers local configuration, redaction and CORS. N08 covers automated checks and CI configuration, with host and restricted-shell results recorded separately and publication approved and remote CI pending. N09 covers the two service contracts. Chrome verified connected, unavailable and restored states in one Windows run. PostgreSQL restarted automatically and readiness returned to 200. Fresh-machine verification under N06 is deferred to Phase 12. Phase 02 has not started. All 52 business requirements remain Planned.
 
 ## A · Overview
 
@@ -108,14 +110,14 @@ Each row is a distinct acceptance obligation. A–J are functional. N covers gov
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| N01 | Original work and approval boundaries | 00–14 | Approval record and scoped files | Contributor protocol | No unrelated assets, implementation limited to approved phase | Inspect phase log, origins and changed files | Planned |
+| N01 | Original work and approval boundaries | 00–14 | Approval record and scoped files | Contributor protocol | No unrelated assets, implementation limited to approved phase | Inspect phase log, origins and changed files | Partial |
 | N02 | Truthful provenance and labelling | 02–14 | Release, seed, attribution and evidence | Catalogue and all outputs | Origin and revision remain visible, no simulated or public data claimed as company data | Inspect UI, run, download and demo | Planned |
 | N03 | Isolation across every path | 03–13 | Dataset grants, foreign keys and scopes | PostgreSQL policies and services | No mixed-source reads, writes, jobs, exports or cached responses | Adversarial cross-scope integration tests | Planned |
 | N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Planned |
 | N05 | Currency and unit preservation | 02–12 | Currency evidence and conversions | Normalization and display | No unjustified conversion or aggregation of unlike units | Foreign, unknown and mixed unit tests | Planned |
-| N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Planned |
-| N07 | Security, privacy and auditability | 01–13 | Roles, logs and sanitized files | Access and ingestion controls | Least privilege, safe exports, no credentials or private payment data exposed | Negative permission tests and log review | Planned |
-| N08 | Automated verification and independent audit | 01–14 | Tests, counts, revisions and findings | Phase gates | Codex records checks, fixes, reruns, limitations, traceability and Git synchronization per phase. Antigravity audits after integration and system testing before deployment | Review changed IDs, test evidence, branch hashes and pre-deployment audit closure | Planned |
-| N09 | Maintainable API and data contracts | 03–12 | Schema, views, typed responses | Migrations, FastAPI and clients | Schema changes migrate cleanly, clients share field semantics | Migration and OpenAPI contract suites | Planned |
+| N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Partial |
+| N07 | Security, privacy and auditability | 01–13 | Roles, logs and sanitized files | Access and ingestion controls | Least privilege, safe exports, no credentials or private payment data exposed | Negative permission tests and log review | Partial |
+| N08 | Automated verification and independent audit | 01–14 | Tests, counts, revisions and findings | Phase gates | Codex records checks, fixes, reruns, limitations, traceability and Git synchronization per phase. Antigravity audits after integration and system testing before deployment | Review changed IDs, test evidence, branch hashes and pre-deployment audit closure | Partial |
+| N09 | Maintainable API and data contracts | 01–12 | Schema, views, typed responses | Migrations, FastAPI and clients | Schema changes migrate cleanly, clients share field semantics | Migration and OpenAPI contract suites | Partial |
 | N10 | Affordable local demonstration and fallback | 13 | Pinned build, allowed data, runbook | Local deployment | Offline restart and demonstration work without hosted services | Disconnect network and rehearse restore | Planned |
 | N11 | Final documentation and viva readiness | 14 | Verified results, limitations and citations | Handover package | Reviewer can trace one value and one forecast end to end | Independent walkthrough and evidence audit | Planned |

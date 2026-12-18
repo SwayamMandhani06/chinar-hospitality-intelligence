@@ -1,6 +1,47 @@
 # Verification and independent review plan
 
-Phase 00 checks the planning package only. This file defines future tests. No application tests have been executed. The [matrix](TRACEABILITY.md) lists the obligation and the [roadmap](ROADMAP.md) identifies when each suite becomes applicable.
+The [matrix](TRACEABILITY.md) lists the obligation and the [roadmap](ROADMAP.md) identifies when each suite becomes applicable. See [phase status](PHASE_STATUS.md) for actual results.
+
+## Approved foundation results
+
+Windows verification passed with 21 backend tests, six frontend unit tests and three Chrome runs in one uninterrupted stack check. Automatic recovery took 5.8 seconds. The Starlette TestClient warning is non-blocking. Remote CI is pending publication. In Phase 12, repeat setup on a fresh machine from a clean checkout and record installation and test results before the independent audit.
+
+## Run the foundation checks
+
+Complete [local setup](../README.md) first. Use PowerShell at the project root. Backend tests without the integration marker use isolated settings and deterministic doubles. The full suite requires the actual database, verifies PostgreSQL version 17, the selected database, the login and its privileges. It fails if these cannot be verified.
+
+Use normal Windows PowerShell with Docker Desktop running and Chrome installed. Leave 8001 and 3001 free for temporary servers. Check for stale environment overrides by name only. If any are listed, review them against the local templates before continuing. Stop on any nonzero exit. Do not run the outage test against shared services.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+Get-ChildItem Env: | Where-Object Name -Match '^(DB_|POSTGRES_|COMPOSE_|NEXT_PUBLIC_|CORS_ORIGINS|APP_ENV)' | Select-Object Name
+$py = '.\.venv\Scripts\python.exe'
+docker compose -p chinar-intelligence -f compose.yaml config --quiet
+docker compose -p chinar-intelligence -f compose.yaml up -d --wait postgres
+docker compose -p chinar-intelligence -f compose.yaml ps postgres
+& $py -m pip check
+& $py -m ruff check backend scripts
+& $py -m alembic -c backend\alembic.ini heads
+& $py -m alembic -c backend\alembic.ini current
+& $py -m pytest backend -q
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+$env:PLAYWRIGHT_CHANNEL = 'chrome'
+& $py scripts\check_stack.py --launch
+docker compose -p chinar-intelligence -f compose.yaml ps postgres
+git status -sb
+git diff --check
+git diff --cached --check
+git check-ignore .env frontend/.env.local tmp/wheels/example.whl .venv/Scripts/python.exe frontend/node_modules/example frontend/.next/BUILD_ID
+~~~
+
+No migrations exist yet. Alembic heads should be empty. Current checks the live connection without applying revisions. To isolate the unit suite use `& $py -m pytest backend -q -m "not integration"`. The integration test uses Settings and the application login on 127.0.0.1:5433, mapped to container port 5432. It checks readiness, the actual database, current role, server major version and administrative privileges.
+
+The launch option starts the development API on 8001 and production UI on 3001, checks the OpenAPI title and paths, and closes its own child processes on exit. Omit the option if both Chinar servers already run. With bundled Chromium installed, omit the Chrome channel setting.
+
+The checker first requires HTTP 200 for health and readiness and a successful Playwright pass. It targets only the postgres service in this checkout's compose.yaml under project chinar-intelligence. During the outage it expects health 200, readiness 503 and an unavailable database label. A finally block attempts to start the same container with a 90-second health wait even on test failure. The checker retries engine failures after 2, 5, 10 and 20 seconds, with a 120-second command timeout per attempt. Persistent failures exit with a recovery instruction. The final pass requires both endpoints and UI indicators to recover. A forced process exit or engine failure can interrupt cleanup. Restore with `docker compose -p chinar-intelligence -f compose.yaml start --wait postgres`. Once healthy, run `& $py scripts\check_stack.py --launch --verify-only` for a fresh healthy browser and HTTP pass without another outage. This does not prove that the original API process survived an engine interruption. The browser case also retries and checks mobile width. See the [CI workflow](../.github/workflows/ci.yml). A workflow file alone provides no CI result.
 
 ## Test levels and oracles
 

@@ -1,5 +1,56 @@
 # Phase record · Chinar Intelligence
 
+## 18 December 2026 · Phase 01 foundation
+
+**Phase 01 technical verification PASS. Automatic database recovery PASS.** The user reviewed the results and approved the commit and push to main. Remote CI is pending GitHub publication. Phase 02 has not started and requires separate approval. The independent Antigravity audit is scheduled after Phase 12 and before deployment.
+
+The user reported manually publishing the initial commit after the earlier environment restriction. At entry the project was clean on main, with repository-local .git and both HEAD and the cached origin/main at `8355962348cde2e9aaff2483404d50d9d5b2c553`. Live `git ls-remote origin refs/heads/main` failed DNS resolution. The previously recorded separate metadata location is historical. No Git initialization, metadata relocation or history rewrite was performed in this phase.
+
+### Work and scope
+
+- N01, N06, N07, N08 and N09 are Partial. All business rows are Planned. No business data, tables, migrations, analytics, dashboards, forecasts or cloud resources were created.
+- Backend contains app initialization, settings, SQLAlchemy lifecycle and probe, JSON request events, sanitized failures, restricted CORS, dev-only OpenAPI, Alembic scaffolding and pytest tests. Frontend contains the responsive Next.js status page, typed API checks, unit tests and live Playwright scenario.
+- Added Compose, separate environment examples, role bootstrap SQL, local settings helper, outage and recovery check, a GitHub Actions workflow and the npm lock. Tests live alongside each package. No empty data or root test placeholders. Existing ignore and line-ending rules cover the new layout.
+- Updated README, architecture, API specification, decisions, testing, traceability and this record. See the setup and test guides for commands and the decision register for exact installed versus proposed versions.
+
+### Foundation verification on 18 December 2026
+
+The follow-up is limited to Phase 01. Tests used the existing environment. No package installation, volume deletion, password rotation or unrelated service changes occurred during this follow-up.
+
+- Windows host evidence supplied by the user showed separate Docker services occupying 5432 (PostgreSQL), 8000 (scheduler) and 3000 (Grafana). Port 8000 served the OpenAPI title Scheduler Service. The 404s came from the wrong server. Both Chinar GET paths were present in the factory's OpenAPI schema. No routing change was needed.
+- Exclusive loopback binds succeeded on 5433, 8001 and 3001. Updated Compose, private settings, both example files, backend defaults, CORS, unit fixtures, Next scripts, Playwright, stack checker and CI. The setup helper copies the examples. The SQL test uses application settings. The internal database port remains 5432. Verified the rendered port mapping, credentials agreement without displaying values, and the versioned URL in the built JavaScript. No conflicting shell overrides were observed here.
+- Ruff fixed I001 by removing the blank line between Alembic and application imports. Added a wheel exclusion. The stack checker now specifies the Compose file, project and service. It restarts the existing container in a finally block. Its optional launch mode checks API identity and manages temporary server processes.
+
+| Check from project root | Evidence |
+|---|---|
+| Dependencies | Project Python pip check exited 0. All 10 backend pins and all frontend direct versions match. See [versions](DECISIONS.md). Starlette 1.8.0 prefers httpx2 but its HTTPX fallback remains functional. One warning, no suppression or upgrade. |
+| Configuration and static checks | docker compose config --quiet, python -m ruff check backend scripts and python -m alembic -c backend/alembic.ini heads exited 0. No revision heads expected. |
+| Isolated backend | python -m pytest backend -q -m "not integration" exited 0 with 20 passed, one deselected and one warning after recovery changes. Includes simulated browser failure cleanup, transient and persistent engine failure and verification without an outage. |
+| Restricted shell | Docker engine pipe access denied. Alembic current timed out on 5433. Before the three recovery tests were added, full pytest exited 1 with 17 passed and one live readiness failure (503), including on retry after host setup. These results are specific to the restricted environment. |
+| Windows PowerShell evidence provided by user | docker compose -p chinar-intelligence -f compose.yaml up -d --wait postgres and ps postgres showed a healthy postgres:17 container at 127.0.0.1:5433. pytest backend -q -m integration gave one passed, 17 deselected and one warning. Readiness ran SELECT 1. A second query verified database, role, major version and absence of superuser, create database, create role and bypass RLS powers. |
+| Frontend | npm.cmd --prefix frontend run lint, run typecheck, test and run build all exited 0. Six Vitest cases passed. Webpack production build generated three static pages including framework output. |
+| Restricted shell HTTP and Playwright | Uvicorn and Next production started on the new ports. Frontend and health returned 200. Readiness returned 503 and the checker aborted before any stop. Healthy Chrome case failed on 503. With EXPECT_DB_DOWN=1, one real Chrome case passed in 7.7 seconds including connected API, unavailable PostgreSQL, retry and mobile width. Temporary servers closed. |
+| Windows live run supplied by user | Alembic current exited 0. Full pytest passed all 18 then-existing tests with one warning. The launch checker verified the OpenAPI title and paths and frontend HTTP 200. Chrome passed healthy (health 200, readiness 200) and again after stopping only chinar-intelligence-postgres-1 (health 200, readiness 503). Both cases included mobile retry. |
+| Recovery interruption | The finally block called Compose start --wait. The Docker Desktop API returned 502 during container listing, then the Linux engine pipe disappeared. Stack exit 1. The exact engine failure cause is unknown. Added bounded restart retries and --verify-only to check recovery without another interruption. Unit coverage of retries does not establish live automatic recovery. |
+| Windows recovery evidence provided by user | Scoped Compose start --wait restored the existing container to healthy in 5.7 seconds. Final pytest backend -q passed 21 tests (20 unit and one real integration, one deprecation warning, no skips). python scripts/check_stack.py --launch --verify-only exited 0. Fresh API and web processes returned health, readiness and frontend HTTP 200. Chrome passed the restored state including retry. PostgreSQL was left healthy. |
+| Final Windows PowerShell run supplied by user | `python scripts/check_stack.py --launch` exited 0. The same API process stayed live throughout. Chrome passed before the outage (5.1 s), while only the project database was stopped (19.2 s) and after automatic recovery (3.4 s). Health stayed at 200. Readiness changed from 200 to 503 DATABASE_UNAVAILABLE and back to 200. Compose restored PostgreSQL in 5.8 s without manual intervention. Final ps showed the container healthy on 127.0.0.1:5433. No retry was needed. |
+| Repository | git status -sb and Git read access succeeded. HEAD and cached origin/main still match the initial commit. Metadata is read-only here. No write test, staging, commit, push or live GitHub comparison in this follow-up. Both Git whitespace checks passed, staged diff empty. Separate no-index checks covered 33 new files. |
+| Limited static review | 52 candidate files and 22 client outputs checked against generated credentials and common secret patterns. No matches. Ignore checks cover wheels, settings, dependencies, caches and build output. Checked local links, tables, 63 matrix IDs, both YAML files and registry URLs and integrity fields for 576 npm packages. |
+
+### Acceptance and recovery
+
+| Criteria | Final observation |
+|---|---|
+| 1 through 4, 11 through 13 | Installed tools, layout, lint, type checking, production build and local configuration checks passed. |
+| 5 through 10 | Storage, real role queries, live API and UI, outage and restored state verified on Windows. The revised checker completed all three states in one uninterrupted run. |
+| 14 | Startup verified in the existing workspace. Fresh-machine installation verification is deferred to Phase 12 and remains untested. |
+| 15 and 17 | Documentation and scope checked. All business requirements remain Planned. |
+| 16 | Commit and publication approved. Verify the live remote hash and CI after pushing. |
+
+Use the [Windows verification procedure](TESTING.md) with the installed dependencies. No Linux CI, fresh clean-machine rehearsal or independent audit result is claimed.
+
+## Historical checkpoint
+
 **18 December 2026 · Approved Phase 00 planning checkpoint**
 
 The user reviewed the planning package and authorized final documentation updates, version control and the initial GitHub push. The original internal planning review passed all 12 checks. Phase 01 still requires explicit approval. Phases 01–14 have not started. All 63 requirements remain Planned. No application capability is verified or implemented.
@@ -46,7 +97,7 @@ To repeat independently, enumerate all paths including hidden entries and compar
 - GitHub displayed an empty repository during inspection. The local Git client could not resolve github.com during the remote check. Publication and synchronization require a successful push and a matching live remote hash. This pre-commit record makes no claim that the push succeeded.
 - The in-memory working-tree check (`python -B -`, exit 0) matched the 19-file allowlist, 55 local links, 29 Markdown tables, 63 unique Planned requirements, 34 KPI definitions, 15 roadmap phases, 12 QA steps and the revised audit and Git rules. A text scan found no credential or confidential-record pattern matches. `git check-ignore --no-index --stdin` excluded 32 sample paths and left 35 trackable, including safe examples and migrations. Recheck the staged snapshot, then report the commit, push and clean-tree results separately.
 
-## Next authorization boundary
+## Phase 00 authorization boundary at handoff
 
 Only an explicit Phase 01 approval authorizes setup. Subsequent phases each require their own approval. The public release profiles, installation compatibility, database operations, business calculations, evaluated forecasts and live walkthrough all require future evidence. Do not infer implementation status from this planning record.
 
