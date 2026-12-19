@@ -68,3 +68,7 @@ Definitions remain unchanged. B sales and expenses use integer paise. Food lot r
 ## Import controls
 
 Phase 04 compares stored B line gross, concessions, tax and posted credits with exact source controls. The net control is K01 less discounts and posted credits for the entire imported scenario. No tax, quote or event total enters it. Direct and overhead expenses remain separate from stock adjustments. Issues consume inventory once, raw loss links to its posting and prepared discard draws only on produced portions. Validation uses the original waste fraction. A1 nominal controls and A2 servings do not supply revenue. These are consistency checks only. No application reporting view is implemented.
+
+## Reporting implementation
+
+The [implementation matrix](ANALYTICS.md) maps these definitions to scoped read queries. B uses posted amounts and served batch allocations from the committed snapshot. K10 includes costs incurred on dates with no revenue. K13 is solely a K10 input in this slice. No inventory or waste analytics endpoints are provided.

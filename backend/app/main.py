@@ -14,13 +14,44 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.exceptions import HTTPException
 
 from . import database, imports
+from .analytics.router import router as analytics
 from .config import Settings
 
 logger = logging.getLogger("uvicorn.error.chinar")
 router = APIRouter(prefix="/api/v1")
+
+
+def database_failure(exc):
+    """Only fixed labels and a validated SQLSTATE may leave the exception."""
+    if isinstance(exc, PoolTimeout):
+        return "pool_timeout"
+    original = getattr(exc, "orig", None)
+    state = getattr(original, "sqlstate", None)
+    if not (state and len(state) == 5 and state.isascii() and state.isalnum()):
+        state = "unknown"
+    message = getattr(getattr(original, "diag", None), "message_primary", "") or ""
+    if state == "57014" and "statement timeout" in message:
+        state += "_statement_timeout"
+    elif state == "53100" and "shared memory" in message:
+        state += "_shared_memory"
+    sql = getattr(exc, "statement", None) or ""
+    for marker, label in (
+        ("WITH tickets AS", "tickets"),
+        ("WITH allocations AS", "allocations"),
+        ("FROM receipt_observation", "receipts"),
+        ("FROM daily_demand", "demand"),
+        ("FROM coverage", "coverage"),
+        ("FROM waste", "losses"),
+        ("FROM movement", "movements"),
+        ("FROM expense", "expenses"),
+    ):
+        if marker in sql:
+            return f"{label}_{state}"
+    return f"database_{state}"
 
 
 class Health(BaseModel):
@@ -77,7 +108,7 @@ def create_app(
 
     app = FastAPI(
         title="Chinar Intelligence",
-        version="0.5.0",
+        version="0.6.0",
         docs_url="/docs" if development else None,
         redoc_url=None,
         openapi_url="/openapi.json" if development else None,
@@ -123,8 +154,9 @@ def create_app(
                 response = error(request, 413, "TOO_LARGE", "Use a bounded confirmation.")
             else:
                 response = await call_next(request)
-        except SQLAlchemyError:
+        except SQLAlchemyError as exc:
             response = error(request, 503, "DATABASE_UNAVAILABLE", "PostgreSQL is unavailable.")
+            request.state.failure_code = database_failure(exc)
         except Exception:
             # Never log a DB exception, URL, query string or supplied payload.
             response = error(request, 500, "INTERNAL_ERROR", "Request failed.")
@@ -141,7 +173,8 @@ def create_app(
         for key in ("release", "batch", "outcome", "failure_code"):
             if hasattr(request.state, key):
                 event[key] = getattr(request.state, key)
-        logger.info(json.dumps(event))
+        level = logging.WARNING if response.status_code == 503 else logging.INFO
+        logger.log(level, json.dumps(event))
         return response
 
     app.add_middleware(
@@ -155,6 +188,11 @@ def create_app(
     app.state.settings = config
     app.state.signing_key = secrets.token_bytes(32)
     app.include_router(router)
+    app.include_router(
+        analytics,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 422, 500, 503)},
+    )
     app.include_router(
         imports.router,
         prefix="/api/v1",

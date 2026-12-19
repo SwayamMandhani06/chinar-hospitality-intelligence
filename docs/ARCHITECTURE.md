@@ -61,3 +61,7 @@ Record source and mapping checksums, simulation configuration, timezone basis, m
 ## Operational API
 
 The FastAPI factory registers service checks and scoped routers. [Access](../backend/app/access.py) validates the local credential and release allowlist before opening transaction-local scope. Registration lookup and the guarded repeatable-read session use the runtime role. The ETL guard checks principal, grant, active release fingerprint, PostgreSQL role and forced row policies. Sessions close on failure and success. [Resources](../backend/app/resources.py) builds typed projections and keyset queries from explicit field lists. [Imports](../backend/app/imports.py) delegates to the existing ETL pipeline. No runtime migration, source registration or model training occurs. See the [endpoint matrix](API_SPEC.md).
+
+## Analytical read path
+
+The [analytics router](../backend/app/analytics/router.py) reuses access and release metadata. A repeatable-read transaction binds each response and its comparison. [SQL](../backend/app/analytics/queries.py) collapses posted credits to line and qualified lines to ticket within group. A separate allocation query checks serving completeness and groups numerators by yield. Expenses, losses and adjustments use independent occurrence cohorts. [Metrics](../backend/app/analytics/metrics.py) combines exact sums with rational arithmetic, then serializes final measures at six decimal places. No new database, cache, migration or index.

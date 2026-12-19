@@ -98,3 +98,7 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 ## 19 December 2026 - Local API boundary
 
 The approved Phase 05 brief adds read-only operational inspection. Keep the later sales views and operational commands in their assigned phases. Existing releases are immutable. Import promotion is the only canonical write. A single local operator uses a token digest, a release allowlist and PostgreSQL grants. Anonymous clients retain service checks only. Use a bounded synchronous HTTP adapter for B-small and A2. Keep A1 and B-full on the existing local CLI because full simulation took over twenty minutes in prior verification. A process-local signature is sufficient for expiring previews and cursors. PostgreSQL retains actual execution and recovery evidence. No new infrastructure or schema changes.
+
+## Historical reporting
+
+Use validated immutable release evidence and outlet-day coverage together for complete B windows. The as-of boundary is the committed revision. No historical reconstruction of earlier snapshots. Product counts are qualifying tickets, so AOV and whole-ticket refund states are unavailable. Shared expense rows remain visible at outlet and total scope. No segment operating profit while common charges lack allocation. Use [calendar and rounding rules](ANALYTICS.md) consistently across reads.

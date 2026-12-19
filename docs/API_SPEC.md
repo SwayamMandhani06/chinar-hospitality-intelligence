@@ -2,7 +2,7 @@
 
 ## Implemented operator routes
 
-Use /api/v1 as the prefix. D below means /datasets/{dataset_id}. Only health and ready are anonymous API operations. Each row requires a bearer token, an enabled release and the database operator grant. [Access setup](SECURITY_AND_PRIVACY.md#local-operator-access) and [file protocol](ETL.md#http-preview-and-confirmation) apply. Development /openapi.json enumerates 40 unique paths and 40 HTTP method/path operations with exact field and enum schemas. All scoped routes implement N02, N03, N05, N07 and N09. See [evidence](PHASE_05_REPORT.md). A1 and B-full are CLI-only for promotion under the approved bounded import design; A2 and B-small support pinned CSV HTTP preview and confirmation. The A2 demand template is preview-only. The live A2 promotion and A1 CLI-to-HTTP verification passed on Windows using disposable PostgreSQL 17.12 and fictional source fixtures.
+Use /api/v1 as the prefix. D below means /datasets/{dataset_id}. Only health and ready are anonymous API operations. Each row requires a bearer token, an enabled release and the database operator grant. [Access setup](SECURITY_AND_PRIVACY.md#local-operator-access) and [file protocol](ETL.md#http-preview-and-confirmation) apply. Development /openapi.json enumerates 47 unique paths and 47 HTTP method/path operations with exact field and enum schemas. All scoped routes implement N02, N03, N05, N07 and N09. See [evidence](PHASE_05_REPORT.md). A1 and B-full are CLI-only for promotion under the approved bounded import design; A2 and B-small support pinned CSV HTTP preview and confirmation. The A2 demand template is preview-only. The live A2 promotion and A1 CLI-to-HTTP verification passed on Windows using disposable PostgreSQL 17.12 and fictional source fixtures.
 
 | Method and path | Request | Response and purpose | Requirements |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Capability keys use underscores, route names use hyphens. Every response carries
 
 Use id for a zero-or-one detail page. Follow order_id to lines and line_id to refunds. Use customer_id on sales-order for transaction history and expense kind for categories. GET filters depend on the projected fields. Positive IDs, enum status, kind, state or segment, and literal case-insensitive q on name, code or symbol are supported where documented in OpenAPI. Supply start inclusive and end exclusive together. OpenAPI identifies the date column, including service_date for events and business_date for orders. Simulated timestamp filters use India time.
 
-Page accepts limit 1-200 (default 50), sort id or -id, optional revision and cursor. Repeat all filters unchanged with next_cursor until null. Empty pages have items [] and no next cursor. No expensive exact total. Signed cursors bind path, filters, revision and last ID. Restart or selection changes require a fresh page. Import history can gain attempts without a business revision. Missing batches return 404, unsupported filters or capabilities 422 and business reads before promotion 409. Later KPI and workflow contracts below apply in their assigned phases.
+Page accepts limit 1-200 (default 50), sort id or -id, optional revision and cursor. Repeat all filters unchanged with next_cursor until null. Empty pages have items [] and no next cursor. No expensive exact total. Signed cursors bind path, filters, revision and last ID. Restart or selection changes require a fresh page. Import history can gain attempts without a business revision. Missing batches return 404, unsupported filters or capabilities 422 and business reads before promotion 409. See the [seven analytical reads](#historical-analytics) for the Phase 06 additions.
 
 ## Service checks
 
@@ -40,14 +40,14 @@ Page accepts limit 1-200 (default 50), sort id or -id, optional revision and cur
 
 Both return `Cache-Control: no-store` and a generated `X-Request-ID`. Application errors carry code, safe message and request_id. Unexpected exceptions return a generic 500. CORS preflight rejection is handled separately by middleware. Swagger and OpenAPI are enabled only in development. Neither check reads business records or represents dataset availability. The local server uses http://127.0.0.1:8001 and the development OpenAPI title is Chinar Intelligence. See [live verification](PHASE_STATUS.md).
 
-## Planned dataset semantics
+## Dataset conventions and planned extensions
 
 - A read response carries dataset ID, kind, origin label, release, revision, source attribution, coverage, effective filters, as-of cutoff, timezone basis, metric version and request ID. Use ISO dates and offset-aware timestamps. For period queries require from and exclusive to. Allow only enumerated grains, sort fields, outlet, segment and resource filters defined by the [KPI contract](KPI_DEFINITIONS.md).
 - Return each measure with ID, value, unit, currency where relevant, status, reason and evidence count. Amounts and ratios are decimal strings. Status is observed, simulated, forecast, estimated or unavailable, with source kind preserved independently. Unavailable values are null with a reason such as MISSING_COST, UNKNOWN_CURRENCY, INCOMPLETE_PERIOD, ZERO_DENOMINATOR, NO_IDENTITY or INSUFFICIENT_HISTORY. Unsupported filters fail visibly.
 - Bind pagination cursors to scope, sort key, filters and revision. Default 50, maximum 200 proposed. Paginate detail independently from full-scope totals. A dashboard uses one overview snapshot or requests additional panels at its revision. Return conflict when the revision changes and refetch the entire selection. Do not silently mix revisions.
 - Mutations require operator role, a scoped Idempotency-Key and expected revision. Same key and payload returns the original result, a changed payload conflicts. Public datasets allow approved source imports only, with no synthetic edits. Require an audit reason for corrections. No hard-delete endpoint.
 
-## Later business resources
+## Business resource roadmap
 
 | Method and route | Request and response intent | Delivery |
 |---|---|---|
@@ -69,3 +69,23 @@ An open order may receive individual serving allocations. Completion can instead
 Malformed request 400, missing authentication 401, unauthorized action 403, unknown or out-of-scope resource 404, revision or identity conflict 409, oversized payload 413, wrong file type 415, invalid schema or filters 422, unavailable dependency 503. Errors carry request ID, stable code and safe remediation without stack traces. A completed preview with invalid rows returns a reviewable invalid attempt and no commit token. A valid query with missing business evidence returns 200 with unavailable measures. Historical model runs remain inspectable, but stale predictions cannot be returned as current.
 
 Test every resource family against OpenAPI schemas, forbidden scopes, revision races and a changed input. Validate UI parsing against the contract. Server-side download authorization is mandatory even if a control is hidden.
+
+## Historical analytics
+
+The seven GET routes below are relative to /api/v1/datasets/{dataset_id}. They require the same operator bearer, allowlist, runtime grant, forced RLS, active release and a committed receipt. Each accepts optional revision. Stale or uncommitted reads return 409. Unknown entities and inconsistent category membership return 404. Invalid or unsupported filters return 422. Existing error envelopes apply.
+
+| Route | Parameters beyond shared dates and filters | Response |
+|---|---|---|
+| /overview | compare previous (default for B), month or year | Current KPIs and K06 baseline. Public observations only, without compare |
+| /insights | Same comparison, B only | Direction, inputs and revision-bound evidence link when comparable |
+| /sales/trends | grain day (default), week, month, quarter or year | Ordered clipped intervals |
+| /sales/peaks | group hour (default), weekday, weekend or month_of_year | Observed groups with tied positive maxima marked where supported |
+| /sales/menu | group dish (default) or category, rank quantity (default), revenue or gross_profit, limit 1 to 200 (default 50) | B only, competition ranks before limit, ID breaks ties |
+| /profitability | group total (default), segment, outlet or expense | B only. Expense returns net charges by kind |
+| /orders/{id} | Positive ticket ID and optional revision only | B only. Redacted header, posted concessions and serving totals per line, 413 above 200 lines |
+
+Use start inclusive and end exclusive local ISO dates. A 1,100-day ceiling bounds daily responses while covering each pinned release. Dates must be between 1901 and the first day of 2100. B accepts outlet_id, segment (restaurant or catering), category_id and dish_id. Omitted status includes completed sales plus the separate cancellation count when attributable. Explicit completed omits cancellations. Cancelled alone selects order-date counts and excludes products, insights, menu and comparisons. Status, product, segment and peak selections suppress complete operating charges. Event-linked expenses are shown separately for catering. Expense groups require only dates, revision and optional outlet. Scope comparisons preserve all non-date selections.
+
+Report carries context, request_id, filters, ordering, cutoff, metric_version, warnings, periods, optional comparison and insight, and truncation. Period carries key, label, clipped start and end, coverage, observed_days, peak and rank. Weekdays use ISO 1 through 7, hours 0 through 23 and months 1 through 12. Measures carry ID, decimal string or null, unit, status, reason and evidence count. Currency is in context. Read [semantics](ANALYTICS.md) before summing or ranking. A1 permits outlet selection only. A2 permits product selection by dish_id and excludes hour. Neither public source supports segment, category, status, comparison, ticket, financial or menu reads.
+
+An example B-small request is GET /api/v1/datasets/B-a8c70231b2443961/sales/trends?start=2024-01-01&end=2024-01-29&grain=week&revision=1 with a local operator authorization header. Results vary with the selected persisted release. No token is shown.

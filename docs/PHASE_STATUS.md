@@ -1,5 +1,11 @@
 # Phase record · Chinar Intelligence
 
+## 19 December 2026 - Phase 06 sales and profitability
+
+**Technical PASS. Manual publication approved and pending.** The user authorized Phase 06 only on base 6f25970fd8f0db878cb85045364e9bd746c5b90e following reported Phase 05 publication and CI. The Windows rerun cleared the logging regression, passed 216 backend tests, six frontend tests, Chrome and migration checks and committed all four releases at revision 1. Concurrent overview verification returned HTTP 503 before financial reconciliation and timing.
+
+The [report](PHASE_06_REPORT.md) records the 47 criteria, changed paths and diagnostic follow-up. After a local connection timeout, the user ran the [resume procedure](TESTING.md#analytics-verification) successfully on Windows. All four sequential and eight concurrent overviews returned 200. The two simulated releases reconciled, public restrictions passed and the verifier recorded 60 timed HTTP requests and 59 grouped SQL plans. The earlier 503 remains unexplained. Diagnostics changed, while query behavior, timeouts and pool limits stayed unchanged. The user explicitly approved all 47 scoped criteria for manual publication with the known limitations. No repeat import, staging, push or Phase 07 work. Phase 12 retains cold/warm reliability, sustained-load and resource monitoring (especially the full overview), recovery checks and the independent audit. The non-blocking Starlette warning remains.
+
 ## 19 December 2026 - Phase 05 backend APIs
 
 **Technical PASS - 38/38 applicable acceptance criteria satisfied. Manual publication approved and pending execution.** The user's conditional publication approval is satisfied by the targeted host verification. The user authorized Phase 05 only. Phase 04 was published at 46b31a12b8fef8c8477a16113b4143d06fc0b79d and [Foundation checks 7](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50355509981) passed. Earlier entries describe prior checkpoints.

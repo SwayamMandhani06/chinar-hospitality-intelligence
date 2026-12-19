@@ -48,7 +48,8 @@ jobs:
           import os
           import xml.etree.ElementTree as ET
           suite = ET.parse(os.path.join(os.environ["RUNNER_TEMP"],"tests.xml"))
-          for name in ("test_live_import_and_records", "test_live_public_import_boundary"):
+          for name in ("test_live_import_and_records", "test_live_public_import_boundary",
+                       "test_live_analytics", "test_postgres_split_credits"):
               case = suite.find(f".//testcase[@name='{name}']")
               assert case is not None and case.find("skipped") is None
           PY

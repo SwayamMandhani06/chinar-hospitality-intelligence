@@ -49,3 +49,7 @@ $headers = @{Authorization = "Bearer $token"}
 Keep the token private. Set the variables before starting the server. Pass the header only to the local server. Close the session and restart with a fresh token to rotate. No cookies, anonymous business reads or reviewer detail access. Credentials do not override PostgreSQL permissions. The development mechanism is disabled in production. A future shared service needs separate identities, TLS and audited session controls.
 
 Structured events contain request ID, route pattern, method, status, duration and, where available, validated release, outcome, batch and failure code. Never enable raw payload, URL or authorization logging. Tokens, file contents and source business keys stay out of diagnostics.
+
+## Analytical access
+
+Overview, insights, sales, profitability and redacted orders follow the existing operator boundary. Request values are bound and SQL dimensions come from closed enums. Reads never switch principals or clear row policies. No customer identifier appears in ticket detail. The verification server binds an ephemeral loopback port with a temporary operator credential and prints aggregate timing and plan fields only. The bootstrap login handles inspection and initial role provisioning only. Keep the owner password private. No secret belongs in a transcript.

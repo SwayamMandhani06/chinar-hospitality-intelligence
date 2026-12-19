@@ -1,4 +1,6 @@
 import hashlib
+import json
+import logging
 import secrets
 import socket
 import threading
@@ -6,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
@@ -185,9 +187,12 @@ def test_empty_registry(client, allowed, suffix):
 
 @contextmanager
 def live(app):
-    with socket.socket() as sock:
+    # Keep pytest's handlers and propagation intact. Suppress access logs only
+    # while this server is running, without changing global logger configuration.
+    access_logger = logging.getLogger("uvicorn.access")
+    with socket.socket() as sock, patch.object(access_logger, "disabled", True):
         sock.bind(("127.0.0.1", 0))
-        server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="warning"))
+        server = uvicorn.Server(uvicorn.Config(app, log_config=None))
         thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
         try:
@@ -203,6 +208,20 @@ def live(app):
             server.should_exit = True
             thread.join(10)
             assert not thread.is_alive()
+
+
+def test_live_server_preserves_log_capture(client, caplog):
+    with live(build(MagicMock())) as server:
+        assert server.get("/api/v1/health").status_code == 200
+
+    # A later TestClient request must still reach pytest's logging handler.
+    caplog.set_level(logging.INFO, logger="uvicorn.error.chinar")
+    response = client.get("/api/v1/health")
+    assert any(
+        record.name == "uvicorn.error.chinar"
+        and json.loads(record.getMessage())["request_id"] == response.headers["x-request-id"]
+        for record in caplog.records
+    )
 
 
 def test_order_filters_and_cursor(client, monkeypatch):

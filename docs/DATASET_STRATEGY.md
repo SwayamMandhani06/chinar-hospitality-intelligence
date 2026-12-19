@@ -67,3 +67,7 @@ B uses the same validated ingestion path as A. It never fills gaps in A, trains 
 ## ETL acceptance boundary
 
 The [operating guide](ETL.md) defines the immutable release policy. Both B profiles require exact pinned inventories and independent accounting validation. Never union profiles or repair a failing simulation. A1 supplies evidence only, including incomplete receipts and unresolved occurrences. Its source flags do not establish order status or credit treatment. A2 contributes observed product-days only. The [run report](PHASE_04_REPORT.md) separates source counts, quarantine, issues and physical targets.
+
+## Analytical support
+
+A1 reports accepted receipt counts, accepted item row counts and headers with no original item rows. The 501,163 quarantines, unresolved references, possible repeats, missing items, subtotal differences and ambiguous prices prevent certification of fulfilment, currency or costs. A2 sums observed daily servings only. Missing dates remain gaps. Zero observations remain measured zero. Each B profile requires its own reconciled committed import. The [matrix](ANALYTICS.md) describes coverage and missing inputs.

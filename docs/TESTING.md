@@ -228,3 +228,28 @@ if ($LASTEXITCODE -ne 0) { throw 'Reconciliation failed' }
 ~~~
 
 Replace B-small only with the selected registered release (B-full, A1 or A2). Reconcile revalidates the chosen source and compares stored data, so full profiles require time and storage. It does not promote new facts. Do not run these larger imports for finalization. Full-scale HTTP measurements are a future verification requirement after explicit loading; Phase 04 SQL plans are not HTTP timings.
+
+## Analytics verification
+
+For the four existing revision-1 releases, use a running local PostgreSQL container and run from the project root.
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_analytics.ps1 -Resume
+if ($LASTEXITCODE -ne 0) { throw 'Analytics resume failed' }
+~~~
+
+Resume checks all four sources and existing receipts, skips the regression wrapper and rejects -InitializeMissing. It runs sequential and concurrent overviews before reconciliation and benchmarks. On failure retain only sanitized request events and probe results. Match request IDs to release, duration and failure code. Never share raw PostgreSQL logs, SQL, credentials or environment files.
+
+### Initial verification
+
+Run from the designated checkout with Docker Desktop, Chrome, the pinned Python and Node dependencies, all four local source directories, and ports 3001 and 8001 free.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_analytics.ps1 -Full -InitializeMissing
+if ($LASTEXITCODE -ne 0) { throw 'Analytics verification failed' }
+~~~
+
+Omit -Full for B-small. Omit -InitializeMissing to refuse initialization. On a fresh chinar_dev with neither role and no public tables, the opt-in creates the limited owner and reader from the [existing procedure](#applying-the-schema-separately). Set a dedicated new password at the private psql prompts and enter it again at the importer prompt. With existing roles keep the current owner password. Partial role setup stops for inspection. No password belongs in the command or shared output.
+
+The opt-in uses scripts.api_data only for missing releases after checking the target and sources. No startup writes or development reset. The existing regression procedure runs disposable migrations, tests and Chrome. The additional verifier binds an ephemeral server, reconciles source data and HTTP groups, and records one warm-up and five HTTP samples per case plus separate EXPLAIN ANALYZE buffer evidence. The maximum of five is not a production percentile. Phase 12 must exercise sustained representative concurrent workloads, cold and warm requests, recovery and resource monitoring, particularly the full overview and temporary PostgreSQL disk activity. Use sanitized diagnostic correlation if the earlier unexplained 503 recurs. Review the non-blocking Starlette TestClient/httpx warning during dependency compatibility checks. Share sanitized output only. Keep the computer awake for full imports. A prior B-full Windows import took about 21 minutes. That historical measurement does not predict the duration of this run.

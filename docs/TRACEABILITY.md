@@ -1,5 +1,13 @@
 # Requirement traceability
 
+## Phase 06 evidence
+
+I06-I08 and N06 have Windows evidence for four committed revision-1 releases. N03 and N07 have disposable database isolation and sanitized error evidence. N08 has 216 host backend passes before diagnostic changes, six frontend passes, Chrome and schema checks. The [follow-up](PHASE_06_REPORT.md#overview-failure-investigation) adds sequential and concurrent failure coverage. The original 503 did not recur in 12 overview probes. Its cause remains unknown. N08 now includes [60 HTTP samples and 59 plan executions](PHASE_06_REPORT.md#performance-and-reproduction). A01-A03, B01-B06, D02 and G01-G05 have scoped read evidence from the two simulated releases, including grouped measures and ticket reconciliation. I01, I08 and N02 have persisted A1 and A2 restriction checks.
+
+[Report and acceptance mapping](PHASE_06_REPORT.md) and [calculation matrix](ANALYTICS.md). Authenticated PostgreSQL reads passed within the Phase 06 scope. Broader requirements remain partial. A01 covers overview, A02 filters and A03 evidence-linked growth. B01 adds series, B02 menu ranks, B03 segment shares, B04 comparison, B05 concessions and B06 peaks. D02 covers billing and recorded event charges only. G01 and G02 cover line revenue and tickets, G03 served cost and margins, G04 expense and loss inputs, G05 menu contribution. UI and later operational workflows remain open.
+
+I08 covers revision conflicts and a disposable import test. N01 records scope and publication gates. N02 covers provenance, N03 scoped sessions, N04 dynamic query inputs, N05 exact fractions, N06 explicit initialization, N07 redaction, N08 test and CI extensions, N09 typed schemas. These broader requirements remain Partial. Phase 12 retains N03/N06/N07/N08 sustained-load isolation, reliability, cold/warm latency, resource and recovery verification, including the unexplained 503 and full overview latency. See the Phase 06 report for the deferred checks. No production load capacity or permanent 503 resolution is claimed. The user approved manual publication of the Phase 06 scope. Remote CI is pending.
+
 ## Phase 05 evidence
 
 [Technical report](PHASE_05_REPORT.md) and [API contract](API_SPEC.md). Final technical verification passed on Windows PostgreSQL 17.12. The three targeted public-source cases passed in 9.02 s, including real A2 HTTP promotion, rollback and replay and A1 CLI-to-HTTP reads, quarantine issues and isolation. I03-I08 and N03/N07/N08 retain Partial. Full-scale HTTP measurements remain pending. A02 gains typed date, outlet and segment filters. I03 covers CSV and restricted workbooks, I04 preview, I05 issue coordinates, I06 tokens and replay, I07 audited promotion and I08 revision checks. Each remains partial pending its downstream integrations.
@@ -28,20 +36,20 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| A01 | Executive dashboard and linked KPI cards | 06,07,10 | K03–K05, K07–K13 | Overview API and UI | Every supported card matches the selected revision and shows its unit | Compare API and Playwright to SQL | Planned |
+| A01 | Executive dashboard and linked KPI cards | 06,07,10 | K03–K05, K07–K13 | Overview API and UI | Every supported card matches the selected revision and shows its unit | Compare API and Playwright to SQL | Partial |
 | A02 | Date, outlet and business-segment filtering | 05,06,10 | Service dates, outlet, segment | Scope validator and filter controls | Changing scope updates all applicable panels and explains unsupported splits | Boundary and stale-response tests | Partial |
-| A03 | Dynamic business insights | 06,07,10 | Comparable periods and losses | Evidence rules | Inputs and filters explain each statement, missing evidence suppresses it | Perturb data and test missing period | Planned |
+| A03 | Dynamic business insights | 06,07,10 | Comparable periods and losses | Evidence rules | Inputs and filters explain each statement, missing evidence suppresses it | Perturb data and test missing period | Partial |
 
 ## B · Sales
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| B01 | Daily, weekly, monthly and yearly sales | 06,10 | Dated fulfilled lines | Sales series | Calendar sums reconcile to K03 at all four grains | Monday, leap-day and year-boundary tests | Planned |
-| B02 | Dish and category performance | 06,10 | Dish, category, qty, discounts | Menu rankings | K27 and K29 exclude coupon pseudo-items and retain ties | Bundle and coupon fixtures | Planned |
-| B03 | Restaurant and catering split | 06,10 | Segment and event orders | Segment view | Complete segment sums equal overall sales, no duplicated quotes | Reconcile multibill event | Planned |
-| B04 | Revenue growth | 06,10 | Current and prior revenue | K06 service | Equal periods with nonpositive prior yield unavailable | Missing and zero-prior tests | Planned |
-| B05 | Discounts, refunds and cancellations | 06,07,10 | Order status, credits, dates | K30 and credit service | Multiple credits capped, cancelled tickets excluded and concessions reported once | Partial, full, late and void credit tests | Planned |
-| B06 | Peak periods | 06,10 | Local dates, times and volumes | Peak series | Ties visible and no invented hours | Time-bucket and date-only fixtures | Planned |
+| B01 | Daily, weekly, monthly and yearly sales | 06,10 | Dated fulfilled lines | Sales series | Calendar sums reconcile to K03 at all four grains | Monday, leap-day and year-boundary tests | Partial |
+| B02 | Dish and category performance | 06,10 | Dish, category, qty, discounts | Menu rankings | K27 and K29 exclude coupon pseudo-items and retain ties | Bundle and coupon fixtures | Partial |
+| B03 | Restaurant and catering split | 06,10 | Segment and event orders | Segment view | Complete segment sums equal overall sales, no duplicated quotes | Reconcile multibill event | Partial |
+| B04 | Revenue growth | 06,10 | Current and prior revenue | K06 service | Equal periods with nonpositive prior yield unavailable | Missing and zero-prior tests | Partial |
+| B05 | Discounts, refunds and cancellations | 06,07,10 | Order status, credits, dates | K30 and credit service | Multiple credits capped, cancelled tickets excluded and concessions reported once | Partial, full, late and void credit tests | Partial |
+| B06 | Peak periods | 06,10 | Local dates, times and volumes | Peak series | Ties visible and no invented hours | Time-bucket and date-only fixtures | Partial |
 
 ## C · Inventory
 
@@ -60,7 +68,7 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
 | D01 | Booking, type and guest tracking | 07,10 | Event states, type, expected and actual guests | Booking service | Valid transitions and K26, no planned attendance substitution | Transition matrix and zero-guest test | Planned |
-| D02 | Billed revenue, direct costs and event profit | 06,07,10 | Billed lines, losses, expenses | K25 result | Multiple invoices and allocations reconcile by event | Compare with independent event ledger | Planned |
+| D02 | Billed revenue, direct costs and event profit | 06,07,10 | Billed lines, losses, expenses | K25 result | Multiple invoices and allocations reconcile by event | Compare with independent event ledger | Partial |
 | D03 | Revenue and cost per guest | 07,10 | Actual guests and event result | K20 and K21 | Count actual guests once and disable invalid denominators | Multi-order and no-attendance tests | Planned |
 | D04 | Ingredient plans and reservations | 07,10 | Event portions and recipes | Event planning | Confirmed needs reserve once, cancellations release, service consumes once | Book, change, cancel and deliver scenarios | Planned |
 
@@ -86,11 +94,11 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| G01 | Gross sales, net sales and revenue | 06,10 | Fulfilled prices and allocations | K01–K03 | One authoritative net figure excludes tax, quotes and payment duplication | Independent line arithmetic | Planned |
-| G02 | Order count and average order value | 06,10 | Distinct scoped tickets | K04 and K05 | Reused receipt numbers stay separate, empty denominator suppressed | Two-outlet and split-tender fixture | Planned |
-| G03 | Food COGS, gross profit, margin and food cost rate | 06,07,10 | Served cost and net sales | K07–K09 and K11 | Positive-revenue margin and cost rate sum to 100 before rounding | Actual batch and missing-cost tests | Planned |
-| G04 | Operating expenses and profit | 06,07,10 | Expenses, losses and shrinkage | K10 and K33 | Each cost appears once, incomplete overhead suppresses profit | Reconcile allocation and waste journals | Planned |
-| G05 | Dish profitability | 06,07,10 | Discounted lines and serving cost | K27 contribution | Sum of fully attributed dish contributions matches gross profit | Cross-dish discount allocation test | Planned |
+| G01 | Gross sales, net sales and revenue | 06,10 | Fulfilled prices and allocations | K01–K03 | One authoritative net figure excludes tax, quotes and payment duplication | Independent line arithmetic | Partial |
+| G02 | Order count and average order value | 06,10 | Distinct scoped tickets | K04 and K05 | Reused receipt numbers stay separate, empty denominator suppressed | Two-outlet and split-tender fixture | Partial |
+| G03 | Food COGS, gross profit, margin and food cost rate | 06,07,10 | Served cost and net sales | K07–K09 and K11 | Positive-revenue margin and cost rate sum to 100 before rounding | Actual batch and missing-cost tests | Partial |
+| G04 | Operating expenses and profit | 06,07,10 | Expenses, losses and shrinkage | K10 and K33 | Each cost appears once, incomplete overhead suppresses profit | Reconcile allocation and waste journals | Partial |
+| G05 | Dish profitability | 06,07,10 | Discounted lines and serving cost | K27 contribution | Sum of fully attributed dish contributions matches gross profit | Cross-dish discount allocation test | Partial |
 
 ## H · Forecasting
 
