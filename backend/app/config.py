@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["development", "test", "production"] = "development"
+    operator_sha256: str | None = Field(None, pattern=r"^[a-f0-9]{64}$", repr=False)
+    operator_releases: list[Literal["A1", "A2", "B-small", "B-full"]] = Field(default_factory=list)
     db_host: str = Field(min_length=1)
     db_driver: Literal["psycopg", "psycopg2"] = "psycopg"
     db_port: int = Field(default=5433, ge=1, le=65535)

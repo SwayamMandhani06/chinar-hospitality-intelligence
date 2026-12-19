@@ -1,5 +1,6 @@
 import json
 import logging
+import secrets
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from time import perf_counter
@@ -15,7 +16,7 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from . import database
+from . import database, imports
 from .config import Settings
 
 logger = logging.getLogger("uvicorn.error.chinar")
@@ -37,6 +38,7 @@ class Failure(BaseModel):
 
 
 def error(request: Request, status: int, code: str, message: str) -> JSONResponse:
+    request.state.failure_code = code
     body = Failure(code=code, message=message, request_id=request.state.request_id)
     return JSONResponse(body.model_dump(), status_code=status)
 
@@ -75,7 +77,7 @@ def create_app(
 
     app = FastAPI(
         title="Chinar Intelligence",
-        version="0.1.0",
+        version="0.5.0",
         docs_url="/docs" if development else None,
         redoc_url=None,
         openapi_url="/openapi.json" if development else None,
@@ -85,6 +87,13 @@ def create_app(
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
         code, message = {
+            400: ("BAD_REQUEST", "Check request encoding."),
+            401: ("AUTH_REQUIRED", "Supply operator credentials."),
+            403: ("FORBIDDEN", "Check operator access."),
+            409: ("CONFLICT", "Refresh the release or preview."),
+            413: ("TOO_LARGE", "Use the offline loader."),
+            415: ("UNSUPPORTED_MEDIA", "Check file format."),
+            422: ("INVALID_REQUEST", "Check fields and release capabilities."),
             404: ("NOT_FOUND", "Resource not found."),
             405: ("METHOD_NOT_ALLOWED", "Method not allowed."),
             503: ("DATABASE_UNAVAILABLE", "PostgreSQL is unavailable."),
@@ -93,6 +102,8 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError):
+        if any(e["type"] == "json_invalid" for e in exc.errors()):
+            return error(request, 400, "BAD_REQUEST", "Check JSON encoding.")
         return error(request, 422, "INVALID_REQUEST", "Check request parameters.")
 
     @app.middleware("http")
@@ -100,7 +111,20 @@ def create_app(
         request.state.request_id = uuid4().hex
         start = perf_counter()
         try:
-            response = await call_next(request)
+            if (
+                request.method == "POST"
+                and request.url.path.endswith("/commit")
+                and (
+                    "transfer-encoding" in request.headers
+                    or not request.headers.get("content-length", "").isdigit()
+                    or int(request.headers["content-length"]) > 4096
+                )
+            ):
+                response = error(request, 413, "TOO_LARGE", "Use a bounded confirmation.")
+            else:
+                response = await call_next(request)
+        except SQLAlchemyError:
+            response = error(request, 503, "DATABASE_UNAVAILABLE", "PostgreSQL is unavailable.")
         except Exception:
             # Never log a DB exception, URL, query string or supplied payload.
             response = error(request, 500, "INTERNAL_ERROR", "Request failed.")
@@ -114,15 +138,28 @@ def create_app(
             "status": response.status_code,
             "duration_ms": round((perf_counter() - start) * 1000, 1),
         }
+        for key in ("release", "batch", "outcome", "failure_code"):
+            if hasattr(request.state, key):
+                event[key] = getattr(request.state, key)
         logger.info(json.dumps(event))
         return response
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Idempotency-Key"],
         allow_credentials=False,
         expose_headers=["X-Request-ID"],
     )
+    app.state.settings = config
+    app.state.signing_key = secrets.token_bytes(32)
     app.include_router(router)
+    app.include_router(
+        imports.router,
+        prefix="/api/v1",
+        responses={
+            n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 415, 422, 500, 503)
+        },
+    )
     return app

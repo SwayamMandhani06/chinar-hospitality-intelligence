@@ -1,5 +1,11 @@
 # Phase record · Chinar Intelligence
 
+## 19 December 2026 - Phase 05 backend APIs
+
+**Technical PASS - 38/38 applicable acceptance criteria satisfied. Manual publication approved and pending execution.** The user's conditional publication approval is satisfied by the targeted host verification. The user authorized Phase 05 only. Phase 04 was published at 46b31a12b8fef8c8477a16113b4143d06fc0b79d and [Foundation checks 7](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50355509981) passed. Earlier entries describe prior checkpoints.
+
+The [report](PHASE_05_REPORT.md) lists 21 intended files, all 38 classified criteria, commands and limitations. The Windows PublicCheck transcript confirms three passes in 9.02 s with no failures or skips. A1 CLI plus HTTP reads and A2 HTTP rollback, commit and replay passed against PostgreSQL 17.12. The earlier connection timeout is resolved by host evidence. 173 distinct backend cases have passing evidence across the earlier 171-case suite and the targeted three-case rerun, which included one existing case. No single 173-case full run is claimed. The supplied Windows run passed 171 backend tests, six frontend tests, one browser scenario, both migration comparisons, lint, build and Git checks. PostgreSQL 17.12 was healthy. The development public schema was empty. Live imports used disposable databases. No development initialization, publication, Phase 06 work or independent audit. The post-Phase 12 audit remains required.
+
 ## 18 December 2026 · Phase 04 local ingestion
 
 **TECHNICAL PASS — 34/34. Manual publication approved; pending execution.** The user confirmed Phase 03 publication and authorized Phase 04 only. GitHub main archive 8af196d1f8e174468924eb8530e1c8a7d97968c3 matches [Foundation checks 6](https://github.com/SwayamMandhani06/chinar-hospitality-intelligence/actions/runs/50334798387), which passed. Older entries describe their respective checkpoints.

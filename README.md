@@ -4,9 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 04 adds a local, release-scoped ETL service (34/34 technical criteria passed; manual publication pending).** See the [operating guide](docs/ETL.md), [technical report and gates](docs/PHASE_04_REPORT.md), [data sources](data/README.md) and [39-table schema](docs/DATABASE_SCHEMA.md). The HTTP service still exposes only health and readiness. It never migrates or imports at startup.
+**Phase 05 adds dataset discovery, operational reads and controlled imports. Technical PASS after the targeted public-source live check. Manual publication remains pending.** See the [API contract](docs/API_SPEC.md), [operator access](docs/SECURITY_AND_PRIVACY.md#local-operator-access), [verification and initialization](docs/TESTING.md#api-verification) and [technical report](docs/PHASE_05_REPORT.md). The API never migrates or imports at startup. Development data is optional and separate from disposable tests. All sources are public or simulated.
 
-Use the configured project environment with Windows PowerShell 5.1. Run `.\scripts\verify_etl.ps1` for small-profile verification or add `-Full` for both simulated profiles, the two pinned public sources and the query workload. Verification uses disposable databases. Existing demonstration data stays in place.
+For the final targeted public-source check run `.\scripts\verify_api.ps1 -Mode PublicCheck`. Use Windows PowerShell 5.1 and run `.\scripts\verify_api.ps1` for [API verification](docs/TESTING.md#api-verification). Run `.\scripts\verify_etl.ps1` for small-profile verification or add `-Full` for both simulated profiles, the two pinned public sources and the query workload. Verification uses disposable databases. Existing demonstration data stays in place.
 
 The intended demonstration follows an import from source rows to a persisted change, a reconciled dashboard and a report. Public restaurant observations and simulated hospitality operations will always be labelled separately. Neither represents Chinar's records.
 
@@ -14,7 +14,7 @@ The intended demonstration follows an import from source rows to a persisted cha
 
 Use a normal PowerShell terminal in the project root. The following commands require Python 3.12, Node 24 with npm, Git and Docker Desktop with its Linux engine running. Check `docker info` for a Server section. If the engine pipe is missing, open Docker Desktop from Start and wait for the engine to run. If startup fails, review Docker Desktop's diagnostics before changing system settings. Network access to PyPI, npm, Docker Hub and the Playwright browser distribution is required for a fresh install.
 
-For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For an existing Phase 03 checkout, skip cloning. The Phase 04 verification script installs the updated Python requirements. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
+For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For an existing checkout, skip cloning. Install the pinned ETL requirements below before verification. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
 
 ~~~powershell
 Set-Location D:\Projects\chinar-hospitality-intelligence

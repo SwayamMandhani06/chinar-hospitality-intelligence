@@ -33,7 +33,7 @@ jobs:
           python scripts/setup_env.py
           docker compose config --quiet
           docker compose up -d --wait postgres
-      - name: Check API, ETL and live database
+      - name: Check scoped APIs, imports and live database
         working-directory: backend
         run: |
           python -m pip install -r requirements-etl.txt
@@ -43,7 +43,15 @@ jobs:
           python -m alembic upgrade head --sql > /dev/null
           (cd .. && python -m scripts.etl --help)
           # Includes a disposable PostgreSQL migration cycle, drift checks and integrity tests.
-          python -m pytest -q --capture=tee-sys
+          python -m pytest -q --capture=tee-sys --junitxml="$RUNNER_TEMP/tests.xml"
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          suite = ET.parse(os.path.join(os.environ["RUNNER_TEMP"],"tests.xml"))
+          for name in ("test_live_import_and_records", "test_live_public_import_boundary"):
+              case = suite.find(f".//testcase[@name='{name}']")
+              assert case is not None and case.find("skipped") is None
+          PY
       - name: Check web client
         working-directory: frontend
         run: |

@@ -32,3 +32,20 @@ Compose remains on loopback. The [isolated fixture](../backend/tests/disposable.
 Offline registration binds an operator to a fixed release. Ordinary ingestion checks limited login flags, database, registry identity, operator grant and active forced row policies. TEMP is needed only for transaction-local tables. The new observation tables are private to the importer and owner. Registration does not grant administrative rights. A database login is trusted local infrastructure, never an end-user credential.
 
 Staff fields are removed before row fingerprinting or staging. No payment file is acquired. Keep the trusted manifests, original files, private temporary directory and database under local access controls. Files are hashed before mapping and rechecked afterward. Use a directory with no concurrent or untrusted writers. No original values are needed for logged diagnostics. Aggregate reports may still contain role names and query literals. Keep local JSON out of Git. Share only the reviewed aggregates in the report. The [reader limits and recovery guide](ETL.md) covers workbook restrictions and cleanup after interruption.
+
+## Local operator access
+
+Run one loopback worker from the repository root with access logging disabled. Business routes default to denied. Configure OPERATOR_SHA256 with the lowercase SHA-256 hex digest of a random token and OPERATOR_RELEASES with a JSON array of allowed codes. Example for one private development session in PowerShell follows.
+
+~~~powershell
+$token = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+if ($LASTEXITCODE -ne 0) { throw 'Token generation failed' }
+$env:OPERATOR_SHA256 = $token | .\.venv\Scripts\python.exe -c "import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read().strip()).hexdigest())"
+if ($LASTEXITCODE -ne 0) { throw 'Token digest failed' }
+$env:OPERATOR_RELEASES = '["B-small"]'
+$headers = @{Authorization = "Bearer $token"}
+~~~
+
+Keep the token private. Set the variables before starting the server. Pass the header only to the local server. Close the session and restart with a fresh token to rotate. No cookies, anonymous business reads or reviewer detail access. Credentials do not override PostgreSQL permissions. The development mechanism is disabled in production. A future shared service needs separate identities, TLS and audited session controls.
+
+Structured events contain request ID, route pattern, method, status, duration and, where available, validated release, outcome, batch and failure code. Never enable raw payload, URL or authorization logging. Tokens, file contents and source business keys stay out of diagnostics.

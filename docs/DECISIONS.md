@@ -94,3 +94,7 @@ No price, eligibility or availability guarantee. Recheck limits and terms in Pha
 - D19 adds two scoped observation relations because A1 lacks a safe required status and line identity. Preserving evidence separately prevents accidental revenue attribution.
 - D20 uses transaction-local COPY staging with regular constrained inserts, a release lock and a separate attempt receipt. The client streams data in bounded blocks. Expensive full runs remain opt-in.
 - D21 keeps the original generator dependency fingerprint stable. The ETL overlay pins defusedxml for a limited value-only workbook reader. No arbitrary upload route or workbook execution.
+
+## 19 December 2026 - Local API boundary
+
+The approved Phase 05 brief adds read-only operational inspection. Keep the later sales views and operational commands in their assigned phases. Existing releases are immutable. Import promotion is the only canonical write. A single local operator uses a token digest, a release allowlist and PostgreSQL grants. Anonymous clients retain service checks only. Use a bounded synchronous HTTP adapter for B-small and A2. Keep A1 and B-full on the existing local CLI because full simulation took over twenty minutes in prior verification. A process-local signature is sufficient for expiring previews and cursors. PostgreSQL retains actual execution and recovery evidence. No new infrastructure or schema changes.

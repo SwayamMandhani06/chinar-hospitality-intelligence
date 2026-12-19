@@ -1,6 +1,35 @@
 # FastAPI contract
 
-Phase 01 provides two unscoped, read-only routes under `/api/v1`. No business endpoints exist. The catalogue and the dataset-scoped routes below remain planned. Never accept a second dataset ID in a request. Authenticate and authorize before looking up scoped objects.
+## Implemented operator routes
+
+Use /api/v1 as the prefix. D below means /datasets/{dataset_id}. Only health and ready are anonymous API operations. Each row requires a bearer token, an enabled release and the database operator grant. [Access setup](SECURITY_AND_PRIVACY.md#local-operator-access) and [file protocol](ETL.md#http-preview-and-confirmation) apply. Development /openapi.json enumerates 40 unique paths and 40 HTTP method/path operations with exact field and enum schemas. All scoped routes implement N02, N03, N05, N07 and N09. See [evidence](PHASE_05_REPORT.md). A1 and B-full are CLI-only for promotion under the approved bounded import design; A2 and B-small support pinned CSV HTTP preview and confirmation. The A2 demand template is preview-only. The live A2 promotion and A1 CLI-to-HTTP verification passed on Windows using disposable PostgreSQL 17.12 and fictional source fixtures.
+
+| Method and path | Request | Response and purpose | Requirements |
+|---|---|---|---|
+| GET /datasets | No parameters | Catalogue of up to four permitted registrations with latest committed time | I08 |
+| GET D | Path only | Envelope for one registration and its capabilities | I08 |
+| GET D/records/{resource} | Literal routes below with typed filters | Resource-specific Page of projected records | A02, N05 |
+| GET D/imports | Page, id, status and UTC started_at range | ImportBatchPage with durable attempts | I07 |
+| GET D/imports/{batch} | Positive batch ID | Detail with actor, action, fingerprints, duration, counts and reconciliation status | I05, I07 |
+| GET D/imports/{batch}/issues | Page | Issues with file, sheet, row, field, severity and safe code | I05 |
+| POST D/imports/preview | Mapping query and multipart files | Preview report, digest, attempt and optional token | I03, I04 |
+| POST D/imports/{attempt}/commit | Confirmation JSON and Idempotency-Key | Receipt with original batch, attempt batch, revision, inserted business rows and status | I06, I07 |
+
+| Release | Literal record paths | Purpose |
+|---|---|---|
+| Either B profile independently | outlet, category, dish, unit, ingredient, supplier, recipe, recipe-part | Reference and effective recipes |
+| B | sales-order, order-line, refund, serving, coverage, rejected | Recorded orders, lines, credits, prices and unfulfilled requests |
+| B | stock-policy, purchase, purchase-line, stock-lot, movement, adjustment, closing-control | Purchasing, receipts, ledger and controls |
+| B | event, event-menu, reservation, prep-batch, waste | Booking, production and losses |
+| B | customer, expense | Pseudonyms and recorded expenses by kind |
+| A1 | outlet, receipt-observation, item-observation | Accepted evidence only |
+| A2 | outlet, dish, daily-demand | Historical servings |
+
+Capability keys use underscores, route names use hyphens. Every response carries request_id. Context gives the source, license, release, version, revision, date span, timezone, units, currency and limitations. The date span does not guarantee complete coverage. A null amount is unavailable or inapplicable. Decimal columns use strings. Simulated money is INR after ETL conversion except the exact waste fraction in milli-paise. Consult ingredient and unit references for quantities. A movement-linked loss is raw, a batch-linked loss is prepared. A null customer is anonymous.
+
+Use id for a zero-or-one detail page. Follow order_id to lines and line_id to refunds. Use customer_id on sales-order for transaction history and expense kind for categories. GET filters depend on the projected fields. Positive IDs, enum status, kind, state or segment, and literal case-insensitive q on name, code or symbol are supported where documented in OpenAPI. Supply start inclusive and end exclusive together. OpenAPI identifies the date column, including service_date for events and business_date for orders. Simulated timestamp filters use India time.
+
+Page accepts limit 1-200 (default 50), sort id or -id, optional revision and cursor. Repeat all filters unchanged with next_cursor until null. Empty pages have items [] and no next cursor. No expensive exact total. Signed cursors bind path, filters, revision and last ID. Restart or selection changes require a fresh page. Import history can gain attempts without a business revision. Missing batches return 404, unsupported filters or capabilities 422 and business reads before promotion 409. Later KPI and workflow contracts below apply in their assigned phases.
 
 ## Service checks
 
@@ -18,14 +47,10 @@ Both return `Cache-Control: no-store` and a generated `X-Request-ID`. Applicatio
 - Bind pagination cursors to scope, sort key, filters and revision. Default 50, maximum 200 proposed. Paginate detail independently from full-scope totals. A dashboard uses one overview snapshot or requests additional panels at its revision. Return conflict when the revision changes and refetch the entire selection. Do not silently mix revisions.
 - Mutations require operator role, a scoped Idempotency-Key and expected revision. Same key and payload returns the original result, a changed payload conflicts. Public datasets allow approved source imports only, with no synthetic edits. Require an audit reason for corrections. No hard-delete endpoint.
 
-## Resources
+## Later business resources
 
 | Method and route | Request and response intent | Delivery |
 |---|---|---|
-| GET `/datasets` at version root | Permitted release names, kinds, dates, attribution and capabilities | 05 |
-| POST `/imports/preview` | Multipart CSV or XLSX file group, mapping ID and manifest. Return attempt ID, validation state, digest, token if ready, bounded redacted sample, duplicates, counts and expiry. Large local batches can call the same service through CLI. | 04 service, 05 HTTP |
-| GET `/imports`, `/imports/{id}` and `/imports/{id}/issues` | History with actor, status, counts, revision and safe row, sheet, field, code and resolution details | 05 |
-| POST `/imports/{id}/commit` | Valid preview token and manifest hash. Return committed revision, insertion and no-op counts, or original receipt on replay. | 05 |
 | GET `/overview` and `/insights` | K01–K13 as applicable, comparison intervals, rule IDs, supporting values, limitations and evidence links | 06 core, 07 operations |
 | GET `/sales/trends`, `/sales/menu`, `/sales/peaks`, `/profitability` | Period and grain, category, dish or segment. Return series, contributions, refunds, cancellations, expense coverage and margin inputs. | 06 |
 | GET or POST `/ingredients`, `/suppliers`, `/recipes`, `/purchases`, `/stock-policies` | List or create validated records. New recipe versions require effective date, yield and ingredient units. | 07 |

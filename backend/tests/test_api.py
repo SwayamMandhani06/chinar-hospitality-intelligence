@@ -112,9 +112,12 @@ def test_errors_and_docs(client, engine):
     assert client.post("/api/v1/ready").json()["code"] == "METHOD_NOT_ALLOWED"
     with TestClient(create_app(config(app_env="development"), lambda _: MagicMock())) as dev:
         assert dev.get("/docs").status_code == 200
-        assert set(dev.get("/openapi.json").json()["paths"]) == {
-            "/api/v1/health", "/api/v1/ready"
+        paths = dev.get("/openapi.json").json()["paths"]
+        assert {path for path in paths if not path.startswith("/api/v1/datasets")} == {
+            "/api/v1/health",
+            "/api/v1/ready",
         }
+        assert "/api/v1/datasets" in paths
 
 
 def test_restricted_cors(client):

@@ -168,3 +168,63 @@ try {
 ~~~
 
 The [run report](PHASE_04_REPORT.md) records the successful Windows host verification separately from the earlier isolated Linux measurements. The Windows full run returned exit 0, with 141 backend tests and one non-blocking Starlette TestClient/httpx deprecation warning. All tests use temporary databases except the existing connectivity probe. The DDL owner runs ANALYZE for the full workload, then the restricted runtime obtains seven EXPLAIN ANALYZE plans with buffers. Query timings depend on data, hardware, cache state and concurrency.
+
+## API verification
+
+From Windows PowerShell 5.1 with Docker Desktop running, the project environment installed and ports 3001 and 8001 free, run the following.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1
+if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
+~~~
+
+The [wrapper](../scripts/verify_api.ps1) calls verify_database.ps1 for Compose, pip, Ruff, Alembic, pytest, frontend and Chrome checks. The [live test](../backend/tests/test_resources.py) runs a temporary Uvicorn server on loopback, generates B-small and uses an empty second registration in a disposable database. It exercises HTTP preview, promotion, replay, concurrent dataset reads, pagination and status. CI checks the test appears in JUnit without a skip. No public download or full import is needed. The final development inspection uses a read-only bootstrap connection for schema state and the scoped application role for counts. An empty development schema is a valid verification outcome.
+
+### Explicit development initialization
+
+Run only on the local PostgreSQL 17 chinar_dev at 127.0.0.1 port 5433. Check existing roles first and follow [owner provisioning](#applying-the-schema-separately) for missing roles only. The application role needs TEMP. Prepare the selected source under the standard directory in [ETL](ETL.md). Choose one command. Small and Full are independent simulation releases. A1 and A2 each require their own selection.
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1 -Mode Small
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1 -Mode Full
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1 -Mode A1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1 -Mode A2
+~~~
+
+Check the native exit code immediately. The [initializer](../scripts/api_data.py) verifies target and fingerprints, prompts privately for the existing owner password, upgrades pending migrations, checks drift, registers the selected release, then uses the restricted runtime importer. Exact replay preserves business rows and verifies persisted data again. Registration conflicts stop the command. No implicit replacement, downgrade, reset or deletion. Keep the resulting dataset ID and revision for later work. These modes change development state and are excluded from routine verification.
+
+## Public-source finalization
+
+From Windows PowerShell 5.1 with Docker Desktop running, execute from the project root.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_api.ps1 -Mode PublicCheck
+if ($LASTEXITCODE -ne 0) { throw 'Public-source checks failed' }
+~~~
+
+This mode starts only the designated PostgreSQL service, runs the exact CI Ruff command and three targeted cases (fixture validation, prior public persistence regression and live public HTTP boundary). Both database cases create disposable databases and clean them up. Require three passes and no skipped cases. No actual publisher data, development initialization or full-scale import is needed. CI also requires the live test to execute. The earlier complete suite had 171 backend and six frontend passes. The Windows host ran all three targeted cases successfully in 9.02 s with one non-blocking Starlette deprecation warning and no failures or skips. The earlier 171 backend cases plus the two newly added passing cases cover all 173 distinct collected cases; the modified existing case was also rerun. No single 173-test full-suite execution is claimed.
+
+### Inspect, migrate and reconcile development data
+
+Before selecting any initialization mode, inspect without writing. The following commands assume the intended chinar_dev target, existing dedicated roles and local environment.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$env:PYTHONPATH = "$((Get-Location).Path);$((Get-Location).Path)\backend"
+& $py -m scripts.api_data
+if ($LASTEXITCODE -ne 0) { throw 'Development inspection failed' }
+~~~
+
+The report prints the schema revision, registry IDs, import batches, revisions, committed receipt and persisted counts where registered. Empty schema is a valid inspection result. For a schema-only upgrade use the exact owner-password and Alembic commands in [Applying the schema separately](#applying-the-schema-separately) after confirming the target and provisioning missing roles only. Alternatively each explicit initialization mode performs pending upgrade and drift check before import. Run one chosen mode from [Explicit development initialization](#explicit-development-initialization); check the exit code before the next. After importing, run scripts.api_data again. To independently compare persisted records and expose batch history for a selected release, for example B-small, use:
+
+~~~powershell
+& $py -m scripts.etl history B-small
+if ($LASTEXITCODE -ne 0) { throw 'Import history failed' }
+& $py -m scripts.etl reconcile B-small
+if ($LASTEXITCODE -ne 0) { throw 'Reconciliation failed' }
+~~~
+
+Replace B-small only with the selected registered release (B-full, A1 or A2). Reconcile revalidates the chosen source and compares stored data, so full profiles require time and storage. It does not promote new facts. Do not run these larger imports for finalization. Full-scale HTTP measurements are a future verification requirement after explicit loading; Phase 04 SQL plans are not HTTP timings.

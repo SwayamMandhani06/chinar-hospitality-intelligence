@@ -1,5 +1,11 @@
 # Requirement traceability
 
+## Phase 05 evidence
+
+[Technical report](PHASE_05_REPORT.md) and [API contract](API_SPEC.md). Final technical verification passed on Windows PostgreSQL 17.12. The three targeted public-source cases passed in 9.02 s, including real A2 HTTP promotion, rollback and replay and A1 CLI-to-HTTP reads, quarantine issues and isolation. I03-I08 and N03/N07/N08 retain Partial. Full-scale HTTP measurements remain pending. A02 gains typed date, outlet and segment filters. I03 covers CSV and restricted workbooks, I04 preview, I05 issue coordinates, I06 tokens and replay, I07 audited promotion and I08 revision checks. Each remains partial pending its downstream integrations.
+
+N01 covers approval and manual publication. N02 covers provenance and source limitations. N03 covers concurrent scoped HTTP requests. N04 covers fact projections without generated metrics. N05 covers decimal strings, source units and unknown currency. N06 covers disposable verification and explicit initialization. N07 covers credential and upload controls. N08 covers host regression and CI enforcement. N09 covers typed OpenAPI. All remain partial across phases. No downstream analytical, dashboard or forecast requirement is closed.
+
 Each row is a distinct acceptance obligation. A–J are functional. N covers governance and quality. Phases are planned delivery or verification points, with inclusive ranges for continuing obligations. A row stays Planned until work is authorized. Use Partial, Blocked or Verified only as justified.
 
 Phase 01 evidence is in the [phase record](PHASE_STATUS.md). N01 covers the scoped foundation. N06 covers environment setup and Compose, with a real PostgreSQL 17 application-role query verified in Windows PowerShell. N07 covers local configuration, redaction and CORS. N08 covers automated checks and CI configuration, with host and restricted-shell results recorded separately and the formatting correction verified by Foundation run 4. N09 covers the two service contracts. Chrome verified connected, unavailable and restored states in one Windows run. PostgreSQL restarted automatically and readiness returned to 200. Fresh-machine verification under N06 is deferred to Phase 12. The Phase 01 results are historical.
@@ -23,7 +29,7 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
 | A01 | Executive dashboard and linked KPI cards | 06,07,10 | K03–K05, K07–K13 | Overview API and UI | Every supported card matches the selected revision and shows its unit | Compare API and Playwright to SQL | Planned |
-| A02 | Date, outlet and business-segment filtering | 05,06,10 | Service dates, outlet, segment | Scope validator and filter controls | Changing scope updates all applicable panels and explains unsupported splits | Boundary and stale-response tests | Planned |
+| A02 | Date, outlet and business-segment filtering | 05,06,10 | Service dates, outlet, segment | Scope validator and filter controls | Changing scope updates all applicable panels and explains unsupported splits | Boundary and stale-response tests | Partial |
 | A03 | Dynamic business insights | 06,07,10 | Comparable periods and losses | Evidence rules | Inputs and filters explain each statement, missing evidence suppresses it | Perturb data and test missing period | Planned |
 
 ## B · Sales
@@ -127,7 +133,7 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | N01 | Original work and approval boundaries | 00–14 | Approval record and scoped files | Contributor protocol | No unrelated assets, implementation limited to approved phase | Inspect phase log, origins and changed files | Partial |
 | N02 | Truthful provenance and labelling | 02–14 | Release, seed, attribution and evidence | Catalogue and all outputs | Origin and revision remain visible, no simulated or public data claimed as company data | Inspect UI, run, download and demo | Partial |
 | N03 | Isolation across every path | 03–13 | Dataset grants, foreign keys and scopes | PostgreSQL policies and services | No mixed-source reads, writes, jobs, exports or cached responses | Adversarial cross-scope integration tests | Partial |
-| N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Planned |
+| N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Partial |
 | N05 | Currency and unit preservation | 02–12 | Currency evidence and conversions | Normalization and display | No unjustified conversion or aggregation of unlike units | Foreign, unknown and mixed unit tests | Partial |
 | N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Partial |
 | N07 | Security, privacy and auditability | 01–13 | Roles, logs and sanitized files | Access and ingestion controls | Least privilege, safe exports, no credentials or private payment data exposed | Negative permission tests and log review | Partial |
