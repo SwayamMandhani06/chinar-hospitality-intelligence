@@ -141,3 +141,7 @@ B-work has its own scope and identity. Initial source_key, source_row_id and sou
 | forecast_run | Linked evaluation and revision, independent refit identifier, creation time, step count and dated point estimates. Six decimal places for expected units, two for INR |
 | status | Latest successful series at the current revision is current. Older successes are superseded within a revision or stale across revisions. A failed attempt has no usable forecast |
 | material day | Forecast date, missing dish IDs and derived ingredient quantities in compatible base units. Incomplete totals are withheld |
+
+## Customer intelligence
+
+segment_run holds exclusive cutoff, start_date, revision, outcome, fingerprint and JSON evidence. segment_assignment links segment_run_id and customer_id to run-local cluster, days, orders and monetary in INR. Both keys include dataset_id. These replace the planned customer_snapshot representation. [Definitions](CUSTOMER_INTELLIGENCE.md).

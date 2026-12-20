@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException
 from . import database, imports
 from .analytics.router import router as analytics
 from .config import Settings
+from .customers.router import router as customers
 from .forecast.router import router as forecasts
 from .operations.router import router as operations
 from .operations.writes import router as writes
@@ -192,6 +193,11 @@ def create_app(
     app.state.settings = config
     app.state.signing_key = secrets.token_bytes(32)
     app.include_router(router)
+    app.include_router(
+        customers,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (401, 403, 404, 409, 422, 500, 503)},
+    )
     app.include_router(
         forecasts,
         prefix="/api/v1",

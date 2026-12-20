@@ -314,3 +314,24 @@ CI installs the same pinned stack, requires fitted-model and disposable lifecycl
 For a new checkout, complete the Windows setup in [README](../README.md), then follow the [dataset guide](../data/README.md) to acquire the pinned A1 and A2 originals and generate and verify B-small and B-full using their recorded seed and default folder layout. No private company file is required. Use the opt-in initial setup in [analytics verification](#analytics-verification) and [operational verification](#operational-verification) to register and initialize missing reference releases and B-work on the designated development database. Only initialize missing data; preserve existing receipts and revisions. Then run the forecast verification above. Routine CI uses temporary fixtures and does not obtain full sources or train the full sample.
 
 The successful local Windows run measured 156 series. Phase 10 must verify model, cutoff, metric, origin, uncertainty and revision display, stale and unavailable states, public/simulated separation and actual dashboard latency. Phase 12 must verify sustained load, temporary I/O, resource observations, training and inference replay and concurrency, operational isolation, stale handling and recovery. Preserve the current evaluation split and avoid tuning on its reserved test block. Future improvements require a separate protected evaluation protocol.
+
+## Customer verification
+
+Run from Windows PowerShell 5.1 with the existing Docker PostgreSQL service healthy and ports 3001 and 8001 free. The full procedure runs the existing regression harness with disposable database tests, applies the forward migration if required, checks the preserved imports, fits and appends one B-full simulated run, reopens connections, replays and checks live responses. Enter the existing chinar_owner password only at the local prompt. No development reseeding. The existing pinned forecast stack supplies sklearn. Add -Install only if dependencies are missing.
+
+```powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_customers.ps1 -Upgrade -Full
+if ($LASTEXITCODE -ne 0) { throw 'Customer verification failed' }
+```
+
+For individual diagnostics in a fresh shell at the same root, set the import path first. The first invocation uses simulated files only. The second reads existing releases and checks short-window reports plus live APIs at schema head. The third explicitly fits and verifies B-full at the given exclusive cutoff. Each database fit appends history. Omit --end to use the release close. A custom historical end performs fit and replay only after the shared checks.
+
+```powershell
+$env:PYTHONPATH = "$PWD;$PWD\backend"
+.\.venv\Scripts\python.exe -m scripts.customers --full --source-only
+.\.venv\Scripts\python.exe -m scripts.customers
+.\.venv\Scripts\python.exe -m scripts.customers --full --end 2026-01-01
+```
+
+[Verification evidence and limitations](PHASE_09_REPORT.md).

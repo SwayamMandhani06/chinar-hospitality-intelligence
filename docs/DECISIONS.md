@@ -112,3 +112,7 @@ The user explicitly approved a separate writable simulation with audited operati
 The user confirmed Phase 07 publication and CI, and authorized Phase 08 only. Preserve immutable releases and use the existing scoped PostgreSQL service for derived records. Choose small independent CPU fits because the local series are short and differ in units, availability and purpose. Compare fixed smoothing and seeded regression trees with four baselines. Freeze the [comparison protocol](FORECASTING.md) before the final block. Withhold intervals for insufficient calibration.
 
 Keep full-precision evaluation and rounded point estimates separate. Use same-day maturity only in the validated simulation, conservative revision invalidation, synchronous local CLI training outside HTTP and append-only evaluation evidence. Avoid executable model artifacts. Recipe and lead-time scenarios remain read-only. No later-phase or publication approval.
+
+## Customer intelligence
+
+Use dedicated private segmentation tables because customer memberships have no forecast horizon. Retain all explicit fits, invalidate on any same-release revision change and never retrain on writes. Use the existing ML selection protocol and publish no assignments on abstention. [Decision details](CUSTOMER_INTELLIGENCE.md).

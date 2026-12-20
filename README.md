@@ -94,3 +94,7 @@ The roadmap describes the intended sequence. The phase record describes work act
 ## Development workflow
 
 Codex handles development, automated tests, regression checks and verification at each approved phase. Antigravity can investigate difficult issues earlier and conducts the comprehensive independent audit after integration and system testing, before deployment. Codex inspects Git read-only and reviews all proposed files. After technical verification and explicit approval, Codex supplies one PowerShell script with a reviewed path list. Only the user stages, reviews the staged diff, commits and pushes. Confirm the live commit and successful CI before authorizing another phase. Follow the [Git and QA rules](AGENTS.md) and disclose any incomplete checks or push failures.
+
+## Customer intelligence
+
+Customer analytics and RFM segmentation are implemented and verified on Windows. See the [customer protocol](docs/CUSTOMER_INTELLIGENCE.md), [evidence](docs/PHASE_09_REPORT.md) and [Windows checks](docs/TESTING.md#customer-verification). Manual publication has been approved; execution and matching remote CI remain pending.

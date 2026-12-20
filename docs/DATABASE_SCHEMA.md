@@ -165,3 +165,7 @@ The [forward migration](../backend/alembic/versions/0003_operations.py) retains 
 The [migration](../backend/alembic/versions/0004_forecasts.py) applies [frozen SQL](../backend/alembic/versions/0004_forecasts.sql) after 0003_operations, taking the mapped count from 39 to 41. Both tables use (dataset_id, id), forced RLS and scoped foreign keys. Restricted runtime grants allow SELECT and INSERT. Inserts require the active dataset revision and operator permission. No changes to original fact grants or revision triggers.
 
 model_run has scoped outlet and optional dish links, a series/revision lookup index and one successful record per dataset and fingerprint. A failure has a reason instead of a model. forecast_run references a matching model ID and revision and enforces one 4- or 7-element array per model, with a distinct scoped refit ID. The service validates horizon, dates and values and writes both records in one transaction. Lifecycle status is derived at read time. Downgrade is restricted to disposable databases during online execution.
+
+## Customer intelligence
+
+Migration [0005_customers](../backend/alembic/versions/0005_customers.sql) brings the mapped total to 43. Two append-only tables use composite scoped keys, forced RLS and operator-only writes at the active revision. Assignment uniqueness is per release, run and customer. Run revision and customer references are enforced by foreign keys. No reader grants. [Storage semantics](CUSTOMER_INTELLIGENCE.md#api-and-storage).

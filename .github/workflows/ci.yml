@@ -50,6 +50,7 @@ jobs:
           suite = ET.parse(os.path.join(os.environ["RUNNER_TEMP"],"tests.xml"))
           for name in ("test_live_import_and_records", "test_live_public_import_boundary",
                        "test_live_analytics", "test_postgres_split_credits",
+                       "test_customer_lifecycle","test_customer_fit",
                        "test_live_operations","test_forecast_lifecycle","test_fitted_models"):
               case = suite.find(f".//testcase[@name='{name}']")
               assert case is not None and case.find("skipped") is None

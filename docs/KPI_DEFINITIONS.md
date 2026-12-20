@@ -78,3 +78,7 @@ The [implementation matrix](ANALYTICS.md) maps these definitions to scoped read 
 [H01-H07](FORECASTING.md) use K29 fulfilled portions in simulation or observed serving counts in A2. A rejected request flags possible constraint only. H03 models mature K03 directly in INR. This simulated series closes on the sale date with posted credits capped at net line value. Late settlement disables this target. Predicted amounts never enter actual K03 or profit.
 
 K31 multiplies daily ordinary dish estimates by base inputs per yielded portion. K16 remains the historical policy comparator. The forecast scenario replaces only the lead demand with the sum of daily requirements, adds safety and compares against usable through-lead stock plus confirmed due less reservations. Round positive shortfalls up to whole packs. No review-day uplift or automatic purchases. Prediction errors are measured on unrounded values with actual minus forecast as the signed convention.
+
+## Customer intelligence
+
+K17-K19 and K28 use [customer scope and denominators](CUSTOMER_INTELLIGENCE.md#scope-and-eligibility). Look back before start within the same outlet and segment. The exclusive end also limits posted credits. Retention uses a complete later month and the original cohort denominator. Top-fifth share uses identified net revenue.

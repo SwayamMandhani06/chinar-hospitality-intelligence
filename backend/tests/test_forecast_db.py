@@ -24,12 +24,12 @@ from app.forecast.series import Scope, Unavailable
 pytestmark = pytest.mark.integration
 
 
-def fixture_sources(tmp_path, monkeypatch):
-    # Test-only trust root for the generated 126-day release. The DB policy
+def fixture_sources(tmp_path, monkeypatch, days=126):
+    # Test-only trust root for the generated longer release. The DB policy
     # still requires the real workspace identifier inside this disposable DB.
     monkeypatch.setattr(source, "DATA", tmp_path)
     root = tmp_path / "generated" / "small"
-    meta = generate(Config(days=126), root)
+    meta = generate(Config(days=days), root)
     (tmp_path / "manifests").mkdir()
     (tmp_path / "manifests" / "B-small.json").write_text(json.dumps(meta), encoding="utf8")
 

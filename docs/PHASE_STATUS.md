@@ -1,5 +1,9 @@
 # Phase record · Chinar Intelligence
 
+## 20 December 2026 - Phase 09 customer intelligence
+
+The user confirmed Phase 08 publication and CI for the completed forecasting work at local main 7650deb. This supersedes the pending entry below. The user authorized Phase 09 only. [Customer evidence, file inventory and checklist](PHASE_09_REPORT.md) record the completed host verification. **Technical PASS on Windows.** All 270 backend tests, six frontend tests, Chrome, migration cycle and schema consistency passed. Persistent revision 1 B-full evaluation matched all 2,356 features and 129 cohort cells; run 1 and its assignments were persisted and replayed. All eight concurrent customer reads passed. All five releases and 156 forecast runs were preserved. Historical segment drift, production load and shared reporting remain limitations. The user approved technical acceptance and manual publication on 20 December 2026, subject to the final lightweight review. Publication and matching remote CI remain pending. No later work authorized.
+
 ## 20 December 2026 - Phase 08 Windows verification
 
 The user confirmed Phase 07 publication and passing Actions, with local main at 3347247a4fae2a1c67edb4c5634b57a534d185eb. This supersedes the pending publication entries below. Phase 08 alone was explicitly approved. See the [implementation and file inventory](PHASE_08_REPORT.md), [protocol](FORECASTING.md) and [Windows command](TESTING.md#forecast-verification).

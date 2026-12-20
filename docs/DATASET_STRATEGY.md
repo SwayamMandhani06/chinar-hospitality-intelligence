@@ -81,3 +81,7 @@ The approved B-work-a8c70231b2443961 scope derives a separate identity from the 
 Use committed observations under one manifest, revision and extraction checksum. A1 has unlinked lines, missing items and unresolved money semantics. Its receipts do not establish complete item demand. A2 supports the single site and seven products, keeping unknown dates missing. Never infer prices or ingredient relationships. The B-small and B-work calendars cover only 28 days. Preserve them for restriction and isolation checks. The longer test workspace is disposable only.
 
 B-full is a simulation. The [declared experiment](FORECASTING.md) covers all three outlets for volume and revenue, plus the first outlet's ordinary menu for material planning. Do not pool sources, editions, revisions, product and aggregate series, or horizons. No reference facts change when derived records are appended. No simulation represents actual company operations.
+
+## Customer intelligence
+
+A1 and A2 lack stable customer identity. B-small and B-work support separate descriptive analysis with insufficient seed days for the 180-day fit. Only B-full is used for the [full simulated evaluation](PHASE_09_REPORT.md).

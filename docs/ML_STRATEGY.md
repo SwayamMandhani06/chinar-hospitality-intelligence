@@ -1,6 +1,6 @@
 # Forecasting and customer modelling plan
 
-The [Phase 08 protocol](FORECASTING.md) freezes forecasting thresholds, folds, models and tie-breaking before holdout scoring. [Current evidence](PHASE_08_REPORT.md) separates independent source checks from the completed Windows library fits and database runs. Customer modelling remains a proposal. Keep all training, validation and output within one release, series definition, revision and currency.
+The [Phase 08 protocol](FORECASTING.md) freezes forecasting thresholds, folds, models and tie-breaking before holdout scoring. [Current evidence](PHASE_08_REPORT.md) separates independent source checks from the completed Windows library fits and database runs. See the [implemented customer protocol](CUSTOMER_INTELLIGENCE.md) and [verified evaluation](PHASE_09_REPORT.md). Keep all training, validation and output within one release, series definition, revision and currency.
 
 ## Targets and eligibility
 
@@ -26,9 +26,9 @@ For actual y and prediction p, error e = y − p. MAE = Σ|e| / n. RMSE = √(Σ
 
 ## Customer segmentation
 
-Use a proposed trailing 180 complete days ending at an explicit exclusive as-of boundary. Compute RFM, repeat, preference and ticket measures for the same cohort. Require at least 50 eligible customers and enough distinct feature vectors for candidate counts. If data is inadequate return descriptive measures only. Transform nonnegative skewed inputs with log1p, standardize and compare seeded K-means for k = 2 through min(6, distinct vectors − 1). Discard constant features and stop if fewer than two informative dimensions remain.
+Use a trailing 180 complete days ending at an explicit exclusive as-of boundary. Compute RFM, repeat, preference and ticket measures for the same cohort. Require at least 50 eligible customers and enough distinct feature vectors for candidate counts. If data is inadequate return descriptive measures only. Transform nonnegative skewed inputs with log1p, standardize and compare seeded K-means for k = 2 through min(6, distinct vectors − 1). Discard constant features and stop if fewer than two informative dimensions remain.
 
-Proposed checks are minimum cluster size of max(5, 5% rounded up), positive mean silhouette and median adjusted Rand index ≥ 0.70 over ten seeded 80% subsample refits predicting the common evaluation population. Refit preprocessing in each subsample. Choose highest eligible silhouette, then smaller k. Compare profiles and population drift at a later cutoff using the frozen pipeline when history permits. Report diagnostics and limitations. If no candidate passes, publish no cluster assignment. Use descriptive feature summaries with stable run-specific IDs and no sensitive profiling.
+Selection checks are minimum cluster size of max(5, 5% rounded up), positive mean silhouette and median adjusted Rand index ≥ 0.70 over ten seeded 80% subsample refits predicting the common evaluation population. Refit preprocessing in each subsample. Choose highest eligible silhouette, then smaller k. Compare profiles and population drift at a later cutoff using the frozen pipeline when history permits. Report diagnostics and limitations. If no candidate passes, publish no cluster assignment. Use descriptive feature summaries with stable run-specific IDs and no sensitive profiling.
 
 ## Run evidence
 

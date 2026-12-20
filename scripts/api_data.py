@@ -44,8 +44,9 @@ def inspect(settings, *, allow_previous=False):
         heads = conn.execute("SELECT version_num FROM public.alembic_version").fetchall()
         print("chinar_dev migrations", heads)
         require(len(heads) == 1, "expected one migration revision")
-        return heads[0][0] == "0004_forecasts" or (
-            allow_previous and heads[0][0] in ("0002_observations", "0003_operations")
+        return heads[0][0] == "0005_customers" or (
+            allow_previous
+            and heads[0][0] in ("0002_observations", "0003_operations", "0004_forecasts")
         )
 
 

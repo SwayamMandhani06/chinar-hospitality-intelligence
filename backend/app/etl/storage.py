@@ -39,7 +39,7 @@ def register(owner, src, principal):
     with scoped_session(owner, src.scope) as s:
         guard(s)
         require(
-            scalar(s, "SELECT version_num FROM alembic_version") == "0004_forecasts", "migration"
+            scalar(s, "SELECT version_num FROM alembic_version") == "0005_customers", "migration"
         )
         require(
             scalar(

@@ -75,3 +75,7 @@ The [operations package](../backend/app/operations/router.py) shares scoped snap
 The [forecast package](../backend/app/forecast/registry.py) runs inside the existing Python backend. The local [CLI](../scripts/forecasting.py) authenticates through the restricted database operator. It extracts single-release aggregates in a repeatable-read transaction, closes the snapshot before CPU work and then locks the release, rechecks the revision and appends both records atomically. There is no training in API requests or startup hooks.
 
 The series module owns calendar validation and profiling. Extraction uses existing K03 expressions. Models construct causal inputs. Evaluation owns folds and scoring. Registry owns run identity, replay and persistence. Six [read routes](API_SPEC.md#forecast-reads) reuse scoped snapshots. Supply conversion calls existing recipe and replenishment services. No job queue, external model store, executable artifact or separate data warehouse. See [experiment boundaries](FORECASTING.md).
+
+## Customer intelligence
+
+The customer module reads authorized PostgreSQL snapshots. An explicit local operator fit computes RFM and K-means outside the request path, then rechecks the revision under the existing release lock. [Design and lifecycle](CUSTOMER_INTELLIGENCE.md#api-and-storage).

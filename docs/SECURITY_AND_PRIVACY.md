@@ -65,3 +65,7 @@ The [migration](DATABASE_SCHEMA.md#revision-0003_operations) adds restrictive po
 Forecast reads inherit the local bearer, release allowlist, scoped keys and forced RLS. The trusted local CLI uses the configured database operator, a committed release and fixed scope fields. No HTTP fitting, arbitrary SQL, upload, model path or deserialization is accepted. The runtime cannot update or delete registry history. An advisory lock, revision check and unique successful fingerprint guard persistence. A fit exception stores a bounded reason without payloads. Database errors abort the transaction.
 
 Keep private run evidence, per-date prediction arrays and aggregate history inside the scoped database. Publish only reviewed aggregate summaries. No pickle or joblib loader. Refit from pinned code, inputs and dependency versions and compare predictions before publishing a run. Fingerprints identify the environment without guaranteeing cross-platform equality. Never paste owner credentials, bearer values or raw tracebacks containing connection details into a report.
+
+## Customer intelligence
+
+Only the authenticated local operator can inspect simulated RFM pages and small cohorts. Aggregate segment evidence excludes individual assignments. No contact details or executable artifacts. Do not share private pages or identifiable small cells. Any later shared reporting requires suppression. [Customer controls](CUSTOMER_INTELLIGENCE.md#api-and-storage).

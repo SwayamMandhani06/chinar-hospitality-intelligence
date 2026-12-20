@@ -129,10 +129,10 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Planned |
-| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Planned |
-| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Planned |
-| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Planned |
+| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
+| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
+| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
+| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
 
 ## G · Profitability
 
