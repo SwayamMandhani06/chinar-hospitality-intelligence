@@ -1,6 +1,6 @@
 # PostgreSQL storage contract
 
-Revision `0001_hospitality` starts at Alembic base. [Frozen DDL](../backend/alembic/versions/0001_hospitality.sql) gives exact PostgreSQL types, keys, nullability, named constraints and index definitions. [Role and policy operations](../backend/alembic/versions/0001_hospitality.py) run in the same transaction. [Models](../backend/app/models/__init__.py) now register 39 tables including the two added in revision 0002_observations. See [source mappings](DATA_DICTIONARY.md#physical-source-mapping), [migration instructions](TESTING.md#database-verification-on-windows) and [evidence](PHASE_03_REPORT.md). The Alembic version table is outside the business inventory.
+Revision `0001_hospitality` starts at Alembic base. [Frozen DDL](../backend/alembic/versions/0001_hospitality.sql) gives exact PostgreSQL types, keys, nullability, named constraints and index definitions. [Role and policy operations](../backend/alembic/versions/0001_hospitality.py) run in the same transaction. [Models](../backend/app/models/__init__.py) now register 41 tables including two observations in 0002 and two derived relations in 0004. See [source mappings](DATA_DICTIONARY.md#physical-source-mapping), [migration instructions](TESTING.md#database-verification-on-windows) and [evidence](PHASE_03_REPORT.md). The Alembic version table is outside the business inventory.
 
 ## Ownership and lineage
 
@@ -159,3 +159,9 @@ The receipt occurrence count includes source items placed in quarantine. Money-l
 ## Revision 0003_operations
 
 The [forward migration](../backend/alembic/versions/0003_operations.py) retains all 39 relations. Restrictive insert policies on 31 fact tables allow seed rows at revision 1 only while the scoped dataset is at revision 0. Subsequent inserts require a command in the pinned B-work scope. Commands and their facts must carry the next dataset revision. The trigger permits only single-step advances and bars every other scope from advancing past initial promotion. Only command-owned B-work events, menu portions, reservations, order state, purchase state and batch closure have narrow update grants with restrictive policies. No delete grant. Existing command and audit tables hold hashed request keys, input digest, role, time, record IDs and revision. The owner applies the migration, with downgrade restricted to disposable tests. The Windows host applied 0003 and passed the disposable migration cycle and both schema comparisons.
+
+## Revision 0004_forecasts
+
+The [migration](../backend/alembic/versions/0004_forecasts.py) applies [frozen SQL](../backend/alembic/versions/0004_forecasts.sql) after 0003_operations, taking the mapped count from 39 to 41. Both tables use (dataset_id, id), forced RLS and scoped foreign keys. Restricted runtime grants allow SELECT and INSERT. Inserts require the active dataset revision and operator permission. No changes to original fact grants or revision triggers.
+
+model_run has scoped outlet and optional dish links, a series/revision lookup index and one successful record per dataset and fingerprint. A failure has a reason instead of a model. forecast_run references a matching model ID and revision and enforces one 4- or 7-element array per model, with a distinct scoped refit ID. The service validates horizon, dates and values and writes both records in one transaction. Lifecycle status is derived at read time. Downgrade is restricted to disposable databases during online execution.

@@ -106,3 +106,9 @@ Use validated immutable release evidence and outlet-day coverage together for co
 ## 19 December 2026 — Phase 07
 
 The user explicitly approved a separate writable simulation with audited operations and four immutable references. Reuse the B-small validator and mapper under a distinct identity. Keep the exercise on the last covered business day so new records cannot alter earlier physical history. Use the [documented posting convention](OPERATIONS.md#simulation-commands) and distinguish database audit time. No implied new calendar coverage. Keep recipe inputs in matched base units. K16 uses 28 complete local dates ending at the selected close. A supplied review interval is labelled as an assumption. No default reorder quantity, estimated supplier reliability, invented conversion, new accounting basis or forecast. Migration and host verification passed on 20 December 2026.
+
+## 20 December 2026 - Forecasting
+
+The user confirmed Phase 07 publication and CI, and authorized Phase 08 only. Preserve immutable releases and use the existing scoped PostgreSQL service for derived records. Choose small independent CPU fits because the local series are short and differ in units, availability and purpose. Compare fixed smoothing and seeded regression trees with four baselines. Freeze the [comparison protocol](FORECASTING.md) before the final block. Withhold intervals for insufficient calibration.
+
+Keep full-precision evaluation and rounded point estimates separate. Use same-day maturity only in the validated simulation, conservative revision invalidation, synchronous local CLI training outside HTTP and append-only evaluation evidence. Avoid executable model artifacts. Recipe and lead-time scenarios remain read-only. No later-phase or publication approval.

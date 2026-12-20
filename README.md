@@ -4,7 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 07 operational intelligence and the simulation workspace passed local Windows verification. Manual publication is approved and pending.** See the [operating guide](docs/OPERATIONS.md), [Windows procedure](docs/TESTING.md#operational-verification) and [evidence and checklist](docs/PHASE_07_REPORT.md). Keep the four references immutable. Only B-work accepts operational commands.
+**Phase 08 forecasting passed Windows technical verification. Technical publication is approved. Manual Git publication and remote CI remain pending.** Read the [experiment design](docs/FORECASTING.md), [host procedure](docs/TESTING.md#forecast-verification) and [current results](docs/PHASE_08_REPORT.md). The backend supports scoped evaluation and point forecasts. Public A2 and simulated B results stay separate. No Chinar accuracy claim.
+
+The user confirmed Phase 07 publication and passing Actions for the operational implementation. See the [operating guide](docs/OPERATIONS.md), [Windows procedure](docs/TESTING.md#operational-verification) and [evidence and checklist](docs/PHASE_07_REPORT.md). Keep the four references immutable. Only B-work accepts operational commands.
 
 The user confirmed Phase 06 publication and CI. The earlier intermittent HTTP 503 remains unexplained. See the [KPI matrix](docs/ANALYTICS.md), [seven read routes](docs/API_SPEC.md#historical-analytics), [operator access](docs/SECURITY_AND_PRIVACY.md#local-operator-access), [host verification](docs/TESTING.md#analytics-verification) and [technical report](docs/PHASE_06_REPORT.md). The API never migrates or imports at startup. Public and simulated releases are separate. These figures do not describe Chinar finances.
 
@@ -16,7 +18,7 @@ The intended demonstration follows an import from source rows to a persisted cha
 
 Use a normal PowerShell terminal in the project root. The following commands require Python 3.12, Node 24 with npm, Git and Docker Desktop with its Linux engine running. Check `docker info` for a Server section. If the engine pipe is missing, open Docker Desktop from Start and wait for the engine to run. If startup fails, review Docker Desktop's diagnostics before changing system settings. Network access to PyPI, npm, Docker Hub and the Playwright browser distribution is required for a fresh install.
 
-For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For an existing checkout, skip cloning. Install the pinned ETL requirements below before verification. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
+For a new checkout, run `git clone https://github.com/SwayamMandhani06/chinar-hospitality-intelligence.git` and enter the cloned directory **after this revision is published**. For an existing checkout, skip cloning. Install the pinned forecasting requirements overlay below before verification. Use the [verification procedure](docs/TESTING.md) below. Stop on any failed command. Use the virtual environment directly without changing PowerShell execution policy.
 
 ~~~powershell
 Set-Location D:\Projects\chinar-hospitality-intelligence
@@ -25,7 +27,7 @@ node --version
 docker info
 python -m venv .venv
 python scripts\setup_env.py
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements-etl.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-forecast.txt
 .\.venv\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend ci
 Push-Location frontend

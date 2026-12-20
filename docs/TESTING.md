@@ -273,3 +273,44 @@ Once initialized, omit -InitializeWorkspace for read-only development verificati
 ## Phase 07 follow-up verification
 
 The final local run passed the Phase 07 scope. Phase 10 must measure inventory and reorder in actual dashboard journeys, check revision refresh, simulated-data labels, permissions, idempotent submission and stale and failure states. Phase 12 must cover representative sustained load with specified hardware, concurrent writes and reads, failure and recovery, isolation, resource observations and full reconciliation. Monitor inventory and reorder timing, temporary blocks and intermittent 503s. The 55 local HTTP measurements and 39 SQL plans are a baseline only. Revisit the existing Starlette warning during dependency review. Do not change capacity settings without measured need. Forecast revision invalidation is a Phase 08 and Phase 12 verification requirement; no model exists yet.
+
+## Forecast verification
+
+Run from Windows PowerShell 5.1 with the existing healthy PostgreSQL 17 container, Chrome, frontend dependencies, Python 3.12 virtual environment, pinned raw A2 source, existing generated B-full files for the full source cross-check and registered reference releases plus B-work. Free ports 3001 and 8001. The script does not stop other processes.
+
+```powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_forecasting.ps1 -Install -Upgrade -Full
+```
+
+- Install requests binary wheels for the [pinned CPU stack](../backend/requirements-forecast.txt). Pip consistency and imports must succeed. The script checks Compose health and inspects the schema, runs the [existing verification](../scripts/verify_database.ps1) with disposable tests, frontend, Chrome and whitespace checks, then verifies the development releases.
+- Upgrade permits forward Alembic migration on the existing chinar_dev only. Enter the existing limited chinar_owner password privately at its prompt if needed. The application does not migrate automatically. No resets, reimport or regeneration of development data. The disposable test creates a longer temporary simulation to exercise invalidation.
+- Full adds B-full to A2. Verification writes derived records only. Rerun without Install or Upgrade after successful setup. Matching runs are reused. A nonzero exit blocks acceptance. Keep sanitized scope, run IDs, errors, timings, statuses, scores and test counts. Omit credentials and private rows.
+
+For individual diagnostics after setup, use the following commands from the same directory. Train compares candidates, scores the held-out block after selection, refits, checks reproducibility, stores results and prints the evaluation summary. Use the [read API](API_SPEC.md#forecast-reads) to inspect a specific run, its origin, fold evidence and lifecycle.
+
+```powershell
+$env:PYTHONPATH = "$PWD;$PWD\backend"
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $py -m scripts.forecasting inspect
+& $py -m scripts.forecast_reference
+& $py -m scripts.forecasting profile --release A2 --outlet 1 --grain day
+& $py -m scripts.forecasting train --release A2 --outlet 1 --dish 1 --grain week
+& $py -m scripts.forecasting train --release B-full --outlet 1 --target revenue --grain day
+& $py -m scripts.forecasting train --release B-full --outlet 1 --dish 1 --segment restaurant
+& $py -m scripts.forecasting verify --full
+Push-Location backend
+try {
+    & $py -m pytest -q tests/test_forecasting.py tests/test_forecast_db.py --tb=short
+} finally {
+    Pop-Location
+}
+```
+
+CI installs the same pinned stack, requires fitted-model and disposable lifecycle cases to execute, and avoids public or full simulation inputs. The independent A2 script is a validation-only source control. It never publishes a run. The full verifier compares PostgreSQL observations, baseline and smoothing scores against those independent calculations.
+
+## Forecast follow-up and fresh-checkout reproduction
+
+For a new checkout, complete the Windows setup in [README](../README.md), then follow the [dataset guide](../data/README.md) to acquire the pinned A1 and A2 originals and generate and verify B-small and B-full using their recorded seed and default folder layout. No private company file is required. Use the opt-in initial setup in [analytics verification](#analytics-verification) and [operational verification](#operational-verification) to register and initialize missing reference releases and B-work on the designated development database. Only initialize missing data; preserve existing receipts and revisions. Then run the forecast verification above. Routine CI uses temporary fixtures and does not obtain full sources or train the full sample.
+
+The successful local Windows run measured 156 series. Phase 10 must verify model, cutoff, metric, origin, uncertainty and revision display, stale and unavailable states, public/simulated separation and actual dashboard latency. Phase 12 must verify sustained load, temporary I/O, resource observations, training and inference replay and concurrency, operational isolation, stale handling and recovery. Preserve the current evaluation split and avoid tuning on its reserved test block. Future improvements require a separate protected evaluation protocol.

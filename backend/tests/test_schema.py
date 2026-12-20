@@ -27,11 +27,11 @@ def test_frozen_schema_and_policies():
     configure_mappers()
     output = StringIO()
     cfg = Config(str(INI), output_buffer=output)
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["0003_operations"]
+    assert ScriptDirectory.from_config(cfg).get_heads() == ["0004_forecasts"]
     command.upgrade(cfg, "head", sql=True)
     upgrade = normalized(output.getvalue())
     tables = Base.metadata.sorted_tables
-    assert len(tables) == len(Base.registry.mappers) == 39
+    assert len(tables) == len(Base.registry.mappers) == 41
     assert upgrade.count("CREATE TABLE ") == len(tables) + 1  # includes alembic_version
     assert "CREATE TRIGGER check_revision BEFORE UPDATE OF revision ON dataset" in upgrade
     assert WORK_SCOPE == catalogue("B-work").scope
@@ -71,7 +71,7 @@ def test_frozen_schema_and_policies():
     reverse = StringIO()
     command.downgrade(Config(str(INI), output_buffer=reverse), "head:base", sql=True)
     drops = [line for line in reverse.getvalue().splitlines() if line.startswith("DROP TABLE ")]
-    added = ["receipt_observation", "item_observation"]
+    added = ["receipt_observation", "item_observation", "model_run", "forecast_run"]
     migration_order = [t for t in tables if t.name not in added] + [
         Base.metadata.tables[n] for n in added
     ]

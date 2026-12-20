@@ -1,5 +1,11 @@
 # Phase record · Chinar Intelligence
 
+## 20 December 2026 - Phase 08 Windows verification
+
+The user confirmed Phase 07 publication and passing Actions, with local main at 3347247a4fae2a1c67edb4c5634b57a534d185eb. This supersedes the pending publication entries below. Phase 08 alone was explicitly approved. See the [implementation and file inventory](PHASE_08_REPORT.md), [protocol](FORECASTING.md) and [Windows command](TESTING.md#forecast-verification).
+
+**Technical PASS on Windows.** The full host run passed 258 backend tests, six frontend tests, Chrome, migration and lifecycle checks. All 16 public A2 and 140 simulated B-full series were evaluated and persisted. The public site trees lost to simpler baselines on the holdout. Planning took 3574.66 ms locally. Review latency and forecast quality in downstream work. The user approved publication on 20 December 2026. Manual publication and matching CI remain pending. No later phase authorized.
+
 ## 20 December 2026 - Phase 07 final Windows verification
 
 **Technical PASS. Manual publication approved and pending.** The [final report](PHASE_07_REPORT.md) records the completed Windows -Full run, 57 checklist entries, changed files and limitations. All 246 backend tests, six frontend tests and Chrome passed. The four references and B-work stayed at revision 1. Both simulated profiles reconciled, public restrictions held and all eight mixed reads passed. The verifier collected 55 timed HTTP responses and 38 B-full SQL plans plus a separate B-work plan. This supersedes the earlier blocked statuses below. Inventory and reorder latency and temporary block use remain monitoring items. The user approved publication on 20 December 2026. Publication and remote CI are pending. Phase 10 must assess dashboard latency and revision-aware workspace controls. Phase 12 must reassess sustained load, temporary I/O, intermittent 503s and full security and integrity. Phase 08 remains unauthorized.

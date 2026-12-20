@@ -36,7 +36,7 @@ jobs:
       - name: Check scoped APIs, imports and live database
         working-directory: backend
         run: |
-          python -m pip install -r requirements-etl.txt
+          python -m pip install -r requirements-forecast.txt
           python -m pip check
           python -m ruff check . ../scripts
           python -m alembic heads
@@ -50,7 +50,7 @@ jobs:
           suite = ET.parse(os.path.join(os.environ["RUNNER_TEMP"],"tests.xml"))
           for name in ("test_live_import_and_records", "test_live_public_import_boundary",
                        "test_live_analytics", "test_postgres_split_credits",
-                       "test_live_operations"):
+                       "test_live_operations","test_forecast_lifecycle","test_fitted_models"):
               case = suite.find(f".//testcase[@name='{name}']")
               assert case is not None and case.find("skipped") is None
           PY

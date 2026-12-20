@@ -130,3 +130,14 @@ B source keys are per-table decimal strings. Validated contiguous B IDs give det
 ## Simulation workspace
 
 B-work has its own scope and identity. Initial source_key, source_row_id and source coordinates refer to the validated B-small seed at revision 1. Source closing controls apply only to that seed. Later facts have command_id and a scoped op/command/row source key. Command-owned updates preserve the origin and carry the latest revision. audit_entry.action contains sanitized JSON with operation, business_date, request_id and affected IDs. Actual posting time and audit time are separate. See [operating rules](OPERATIONS.md#simulation-commands).
+
+## Forecast evidence
+
+| Relation or response | Meaning |
+|---|---|
+| history point | Business date or week-ending Sunday, nonnegative decimal or missing, state and nullable stockout flag |
+| model_run | Scoped evaluation ID, operator and timestamp, revision, series, target, unit, grain, outlet, optional dish and segment, last refit date, input hash, configuration fingerprint, winner or sanitized failure |
+| evidence | Source digest, runtime, feature specification, seed, observed counts, validation and test origins, dated actual and predicted aggregates, fold and lead scores, sample sizes, timing and refit metadata |
+| forecast_run | Linked evaluation and revision, independent refit identifier, creation time, step count and dated point estimates. Six decimal places for expected units, two for INR |
+| status | Latest successful series at the current revision is current. Older successes are superseded within a revision or stale across revisions. A failed attempt has no usable forecast |
+| material day | Forecast date, missing dish IDs and derived ingredient quantities in compatible base units. Incomplete totals are withheld |

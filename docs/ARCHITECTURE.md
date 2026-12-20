@@ -69,3 +69,9 @@ The [analytics router](../backend/app/analytics/router.py) reuses access and rel
 ## Operational reads and commands
 
 The [operations package](../backend/app/operations/router.py) shares scoped snapshot reads, operator grants and Phase 06 ticket allocation. SQL groups movement by lot before pricing and dispositions by batch before joining. Only grouped results and calculation evidence reach the service. The [command transaction](../backend/app/operations/transaction.py) locks one B-work dataset with the same advisory lock as promotion and a row lock. It checks replay before stale revision, reconciles touched lot prefixes, appends one audit entry and advances revision atomically. Any exception rolls back the command. The change invalidates revision-bound reads. No cache, partition, parallel warehouse or new connection settings.
+
+## Forecasting and model evaluation
+
+The [forecast package](../backend/app/forecast/registry.py) runs inside the existing Python backend. The local [CLI](../scripts/forecasting.py) authenticates through the restricted database operator. It extracts single-release aggregates in a repeatable-read transaction, closes the snapshot before CPU work and then locks the release, rechecks the revision and appends both records atomically. There is no training in API requests or startup hooks.
+
+The series module owns calendar validation and profiling. Extraction uses existing K03 expressions. Models construct causal inputs. Evaluation owns folds and scoring. Registry owns run identity, replay and persistence. Six [read routes](API_SPEC.md#forecast-reads) reuse scoped snapshots. Supply conversion calls existing recipe and replenishment services. No job queue, external model store, executable artifact or separate data warehouse. See [experiment boundaries](FORECASTING.md).

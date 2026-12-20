@@ -1,6 +1,6 @@
 # Forecasting and customer modelling plan
 
-There are no fitted models or scores yet. Freeze thresholds, target definitions, folds and tie-breaking before examining holdout results. The defaults here are proposals for a student-scale experiment. Keep all training, validation and output within one release, series definition, revision and currency.
+The [Phase 08 protocol](FORECASTING.md) freezes forecasting thresholds, folds, models and tie-breaking before holdout scoring. [Current evidence](PHASE_08_REPORT.md) separates independent source checks from the completed Windows library fits and database runs. Customer modelling remains a proposal. Keep all training, validation and output within one release, series definition, revision and currency.
 
 ## Targets and eligibility
 
@@ -11,7 +11,7 @@ There are no fitted models or scores yet. Freeze thresholds, target definitions,
 | Ingredients | K31 from future dish portions and recipe versions known at origin | Require mapped dishes, units and yields. Label partial coverage and withhold incomplete totals. These are derived estimates. |
 | Customers | K17–K19 per identified customer in a fixed trailing window | No inferred identities or anonymous pseudo-customer. Report selection coverage. |
 
-Start with daily horizons 1–7 and weekly horizons 1–4, evaluated separately. Propose at least 84 complete training days or 26 complete training weeks **before** the first validation origin. Require three full validation blocks plus one disjoint final block after that minimum. For a dish also require positive activity in at least one quarter of the initial training periods. Log eligibility and exclusions. Sparse series may use an explicitly labelled baseline if evaluable. Otherwise return unavailable. Do not extrapolate yearly seasonality from a single year.
+Start with daily horizons 1–7 and weekly horizons 1–4, evaluated separately. Require at least 84 complete training days or 26 complete training weeks **before** the first validation origin. Require three full validation blocks plus one disjoint final block after that minimum. For a dish also require positive activity in at least one quarter of the initial training periods. Log eligibility and exclusions. Sparse series may use an explicitly labelled baseline if evaluable. Otherwise return unavailable. Do not extrapolate yearly seasonality from a single year.
 
 ## Evaluation protocol
 
@@ -42,4 +42,4 @@ B full covers 731 dates per outlet in 2024–25, including closed 1 May. Daily o
 
 ## Operational input boundary
 
-K23 supplies dated restaurant and catering issues separately. Outlet, coverage, K29 fulfilled demand, rejected dish requests, recipe validity, lead policy, decision dates and K31 portions remain release scoped. At a historical origin admit only information then available. Terminal attendance, receipts, cancellations and later credits cannot become earlier features. Exclude B-work from reference evaluation. Any later artifact must match dataset, revision and cutoff. A changed revision invalidates it. A future demand model may propose portions for K31 but never posts inventory, reservations or orders. No model or predicted values were added.
+K23 supplies dated restaurant and catering issues separately. Outlet, coverage, K29 fulfilled demand, rejected dish requests, recipe validity, lead policy, decision dates and K31 portions remain release scoped. At a historical origin admit only information then available. Terminal attendance, receipts, cancellations and later credits cannot become earlier features. Exclude B-work from reference evaluation. Any later artifact must match dataset, revision and cutoff. A changed revision invalidates it. K31 accepts current daily ordinary restaurant dish estimates. Forecasts have no posting authority. The registry stores evaluation evidence and predictions without executable model files.

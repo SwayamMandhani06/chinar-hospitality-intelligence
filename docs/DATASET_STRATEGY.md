@@ -75,3 +75,9 @@ A1 reports accepted receipt counts, accepted item row counts and headers with no
 ## Writable simulation boundary
 
 The approved B-work-a8c70231b2443961 scope derives a separate identity from the pinned B-small manifest and its own dataset ID. Use the existing validation, stage, atomic promotion and reconciliation once. Reader coordinates still identify the original source rows. The local owner registers B-work separately. A1, A2, B-small and B-full remain independent immutable references. Neither the workspace nor its subsequent revisions are company evidence. No workspace HTTP import, startup registration, repeated seed or merged results. See [host setup](TESTING.md#operational-verification).
+
+## Forecasting profiles
+
+Use committed observations under one manifest, revision and extraction checksum. A1 has unlinked lines, missing items and unresolved money semantics. Its receipts do not establish complete item demand. A2 supports the single site and seven products, keeping unknown dates missing. Never infer prices or ingredient relationships. The B-small and B-work calendars cover only 28 days. Preserve them for restriction and isolation checks. The longer test workspace is disposable only.
+
+B-full is a simulation. The [declared experiment](FORECASTING.md) covers all three outlets for volume and revenue, plus the first outlet's ordinary menu for material planning. Do not pool sources, editions, revisions, product and aggregate series, or horizons. No reference facts change when derived records are appended. No simulation represents actual company operations.

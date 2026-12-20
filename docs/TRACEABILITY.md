@@ -1,10 +1,28 @@
 # Requirement traceability
 
+## Phase 08 Windows evidence
+
+The user confirmed Phase 07 publication and passing Actions at 3347247. Phase 08 alone is authorized. The [matrix](FORECASTING.md) and [63 checks](PHASE_08_REPORT.md) distinguish code, measured controls and remaining downstream obligations.
+
+| ID | Evidence and open work |
+|---|---|
+| H01 | Persisted daily and weekly A2 and B-full histories and predictions verified |
+| H02 | Seven public products and 64 simulated dishes evaluated. Two daily baseline-only series |
+| H03 | Daily simulated K03 reconciled and daily and weekly tests scored |
+| H04 | Full sampled menu and planning checks passed without operational writes |
+| H05 | Chronological fitted comparison, baseline controls and held-out evaluation passed |
+| H06 | Hand controls and matched validation and final metrics verified |
+| H07 | Replay, restart, revision invalidation, historical reads and explicit retraining passed |
+| C04 C05 D04 G03 I07 I08 | Reused recipe, inventory, money and revision boundaries. No new operational writes |
+| N01 N03 N06 N07 N08 N09 | Windows script, scoped registry, API schemas and CI cases added. Host verification passed and publication approved. Manual push, matching CI and downstream integration remain open |
+
+Earlier entries below retain their original gate status.
+
 ## Phase 07 evidence
 
 The [technical report](PHASE_07_REPORT.md) maps 57 criteria. The [operational matrix](OPERATIONS.md) and [API contract](API_SPEC.md#operational-intelligence) describe the implementation. The user confirmed publication and CI on the preceding Phase 06 revision. The current scope includes a separate audited simulation workspace. The final Windows run passed the Phase 07 API and database checks. Multi-phase requirements remain Partial for downstream interfaces and verification.
 
-| ID | Implemented evidence and outstanding verification |
+| ID | Implemented evidence and remaining downstream obligations |
 |---|---|
 | C01 | Scoped master commands and duplicate conflicts passed in disposable PostgreSQL |
 | C02 | Partial receipt, replay, supply and persistent supplier controls passed |
@@ -130,13 +148,13 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| H01 | Daily and weekly demand | 08,10 | Covered service quantities | Demand models | Both grains have explicit horizons and aligned scored dates | Rolling-origin replay | Planned |
-| H02 | Dish forecasting where eligible | 08,10 | Dish history and availability | Series selector | Record eligible series and exclusions, withhold unsupported output | Dense and sparse history tests | Planned |
-| H03 | Revenue forecasting | 08,10 | Mature dated K03 | Revenue models | Only known labels in one currency, no retrospective credits in features | Future-credit mutation test | Planned |
-| H04 | Ingredient projections | 08,10 | Dish forecasts and effective recipes | K31 projection | Show units and origin, no double counting confirmed events | Manual yield conversion and unmapped dish | Planned |
-| H05 | Baselines and chronological comparison | 08 | Ordered history, cutoffs | Backtest runner | Compare candidates and baselines on identical future blocks, final block untouched | Assert split and feature timestamps | Planned |
-| H06 | MAE, RMSE and WAPE | 08,10 | Residuals and counts | Score service | Exact fold and pooled scores, all-zero WAPE unavailable | Independent vector arithmetic | Planned |
-| H07 | Reproducible run history and prediction labels | 08,10 | Run metadata and revision | Model registry and series UI | Seed, cutoff, trained time, origin and errors visible, stale runs separated | Repeat run, change revision and inspect chart | Planned |
+| H01 | Daily and weekly demand | 08,10 | Covered service quantities | Demand models | Both grains have explicit horizons and aligned scored dates | Rolling-origin replay | Partial |
+| H02 | Dish forecasting where eligible | 08,10 | Dish history and availability | Series selector | Record eligible series and exclusions, withhold unsupported output | Dense and sparse history tests | Partial |
+| H03 | Revenue forecasting | 08,10 | Mature dated K03 | Revenue models | Only known labels in one currency, no retrospective credits in features | Future-credit mutation test | Partial |
+| H04 | Ingredient projections | 08,10 | Dish forecasts and effective recipes | K31 projection | Show units and origin, no double counting confirmed events | Manual yield conversion and unmapped dish | Partial |
+| H05 | Baselines and chronological comparison | 08 | Ordered history, cutoffs | Backtest runner | Compare candidates and baselines on identical future blocks, final block untouched | Assert split and feature timestamps | Verified |
+| H06 | MAE, RMSE and WAPE | 08,10 | Residuals and counts | Score service | Exact fold and pooled scores, all-zero WAPE unavailable | Independent vector arithmetic | Partial |
+| H07 | Reproducible run history and prediction labels | 08,10 | Run metadata and revision | Model registry and series UI | Seed, cutoff, trained time, origin and errors visible, stale runs separated | Repeat run, change revision and inspect chart | Partial |
 
 ## I · Data management
 

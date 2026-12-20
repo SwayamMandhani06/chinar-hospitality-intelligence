@@ -72,3 +72,9 @@ Phase 04 compares stored B line gross, concessions, tax and posted credits with 
 ## Reporting implementation
 
 The [implementation matrix](ANALYTICS.md) maps these definitions to scoped read queries. B uses posted amounts and served batch allocations from the committed snapshot. K10 includes costs incurred on dates with no revenue. Phase 06 used K13 as a K10 input. The [operational matrix](OPERATIONS.md#implementation-matrix) adds K12–K16, K20–K26, K31, K32 and K34 reads and documents their scope. K13 remains a single K10 deduction. No accounting formula changed.
+
+## Forecast interpretation
+
+[H01-H07](FORECASTING.md) use K29 fulfilled portions in simulation or observed serving counts in A2. A rejected request flags possible constraint only. H03 models mature K03 directly in INR. This simulated series closes on the sale date with posted credits capped at net line value. Late settlement disables this target. Predicted amounts never enter actual K03 or profit.
+
+K31 multiplies daily ordinary dish estimates by base inputs per yielded portion. K16 remains the historical policy comparator. The forecast scenario replaces only the lead demand with the sum of daily requirements, adds safety and compares against usable through-lead stock plus confirmed due less reservations. Round positive shortfalls up to whole packs. No review-day uplift or automatic purchases. Prediction errors are measured on unrounded values with actual minus forecast as the signed convention.

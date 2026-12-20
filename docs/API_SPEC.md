@@ -106,7 +106,7 @@ These operator GETs under /api/v1/datasets/{dataset_id} use [the operational mat
 | /events/{id}/plan | Required as_of between booking and service, excluding service except open same-day plans | Plan with recipe references, missing dishes and conservative shortages |
 | /waste/analysis | Window, grain, outlet_id, stage, reason, ingredient_id for raw or dish_id for prepared, optional as_of for cohort dispositions only | Waste with incident cost, quantities, separate stage rates and evidence for comparable periods |
 
-Version 0.7.0 OpenAPI exposes the concrete Pydantic types. Request ID, context, actual dates, filters, coverage, warnings and bounded items accompany operational lists. Use decimal strings. No silent truncation above 5,000 grouped items or rates. Narrow the dates or filter a material on 413. Keep the existing signed-cursor records routes for detailed journals and master lists. A1 and A2 reject these operations with 422. Unknown or out-of-scope entities give 404, stale or missing promotion 409 and invalid combinations or incomplete windows 422. Authorization and database errors retain the shared sanitized envelopes.
+Version 0.8.0 OpenAPI exposes the concrete Pydantic types. Request ID, context, actual dates, filters, coverage, warnings and bounded items accompany operational lists. Use decimal strings. No silent truncation above 5,000 grouped items or rates. Narrow the dates or filter a material on 413. Keep the existing signed-cursor records routes for detailed journals and master lists. A1 and A2 reject these operations with 422. Unknown or out-of-scope entities give 404, stale or missing promotion 409 and invalid combinations or incomplete windows 422. Authorization and database errors retain the shared sanitized envelopes.
 
 ## Simulation commands
 
@@ -130,3 +130,20 @@ Use B-work only with [explicit access](SECURITY_AND_PRIVACY.md#simulation-operat
 | POST /orders/{id}/refunds | line_id, credit_key and positive amount |
 
 The [simulation sequence](OPERATIONS.md#simulation-commands) supersedes the earlier proposed write paths. No general table update, deletion, automatic purchase, unrestricted adjustment or anonymous write is exposed.
+
+## Forecast reads
+
+All six GETs are relative to /api/v1/datasets/{dataset_id}. Require the existing operator bearer and a permitted, committed dataset. Include optional revision to pin reads. Each response has request_id and context with scope, revision, provenance, coverage and currency. No training endpoint.
+
+| Path | Additional query | Result |
+|---|---|---|
+| /forecasts/capabilities | None | Potential targets, horizon ceilings and restrictions. Eligibility still depends on the selected series |
+| /forecasts/history | Series and optional start inclusive, end exclusive | Dated points, unit, profile and eligibility. Bounds stay inside coverage and weeks must fit wholly within them |
+| /model-runs | limit 1-100 default 30, optional before positive ID exclusive | Newest first including failures, superseded and stale records |
+| /model-runs/{id} | None | Scoped historical evidence, stored horizon, refit ID, generated time, dated estimates and status. A stale record remains available here |
+| /forecasts | Series and optional steps within the horizon | Latest current forecast, or empty predictions and reason. Includes the stored horizon even when returning a shorter prefix |
+| /forecasts/ingredients | outlet_id and optional planning=true | Daily ordinary simulation estimates with contributing model IDs, ingredient units and missing dishes. Planning adds lead demand, safety, position, due, reservations, pack and historical threshold |
+
+Series requires positive outlet_id. target defaults to demand, grain to day. Alternatives are revenue and week. dish_id is optional and segment accepts restaurant or catering for simulated demand only. Revenue requires an entire simulated outlet. Daily forecasts have seven steps and weekly four. The origin is the final complete calendar label, distinct from the evaluation origins in evidence. The version is a run fingerprint. Forecast values are decimal strings rounded half even. Scores use floating-point values before output rounding. Uncertainty is INSUFFICIENT_CALIBRATION. No realized money or stock is implied.
+
+The protected history and results identify unavailable series through INSUFFICIENT_HISTORY, INCOMPLETE_EVALUATION_BLOCK or NO_COMPLETED_RUN. Sparse history can be BASELINES_ONLY. Existing sanitized HTTP errors apply. Missing credentials give 401, forbidden origin 403, absent or inaccessible scope or series 404, revision mismatch or stale current read 409, unsupported targets, incomplete planning inputs or invalid parameters 422. Current failures can be inspected through the registry. No silent cross-release substitution. See [forecast policy](FORECASTING.md).
