@@ -155,3 +155,7 @@ The inventory below groups common fields once. A question mark denotes a nullabl
 | item_observation | receipt_id bigint, menu_code text, source_count bigint, source_price and source_total numeric(20,6) | Scoped receipt observation, positive count, nonnegative price and exact extension |
 
 The receipt occurrence count includes source items placed in quarantine. Money-like fields preserve source magnitudes only. Unknown denomination, return semantics, unproven status and partial coverage block financial use. See [full-scale measurements](PHASE_04_REPORT.md).
+
+## Revision 0003_operations
+
+The [forward migration](../backend/alembic/versions/0003_operations.py) retains all 39 relations. Restrictive insert policies on 31 fact tables allow seed rows at revision 1 only while the scoped dataset is at revision 0. Subsequent inserts require a command in the pinned B-work scope. Commands and their facts must carry the next dataset revision. The trigger permits only single-step advances and bars every other scope from advancing past initial promotion. Only command-owned B-work events, menu portions, reservations, order state, purchase state and batch closure have narrow update grants with restrictive policies. No delete grant. Existing command and audit tables hold hashed request keys, input digest, role, time, record IDs and revision. The owner applies the migration, with downgrade restricted to disposable tests. The Windows host applied 0003 and passed the disposable migration cycle and both schema comparisons.

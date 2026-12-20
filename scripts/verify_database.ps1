@@ -1,4 +1,5 @@
 # Run in normal Windows PowerShell with Docker Desktop running and 3001/8001 free.
+param([switch]$Existing)
 $ErrorActionPreference = 'Stop'
 function Invoke-ChinarCheck {
     param([string]$Program, [string[]]$Parameters)
@@ -14,7 +15,9 @@ try {
     $py = (Resolve-Path '.\.venv\Scripts\python.exe').Path
     $compose = @('compose','-p','chinar-intelligence','-f','compose.yaml')
     Invoke-ChinarCheck 'docker' ($compose + @('config','--quiet'))
-    Invoke-ChinarCheck 'docker' ($compose + @('up','-d','--wait','postgres'))
+    if (-not $Existing) {
+        Invoke-ChinarCheck 'docker' ($compose + @('up','-d','--wait','postgres'))
+    }
     Invoke-ChinarCheck 'docker' ($compose + @('ps','postgres'))
     Invoke-ChinarCheck $py @('-m','pip','check')
     Push-Location backend

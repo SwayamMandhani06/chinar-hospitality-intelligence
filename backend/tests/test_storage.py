@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from alembic import command
 from app.database import scoped_session
+from app.etl.source import WORK_SCOPE
 from app.models import Base
 from app.models.sales import OrderLine
 
@@ -20,7 +21,7 @@ HASH = "a" * 64
 TABLES = Base.metadata.tables
 
 
-def insert(session, table, key=1, scope="B", **fields):
+def insert(session, table, key=1, scope=WORK_SCOPE, **fields):
     model = TABLES[table]
     values = {"dataset_id": scope, "id": key}
     if "source_key" in model.c:
@@ -29,7 +30,9 @@ def insert(session, table, key=1, scope="B", **fields):
 
 
 def seed(engines, scope):
-    public = scope != "B"
+    # Constraint probes exercise source inserts before promotion. Only the command
+    # provenance test promotes this seed, within a rolled-back savepoint.
+    public = scope != WORK_SCOPE
     with scoped_session(engines["owner"], scope) as session:
         session.execute(
             TABLES["dataset"]
@@ -46,7 +49,7 @@ def seed(engines, scope):
                 manifest_hash=HASH,
                 currency=None if public else "INR",
                 units="servings",
-                revision=1,
+                revision=0,
                 status="active",
                 seed=None if public else 7,
                 config_hash=None if public else HASH,
@@ -63,10 +66,8 @@ def seed(engines, scope):
             mapping_version="1",
             actor="tester",
             base_revision=0,
-            committed_revision=1,
             started_at=AT,
-            finished_at=AT,
-            status="committed",
+            status="committing",
         )
         insert(
             s,
@@ -313,14 +314,14 @@ def db():
         command.upgrade(cfg, "head")
         command.check(cfg)
         print("Fresh upgrade, downgrade, re-upgrade and both Alembic comparisons succeeded")
-        for scope in ("A1", "A2", "B"):
+        for scope in ("A1", "A2", WORK_SCOPE):
             seed(engines, scope)
         yield engines
 
 
 def test_migrated_catalog(db):
     with db["owner"].connect() as c:
-        assert c.scalar(sa.text("SELECT version_num FROM alembic_version")) == "0002_observations"
+        assert c.scalar(sa.text("SELECT version_num FROM alembic_version")) == "0003_operations"
         assert set(sa.inspect(c).get_table_names()) == set(TABLES) | {"alembic_version"}
         forced = c.scalars(
             sa.text("""
@@ -344,8 +345,8 @@ def test_migrated_catalog(db):
 
 
 def test_round_trip(db):
-    with scoped_session(db["runtime"], "B") as s:
-        line = s.get(OrderLine, ("B", 1))
+    with scoped_session(db["runtime"], WORK_SCOPE) as s:
+        line = s.get(OrderLine, (WORK_SCOPE, 1))
         assert (line.unit_price, line.discount_amount, line.tax_amount) == (100, 10, Decimal("4.5"))
         assert s.scalar(sa.text("SELECT unit_price FROM dish")) == 125
         assert s.scalar(sa.text("SELECT amount FROM refund")) == Decimal("3.123456")
@@ -363,7 +364,7 @@ def test_round_trip(db):
 
 
 def test_public_unknowns_and_scope_reuse(db):
-    for scope in ("A1", "B", "A2", "A1"):
+    for scope in ("A1", WORK_SCOPE, "A2", "A1"):
         with scoped_session(db["runtime"], scope) as s:
             assert s.scalars(sa.text("SELECT name FROM outlet")).all() == [scope]
             if scope == "A1":
@@ -385,7 +386,7 @@ def test_public_unknowns_and_scope_reuse(db):
 
 def test_role_limits(db):
     for login in ("runtime", "reader"):
-        with scoped_session(db[login], "B") as s:
+        with scoped_session(db[login], WORK_SCOPE) as s:
             assert s.scalar(sa.text("SELECT count(*) FROM outlet")) == 1
             assert not s.scalar(
                 sa.text("""
@@ -397,14 +398,22 @@ def test_role_limits(db):
                 FROM pg_roles WHERE rolname = current_user
             """)
             )
-    with pytest.raises(DBAPIError) as exc, scoped_session(db["reader"], "B") as s:
+    with pytest.raises(DBAPIError) as exc, scoped_session(db["reader"], WORK_SCOPE) as s:
         insert(s, "outlet", 10, name="Denied")
     assert exc.value.orig.sqlstate == "42501"
 
 
 def test_command_provenance_and_multiple_bills(db):
-    with scoped_session(db["runtime"], "B") as s:
+    with scoped_session(db["runtime"], WORK_SCOPE) as s:
         trial = s.begin_nested()
+        promoted = s.execute(sa.text("UPDATE dataset SET revision=1 WHERE revision=0"))
+        assert promoted.rowcount == 1
+        s.execute(
+            sa.text("""
+            UPDATE import_batch SET status='committed',committed_revision=1,finished_at=started_at
+            WHERE id=1
+        """)
+        )
         insert(
             s, "command", actor="operator", request_key="invoice-2", payload_hash=HASH, revision=2
         )
@@ -442,18 +451,18 @@ def test_command_provenance_and_multiple_bills(db):
 
 
 def test_wrong_scope_write(db):
-    with pytest.raises(DBAPIError) as exc, scoped_session(db["runtime"], "B") as s:
+    with pytest.raises(DBAPIError) as exc, scoped_session(db["runtime"], WORK_SCOPE) as s:
         insert(s, "outlet", 10, scope="A1", name="Denied")
     assert exc.value.orig.sqlstate == "42501"
 
 
 def test_rollback_and_cleanup(db):
     engine = db["runtime"]
-    with pytest.raises(IntegrityError), scoped_session(engine, "B") as s:
+    with pytest.raises(IntegrityError), scoped_session(engine, WORK_SCOPE) as s:
         insert(s, "supplier", 12, code="rollback")
         insert(s, "supplier", 13, code="rollback")
     assert not s.in_transaction() and engine.pool.checkedout() == 0
-    with scoped_session(engine, "B") as s:
+    with scoped_session(engine, WORK_SCOPE) as s:
         assert not s.scalar(sa.text("SELECT count(*) FROM supplier WHERE id=12"))
     assert engine.pool.checkedout() == 0
 
@@ -550,41 +559,41 @@ LOSS = dict(occurred_at=AT, qty=1, unit="g", reason="damage")
     ],
 )
 def test_rejection(db, table, fields, state):
-    with pytest.raises(IntegrityError) as exc, scoped_session(db["runtime"], "B") as s:
+    with pytest.raises(IntegrityError) as exc, scoped_session(db["runtime"], WORK_SCOPE) as s:
         insert(s, table, 50, **fields)
     assert exc.value.orig.sqlstate == state
 
 
 def test_duplicate_pk(db):
-    with pytest.raises(IntegrityError) as exc, scoped_session(db["runtime"], "B") as s:
+    with pytest.raises(IntegrityError) as exc, scoped_session(db["runtime"], WORK_SCOPE) as s:
         insert(s, "outlet", 1, source_key="other", name="Duplicate")
     assert exc.value.orig.diag.constraint_name == "pk_outlet"
 
 
 def test_ledger_plan(db):
     # Roll back synthetic stock postings after measuring a bounded chronological lookup.
-    with scoped_session(db["owner"], "B") as s:
+    with scoped_session(db["owner"], WORK_SCOPE) as s:
         trial = s.begin_nested()
         s.execute(sa.text("SET LOCAL statement_timeout = 30000"))
         s.execute(
             sa.text("""
             INSERT INTO movement(dataset_id,id,outlet_id,ingredient_id,lot_id,effective_at,
                                  kind,signed_qty,source_key,source_row_id,revision)
-            SELECT 'B',n,1,1,1,:at + n * interval '1 second','adjustment',
+            SELECT :scope,n,1,1,1,:at + n * interval '1 second','adjustment',
                    CASE WHEN n % 2 = 0 THEN 1 ELSE -1 END,'trial-' || n,1,1
             FROM generate_series(100,5099) AS n
         """),
-            {"at": AT},
+            {"at": AT, "scope": WORK_SCOPE},
         )
         s.execute(sa.text("ANALYZE movement"))
         plan = s.scalars(
             sa.text("""
             EXPLAIN (ANALYZE, BUFFERS)
             SELECT id,signed_qty FROM movement
-            WHERE dataset_id='B' AND outlet_id=1 AND ingredient_id=1 AND effective_at >= :start
+            WHERE dataset_id=:scope AND outlet_id=1 AND ingredient_id=1 AND effective_at >= :start
             ORDER BY effective_at,id LIMIT 25
         """),
-            {"start": AT + timedelta(seconds=4500)},
+            {"start": AT + timedelta(seconds=4500), "scope": WORK_SCOPE},
         ).all()
         print("Ledger plan for 5,004 synthetic postings", *plan, sep="\n")
         assert any("rows=25 loops=1" in line for line in plan)

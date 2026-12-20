@@ -13,6 +13,7 @@ from sqlalchemy.schema import CreateIndex, CreateTable
 
 from alembic import command
 from app.database import scoped_session
+from app.etl.source import RELEASES, WORK_SCOPE, catalogue
 from app.models import Base
 
 INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -26,13 +27,32 @@ def test_frozen_schema_and_policies():
     configure_mappers()
     output = StringIO()
     cfg = Config(str(INI), output_buffer=output)
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["0002_observations"]
+    assert ScriptDirectory.from_config(cfg).get_heads() == ["0003_operations"]
     command.upgrade(cfg, "head", sql=True)
     upgrade = normalized(output.getvalue())
     tables = Base.metadata.sorted_tables
     assert len(tables) == len(Base.registry.mappers) == 39
     assert upgrade.count("CREATE TABLE ") == len(tables) + 1  # includes alembic_version
+    assert "CREATE TRIGGER check_revision BEFORE UPDATE OF revision ON dataset" in upgrade
+    assert WORK_SCOPE == catalogue("B-work").scope
+    assert all(catalogue(code).scope != WORK_SCOPE for code in RELEASES)
+    assert f"OLD.dataset_id <> '{WORK_SCOPE}' AND OLD.revision <> 0" in upgrade
+    assert (
+        "CREATE POLICY no_reference_commands ON command AS RESTRICTIVE FOR INSERT "
+        f"WITH CHECK (dataset_id='{WORK_SCOPE}' AND revision>1 "
+        "AND revision=(SELECT revision+1 FROM dataset))"
+    ) in upgrade
+    assert upgrade.count("CREATE POLICY workspace_edits ON ") == 6
+    assert f"dataset_id='{WORK_SCOPE}' AND command_id IS NOT NULL" in upgrade
     for table in tables:
+        if "source_key" in table.c:
+            assert (
+                f"CREATE POLICY immutable_seed ON {table.name} AS RESTRICTIVE FOR INSERT "
+                "WITH CHECK ( (command_id IS NULL AND revision=1 "
+                "AND (SELECT revision FROM dataset)=0) "
+                f"OR (dataset_id='{WORK_SCOPE}' AND command_id IS NOT NULL AND revision>1 "
+                "AND revision=(SELECT revision+1 FROM dataset)) )"
+            ) in upgrade
         for ddl in [CreateTable(table), *(CreateIndex(i) for i in table.indexes)]:
             assert normalized(ddl.compile(dialect=dialect())) in upgrade
         assert f"ALTER TABLE {table.name} FORCE ROW LEVEL SECURITY" in upgrade

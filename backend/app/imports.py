@@ -163,6 +163,8 @@ async def preview(
 ) -> Preview:
     """Upload all pinned CSV files or one A2 demand template for validation only."""
     src = permitted(request, dataset_id)
+    if src.code == "B-work":
+        raise HTTPException(403)
     if set(request.query_params) != {"mapping"}:
         raise HTTPException(422)
     body = bytearray()

@@ -71,3 +71,7 @@ The [operating guide](ETL.md) defines the immutable release policy. Both B profi
 ## Analytical support
 
 A1 reports accepted receipt counts, accepted item row counts and headers with no original item rows. The 501,163 quarantines, unresolved references, possible repeats, missing items, subtotal differences and ambiguous prices prevent certification of fulfilment, currency or costs. A2 sums observed daily servings only. Missing dates remain gaps. Zero observations remain measured zero. Each B profile requires its own reconciled committed import. The [matrix](ANALYTICS.md) describes coverage and missing inputs.
+
+## Writable simulation boundary
+
+The approved B-work-a8c70231b2443961 scope derives a separate identity from the pinned B-small manifest and its own dataset ID. Use the existing validation, stage, atomic promotion and reconciliation once. Reader coordinates still identify the original source rows. The local owner registers B-work separately. A1, A2, B-small and B-full remain independent immutable references. Neither the workspace nor its subsequent revisions are company evidence. No workspace HTTP import, startup registration, repeated seed or merged results. See [host setup](TESTING.md#operational-verification).

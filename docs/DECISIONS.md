@@ -102,3 +102,7 @@ The approved Phase 05 brief adds read-only operational inspection. Keep the late
 ## Historical reporting
 
 Use validated immutable release evidence and outlet-day coverage together for complete B windows. The as-of boundary is the committed revision. No historical reconstruction of earlier snapshots. Product counts are qualifying tickets, so AOV and whole-ticket refund states are unavailable. Shared expense rows remain visible at outlet and total scope. No segment operating profit while common charges lack allocation. Use [calendar and rounding rules](ANALYTICS.md) consistently across reads.
+
+## 19 December 2026 — Phase 07
+
+The user explicitly approved a separate writable simulation with audited operations and four immutable references. Reuse the B-small validator and mapper under a distinct identity. Keep the exercise on the last covered business day so new records cannot alter earlier physical history. Use the [documented posting convention](OPERATIONS.md#simulation-commands) and distinguish database audit time. No implied new calendar coverage. Keep recipe inputs in matched base units. K16 uses 28 complete local dates ending at the selected close. A supplied review interval is labelled as an assumption. No default reorder quantity, estimated supplier reliability, invented conversion, new accounting basis or forecast. Migration and host verification passed on 20 December 2026.

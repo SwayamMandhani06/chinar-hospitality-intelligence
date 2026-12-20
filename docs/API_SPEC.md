@@ -2,11 +2,11 @@
 
 ## Implemented operator routes
 
-Use /api/v1 as the prefix. D below means /datasets/{dataset_id}. Only health and ready are anonymous API operations. Each row requires a bearer token, an enabled release and the database operator grant. [Access setup](SECURITY_AND_PRIVACY.md#local-operator-access) and [file protocol](ETL.md#http-preview-and-confirmation) apply. Development /openapi.json enumerates 47 unique paths and 47 HTTP method/path operations with exact field and enum schemas. All scoped routes implement N02, N03, N05, N07 and N09. See [evidence](PHASE_05_REPORT.md). A1 and B-full are CLI-only for promotion under the approved bounded import design; A2 and B-small support pinned CSV HTTP preview and confirmation. The A2 demand template is preview-only. The live A2 promotion and A1 CLI-to-HTTP verification passed on Windows using disposable PostgreSQL 17.12 and fictional source fixtures.
+Use /api/v1 as the prefix. D below means /datasets/{dataset_id}. Only health and ready are anonymous API operations. Each row requires a bearer token, an enabled release and the database operator grant. [Access setup](SECURITY_AND_PRIVACY.md#local-operator-access) and [file protocol](ETL.md#http-preview-and-confirmation) apply. Development /openapi.json enumerates 69 unique paths and 71 HTTP method/path operations with exact field and enum schemas. All scoped routes implement N02, N03, N05, N07 and N09. See [evidence](PHASE_05_REPORT.md). A1 and B-full are CLI-only for promotion under the approved bounded import design; A2 and B-small support pinned CSV HTTP preview and confirmation. The A2 demand template is preview-only. The live A2 promotion and A1 CLI-to-HTTP verification passed on Windows using disposable PostgreSQL 17.12 and fictional source fixtures.
 
 | Method and path | Request | Response and purpose | Requirements |
 |---|---|---|---|
-| GET /datasets | No parameters | Catalogue of up to four permitted registrations with latest committed time | I08 |
+| GET /datasets | No parameters | Catalogue of up to five permitted registrations with latest committed time | I08 |
 | GET D | Path only | Envelope for one registration and its capabilities | I08 |
 | GET D/records/{resource} | Literal routes below with typed filters | Resource-specific Page of projected records | A02, N05 |
 | GET D/imports | Page, id, status and UTC started_at range | ImportBatchPage with durable attempts | I07 |
@@ -89,3 +89,44 @@ Use start inclusive and end exclusive local ISO dates. A 1,100-day ceiling bound
 Report carries context, request_id, filters, ordering, cutoff, metric_version, warnings, periods, optional comparison and insight, and truncation. Period carries key, label, clipped start and end, coverage, observed_days, peak and rank. Weekdays use ISO 1 through 7, hours 0 through 23 and months 1 through 12. Measures carry ID, decimal string or null, unit, status, reason and evidence count. Currency is in context. Read [semantics](ANALYTICS.md) before summing or ranking. A1 permits outlet selection only. A2 permits product selection by dish_id and excludes hour. Neither public source supports segment, category, status, comparison, ticket, financial or menu reads.
 
 An example B-small request is GET /api/v1/datasets/B-a8c70231b2443961/sales/trends?start=2024-01-01&end=2024-01-29&grain=week&revision=1 with a local operator authorization header. Results vary with the selected persisted release. No token is shown.
+
+## Operational intelligence
+
+These operator GETs under /api/v1/datasets/{dataset_id} use [the operational matrix](OPERATIONS.md). Every call accepts optional revision. Filters are strict. Window means required start inclusive and end exclusive, up to 1,100 covered dates. Optional grain is total, day, week or month. Stock dates are inclusive local closes. All entity IDs are positive scoped keys.
+
+| Path | Additional filters | Response |
+|---|---|---|
+| /inventory | Optional outlet_id, ingredient_id, start, as_of | Stock rows with lot, flow and valuation controls. Defaults to latest dataset movement and source start |
+| /inventory/movements | Window, grain, outlet_id, ingredient_id, kind | Flow by physical posting kind and attributed issue segment |
+| /inventory/reorder | outlet_id, ingredient_id, as_of, optional review_days from 0 to 1100 | Advice and evidence including assumption origin and unavailable components |
+| /inventory/stockouts | Window, grain, outlet_id, dish_id | Rejected request counts and requested portions by reason |
+| /purchases | Window, grain, outlet_id, supplier_id, ingredient_id | Procurement and delivery evidence |
+| /events | Service window, grain, outlet_id, status, event_type, as_of | EventReport with service cohorts, totals and booking visibility through as_of. Credits follow the committed revision |
+| /events/{id}/result | No additional filters | One EventDetail with separate quote, incurred charges and delivered result |
+| /events/{id}/plan | Required as_of between booking and service, excluding service except open same-day plans | Plan with recipe references, missing dishes and conservative shortages |
+| /waste/analysis | Window, grain, outlet_id, stage, reason, ingredient_id for raw or dish_id for prepared, optional as_of for cohort dispositions only | Waste with incident cost, quantities, separate stage rates and evidence for comparable periods |
+
+Version 0.7.0 OpenAPI exposes the concrete Pydantic types. Request ID, context, actual dates, filters, coverage, warnings and bounded items accompany operational lists. Use decimal strings. No silent truncation above 5,000 grouped items or rates. Narrow the dates or filter a material on 413. Keep the existing signed-cursor records routes for detailed journals and master lists. A1 and A2 reject these operations with 422. Unknown or out-of-scope entities give 404, stale or missing promotion 409 and invalid combinations or incomplete windows 422. Authorization and database errors retain the shared sanitized envelopes.
+
+## Simulation commands
+
+Use B-work only with [explicit access](SECURITY_AND_PRIVACY.md#simulation-operator). Send JSON up to 32 KiB with a single Idempotency-Key of 16–96 ASCII letters, digits, underscores or hyphens. Every body requires expected_revision and business_date. Use integers or decimal strings and no unknown fields or query parameters. The result is a Confirmation with request_id, scoped dataset, simulation origin, currency, command_id, revision, replayed and affected record IDs. Reference writes return 403 after authorization. Revision, key reuse, duplicate data and capacity conflicts give 409. Unsupported inputs give 422. Do not retry with a fresh key after an uncertain response.
+
+| Method and path | Additional request fields |
+|---|---|
+| POST /ingredients and /suppliers | Ingredient name and unit_id, or supplier code |
+| POST /recipes | dish_id, yield_portions and parts containing ingredient_id, unit_id and input_qty |
+| POST /stock-policies | outlet_id, ingredient_id, supplier_id, lead_days, safety_qty, pack_qty, review_days |
+| POST /purchases | policy_id, ordered_qty, agreed_cost, due_on |
+| POST /receipts | purchase_line_id, qty, unit_cost, expiry_date |
+| POST /adjustments | lot_id, positive qty and shrinkage reason |
+| POST /preparations | outlet_id, recipe_id, prepared_portions and optional event_id. Posts actual lot issues atomically |
+| POST /waste | stage, qty, reason and either raw lot_id or prepared batch_id |
+| POST /expenses | outlet_id, kind, amount and event_id for transport or other_direct |
+| POST /events | outlet_id, event_type, service_date, expected_guests, optional quote and menu of dish_id and planned_portions |
+| PATCH /events/{id} | action confirm, cancel or amend. Changes accept portions for one menu dish and/or expected_guests |
+| POST /orders | outlet_id, ticket_key, discount, optional event_id and lines of dish_id, qty, unit_price and tax_amount |
+| POST /servings | order_id, allocations of line_id, batch_id and served_portions plus actual_guests at first event delivery |
+| POST /orders/{id}/refunds | line_id, credit_key and positive amount |
+
+The [simulation sequence](OPERATIONS.md#simulation-commands) supersedes the earlier proposed write paths. No general table update, deletion, automatic purchase, unrestricted adjustment or anonymous write is exposed.

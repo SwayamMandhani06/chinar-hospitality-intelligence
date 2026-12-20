@@ -13,6 +13,8 @@ from scripts.hospitality.schema import TABLES, Config, metadata
 from scripts.hospitality.validate import Invalid, require
 
 RELEASES = ("A1", "A2", "B-small", "B-full")
+WORK = "B-work"
+WORK_SCOPE = "B-work-a8c70231b2443961"
 MAPPING = "hospitality/1"
 LIMIT = 80_000_000
 
@@ -107,7 +109,39 @@ class Release:
         )
 
 
+class Workspace(Release):
+    """Read original B-small rows and emit under a distinct, provenance-bound scope."""
+
+    @property
+    def scope(self):
+        return WORK_SCOPE
+
+    def registry(self):
+        parent = super().registry()
+        return parent | dict(
+            dataset_id=self.scope,
+            source_ref=self.scope,
+            name="Writable simulation derived from B-small",
+            limitations="Operator scenario on "
+            + self.meta["dataset_id"]
+            + ". Source closing controls apply to revision 1 only. No company records.",
+        )
+
+    def verify(self):
+        parent = release("B-small", self.root)
+        parent.verify()
+        require(workspace(parent) == self, "workspace parent changed")
+
+
+def workspace(parent):
+    require(parent.code == "B-small" and WORK_SCOPE == "B-work-" + parent.scope[2:], "wrong parent")
+    identity = fingerprint(dict(scope=WORK_SCOPE, parent=parent.identity))
+    return Workspace(WORK, parent.root, parent.meta, parent.stamp, identity)
+
+
 def catalogue(code, root=None):
+    if code == WORK:
+        return workspace(catalogue("B-small", root))
     require(code in RELEASES, "unsupported release")
     meta = read_json(DATA / "manifests" / f"{code}.json")
     simulated = code.startswith("B-")
@@ -121,6 +155,8 @@ def catalogue(code, root=None):
 
 
 def release(code, root=None):
+    if code == WORK:
+        return workspace(release("B-small", root))
     pinned = catalogue(code, root)
     root, meta = pinned.root, pinned.meta
     simulated = code.startswith("B-")

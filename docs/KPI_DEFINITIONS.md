@@ -71,4 +71,4 @@ Phase 04 compares stored B line gross, concessions, tax and posted credits with 
 
 ## Reporting implementation
 
-The [implementation matrix](ANALYTICS.md) maps these definitions to scoped read queries. B uses posted amounts and served batch allocations from the committed snapshot. K10 includes costs incurred on dates with no revenue. K13 is solely a K10 input in this slice. No inventory or waste analytics endpoints are provided.
+The [implementation matrix](ANALYTICS.md) maps these definitions to scoped read queries. B uses posted amounts and served batch allocations from the committed snapshot. K10 includes costs incurred on dates with no revenue. Phase 06 used K13 as a K10 input. The [operational matrix](OPERATIONS.md#implementation-matrix) adds K12–K16, K20–K26, K31, K32 and K34 reads and documents their scope. K13 remains a single K10 deduction. No accounting formula changed.

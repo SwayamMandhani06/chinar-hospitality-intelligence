@@ -1,5 +1,29 @@
 # Phase record · Chinar Intelligence
 
+## 20 December 2026 - Phase 07 final Windows verification
+
+**Technical PASS. Manual publication approved and pending.** The [final report](PHASE_07_REPORT.md) records the completed Windows -Full run, 57 checklist entries, changed files and limitations. All 246 backend tests, six frontend tests and Chrome passed. The four references and B-work stayed at revision 1. Both simulated profiles reconciled, public restrictions held and all eight mixed reads passed. The verifier collected 55 timed HTTP responses and 38 B-full SQL plans plus a separate B-work plan. This supersedes the earlier blocked statuses below. Inventory and reorder latency and temporary block use remain monitoring items. The user approved publication on 20 December 2026. Publication and remote CI are pending. Phase 10 must assess dashboard latency and revision-aware workspace controls. Phase 12 must reassess sustained load, temporary I/O, intermittent 503s and full security and integrity. Phase 08 remains unauthorized.
+
+## 20 December 2026 - Phase 07 sequential waste analysis
+
+**Blocked pending live rerun.** Windows passed 244 backend tests, six web tests and Chrome. B-full waste analysis timed out before mixed load. The [latest report](PHASE_07_REPORT.md) records the grouped query, new regression coverage and 198 selected local passes. Rerun -Full without initialization. The previous concurrency issue and benchmarks remain open.
+
+## 20 December 2026 - Phase 07 concurrent waste analysis
+
+**Inventory timeout cleared. Mixed load blocked.** The latest Windows run passed 243 backend tests, six frontend tests and Chrome. B-work inventory returned 200 with one aggregation and all 104 positions matching B-small. Both profiles reconciled and A1/A2 restrictions passed. Seven of eight concurrent reads passed. B-full waste analysis returned 503 with PostgreSQL shared-memory error 53100. The [query change and verification record](PHASE_07_REPORT.md) require a host rerun before acceptance. No initialization or reimport is needed.
+
+## 20 December 2026 - Phase 07 inventory follow-up
+
+**Blocked pending host verification.** The [latest report](PHASE_07_REPORT.md) records 242 backend tests, six frontend tests and Chrome passing before another B-work inventory timeout. The query now materializes lot totals once. Ruff and 195 selected tests passed locally. PostgreSQL was unreachable from this session. The full host rerun must verify execution counts and reconciliation without reinitializing the workspace.
+
+## 19 December 2026 - Phase 07 operations
+
+**Regression passed. Persistent inventory verification blocked.** The user confirmed Phase 06 publication and CI, authorized Phase 07 on e35fd0555afa3ddcace18a1fb03e73acc613c5c8 and explicitly extended it to an isolated B-work simulation with audited commands. No other phase is authorized. See [report and changed files](PHASE_07_REPORT.md), [KPI matrix](OPERATIONS.md) and [Windows procedure](TESTING.md#operational-verification).
+
+The first Windows run reached PostgreSQL 17.12 but stopped at the disposable reference revision test with 171 passes and one failure. Development remained at 0002_observations. Migration 0003 now reserves post-promotion writes for B-work even when reference IDs change. Offline checks pass. The direct live retry timed out before test setup.
+
+Offline checks passed for both simulated profiles, 193 selected backend cases and six frontend cases. 48 backend cases were deselected. Docker access was denied and the local database timed out. The subsequent Windows rerun passed 241 backend tests, six frontend tests and Chrome. The migration and B-work initialization succeeded. All four references and B-work were at revision 1. Persistent inventory returned 503 after 10,122.1 ms. The simplified query, persisted comparisons, concurrent reads and plan checks need a full rerun without initialization. The host must verify these before approval. The original 503 is still unexplained. The working tree remains unstaged. Publication, CI and Phase 08 are separate gates.
+
 ## 19 December 2026 - Phase 06 sales and profitability
 
 **Technical PASS. Manual publication approved and pending.** The user authorized Phase 06 only on base 6f25970fd8f0db878cb85045364e9bd746c5b90e following reported Phase 05 publication and CI. The Windows rerun cleared the logging regression, passed 216 backend tests, six frontend tests, Chrome and migration checks and committed all four releases at revision 1. Concurrent overview verification returned HTTP 503 before financial reconciliation and timing.

@@ -53,3 +53,9 @@ Structured events contain request ID, route pattern, method, status, duration an
 ## Analytical access
 
 Overview, insights, sales, profitability and redacted orders follow the existing operator boundary. Request values are bound and SQL dimensions come from closed enums. Reads never switch principals or clear row policies. No customer identifier appears in ticket detail. The verification server binds an ephemeral loopback port with a temporary operator credential and prints aggregate timing and plan fields only. The bootstrap login handles inspection and initial role provisioning only. Keep the owner password private. No secret belongs in a transcript.
+
+## Simulation operator
+
+The four reference codes alone grant no operational write access. After [explicit initialization](TESTING.md#operational-verification), include B-work in OPERATOR_RELEASES only for the authorized local operator. For a workspace-only session use `$env:OPERATOR_RELEASES = '["B-work"]'` before starting the API and keep the existing private token procedure. Verification uses a temporary server credential. Anonymous business access is disabled. The database runtime principal identifies the single operator. This does not provide individual identities for a shared deployment.
+
+The [migration](DATABASE_SCHEMA.md#revision-0003_operations) adds restrictive policies alongside forced RLS. Reject other releases, unknown fields and duplicate key headers. Bind all values. Hash request keys and payloads. The successful command audit stores operation, request identifier, affected IDs, revision, timestamp and database role. Failed requests retain sanitized HTTP diagnostics only. Never enter real guest or supplier data. Review credentials, source inputs and test artifacts before any future publication.

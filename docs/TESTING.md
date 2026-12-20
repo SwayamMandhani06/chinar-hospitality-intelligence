@@ -253,3 +253,23 @@ if ($LASTEXITCODE -ne 0) { throw 'Analytics verification failed' }
 Omit -Full for B-small. Omit -InitializeMissing to refuse initialization. On a fresh chinar_dev with neither role and no public tables, the opt-in creates the limited owner and reader from the [existing procedure](#applying-the-schema-separately). Set a dedicated new password at the private psql prompts and enter it again at the importer prompt. With existing roles keep the current owner password. Partial role setup stops for inspection. No password belongs in the command or shared output.
 
 The opt-in uses scripts.api_data only for missing releases after checking the target and sources. No startup writes or development reset. The existing regression procedure runs disposable migrations, tests and Chrome. The additional verifier binds an ephemeral server, reconciles source data and HTTP groups, and records one warm-up and five HTTP samples per case plus separate EXPLAIN ANALYZE buffer evidence. The maximum of five is not a production percentile. Phase 12 must exercise sustained representative concurrent workloads, cold and warm requests, recovery and resource monitoring, particularly the full overview and temporary PostgreSQL disk activity. Use sanitized diagnostic correlation if the earlier unexplained 503 recurs. Review the non-blocking Starlette TestClient/httpx warning during dependency compatibility checks. Share sanitized output only. Keep the computer awake for full imports. A prior B-full Windows import took about 21 minutes. That historical measurement does not predict the duration of this run.
+
+## Operational verification
+
+Run in Windows PowerShell 5.1 at the project root. Start the existing healthy Chinar PostgreSQL service and leave ports 3001 and 8001 free. Use the existing .env, .venv, frontend dependencies, Chrome, the four original source directories and the committed reference database. The explicit setup flag prompts privately for the existing chinar_owner password after regressions and preflight. Do not paste credentials into chat or command history.
+
+~~~powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_operations.ps1 -Full -InitializeWorkspace
+if ($LASTEXITCODE -ne 0) { throw 'Phase 07 verification failed' }
+~~~
+
+This checks the target, Compose health, dependencies, exact CI Ruff, full pytest with disposable migration and operational tests, web checks, Chrome and Git whitespace. The preflight requires all four reference receipts at revision 1 and schema 0002 or 0003. Explicit initialization applies the forward migration and seeds only a missing B-work via the existing registration and import pipeline. A previous workspace is retained. No database reset, reference regeneration, reference import or container restart. Persistent verification uses authenticated loopback HTTP and scoped PostgreSQL reads. It checks both profiles independently, public restrictions, workspace presence, mixed concurrency, warm-up and five measurements per benchmark with grouped EXPLAIN ANALYZE plans.
+
+The workspace inventory probe reports the estimated plan after a failure. On success it measures the scoped balance query with EXPLAIN ANALYZE under the same 10-second statement limit and requires one execution of the per_lot aggregate. At revision 1 the inventory items must match B-small.
+
+Once initialized, omit -InitializeWorkspace for read-only development verification. Omit -Full for B-small sampling. Use -Full -SourceOnly for offline simulated CSV controls without host checks. Disposable tests generate only temporary small fixtures. Save the exit code, pass/fail/skip counts, summarized results, query evidence and any sanitized failure request IDs. Do not count source-only checks as a live pass. See [open evidence](PHASE_07_REPORT.md).
+
+## Phase 07 follow-up verification
+
+The final local run passed the Phase 07 scope. Phase 10 must measure inventory and reorder in actual dashboard journeys, check revision refresh, simulated-data labels, permissions, idempotent submission and stale and failure states. Phase 12 must cover representative sustained load with specified hardware, concurrent writes and reads, failure and recovery, isolation, resource observations and full reconciliation. Monitor inventory and reorder timing, temporary blocks and intermittent 503s. The 55 local HTTP measurements and 39 SQL plans are a baseline only. Revisit the existing Starlette warning during dependency review. Do not change capacity settings without measured need. Forecast revision invalidation is a Phase 08 and Phase 12 verification requirement; no model exists yet.

@@ -126,3 +126,7 @@ This supersedes provisional A1 sales targets. All public fields are identified b
 | A2 | Calendar date and seven named servings columns as above. The source's single outlet and the seven product headers become reference rows. | No observed weather, total, calendar encoding or lag is a forecast input here. |
 
 B source keys are per-table decimal strings. Validated contiguous B IDs give deterministic dataset-local bigint IDs. The same number in another table or dataset carries no shared identity. Null source references stay null. Each B purchase maps to a document and line with the same origin. Reconciled simultaneous production and final disposition establish closed_at. No earlier availability is assumed.
+
+## Simulation workspace
+
+B-work has its own scope and identity. Initial source_key, source_row_id and source coordinates refer to the validated B-small seed at revision 1. Source closing controls apply only to that seed. Later facts have command_id and a scoped op/command/row source key. Command-owned updates preserve the origin and carry the latest revision. audit_entry.action contains sanitized JSON with operation, business_date, request_id and affected IDs. Actual posting time and audit time are separate. See [operating rules](OPERATIONS.md#simulation-commands).

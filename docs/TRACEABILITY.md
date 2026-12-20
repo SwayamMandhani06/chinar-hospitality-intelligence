@@ -1,5 +1,31 @@
 # Requirement traceability
 
+## Phase 07 evidence
+
+The [technical report](PHASE_07_REPORT.md) maps 57 criteria. The [operational matrix](OPERATIONS.md) and [API contract](API_SPEC.md#operational-intelligence) describe the implementation. The user confirmed publication and CI on the preceding Phase 06 revision. The current scope includes a separate audited simulation workspace. The final Windows run passed the Phase 07 API and database checks. Multi-phase requirements remain Partial for downstream interfaces and verification.
+
+| ID | Implemented evidence and outstanding verification |
+|---|---|
+| C01 | Scoped master commands and duplicate conflicts passed in disposable PostgreSQL |
+| C02 | Partial receipt, replay, supply and persistent supplier controls passed |
+| C03 | Ledger conservation, adjustment, rollback and competing issue tests passed |
+| C04 | Recipe yield, units and selected host plan comparisons passed |
+| C05 | Threshold, reservation changes, missing inputs and one-day pack scenario verified |
+| C06 | Historical positions, calendar valuation and turnover matched both profiles |
+| C07 | Lot availability and expiry comparisons passed. Missing dates tested separately |
+| D01 | Booking, amendments, confirmation, cancellation and delivery passed |
+| D02 | Event totals, selected results and catering segment comparisons passed |
+| D03 | Actual guest ratios matched controls. Zero and unknown cases tested locally |
+| D04 | Selected plan, shortage, reservation change and release checked |
+| E01 | Batch issues, over-allocation rejection and disposition conservation passed |
+| E02 | Raw delta, prepared loss without repeat deduction and command replay verified |
+| E03 | Both profiles reconciled. Reversal window and concurrent waste analysis passed |
+| E04 | Grouped costs reconciled. Recurrence and suppression checks use fixtures |
+| A01 A02 A03 B03 G01 G03 G04 | Overview, filters, reviews, segment revenue and integrated profit. Phase 06 source controls retained. Live financial and mixed-read regression passed |
+| I07 I08 N01 N02 N03 N04 N05 N06 N07 N08 N09 | Revision, provenance, scoped operators, exact inputs, host setup, CI and OpenAPI. Windows tests, revision and role checks passed. Deployment, UI and broader reliability remain open |
+
+I07 and I08 include successful initialization, revision conflicts and audited disposable writes. N03 and N07 include reference immutability, public restrictions and isolation. N06 and N08 include 246 backend tests, six frontend tests, Chrome, eight mixed reads, 55 measured HTTP responses and 38 B-full plans plus one B-work plan. The final run cleared the earlier inventory and waste failures documented in the report. N01 records explicit Phase 07 publication approval; manual publication and matching CI evidence remain pending. Remote CI and the later independent audit remain open.
+
 ## Phase 06 evidence
 
 I06-I08 and N06 have Windows evidence for four committed revision-1 releases. N03 and N07 have disposable database isolation and sanitized error evidence. N08 has 216 host backend passes before diagnostic changes, six frontend passes, Chrome and schema checks. The [follow-up](PHASE_06_REPORT.md#overview-failure-investigation) adds sequential and concurrent failure coverage. The original 503 did not recur in 12 overview probes. Its cause remains unknown. N08 now includes [60 HTTP samples and 59 plan executions](PHASE_06_REPORT.md#performance-and-reproduction). A01-A03, B01-B06, D02 and G01-G05 have scoped read evidence from the two simulated releases, including grouped measures and ticket reconciliation. I01, I08 and N02 have persisted A1 and A2 restriction checks.
@@ -56,30 +82,30 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
 | C01 | Ingredient and supplier management | 03,07,10 | Material codes, base units, suppliers | Master data API | Create and retrieve valid scoped records, reject duplicate keys | CRUD and isolation tests | Partial |
-| C02 | Purchases and stock receipts | 07,10 | Purchase lines, lots, prices | Receiving service | Partial receipts update remaining supply and one ledger entry per lot | Replay delivery and reconcile | Planned |
-| C03 | Consumption and adjustments | 07,10 | Issues, reasons and reversals | Stock ledger | K14 and K23 tie to opening and movement history, impossible negatives blocked | Concurrent issue and rollback test | Planned |
-| C04 | Recipe requirements | 07,10 | Yield, versions, units | Recipe service | K31 uses exactly one valid version per dish and date | Boundary and incompatible-unit tests | Planned |
-| C05 | Low stock and reorder guidance | 07,10 | Demand, policy, supply, reservations | K16 and K24 | Threshold, pack rounding and shortage shown only with coverage | Hand-check lead time and replay booking | Planned |
-| C06 | Valuation and turnover | 07,10 | Priced lots and calendar | K15 and K22 | Idle-day closes included, no valuation with missing cost | Ledger reconciliation over inactive days | Planned |
-| C07 | Expiry tracking | 07,10 | Lot expiry and balance | Availability and alerts | Expired lots excluded from usable supply, unknown dates flagged | Cutoff and missing-expiry cases | Planned |
+| C02 | Purchases and stock receipts | 07,10 | Purchase lines, lots, prices | Receiving service | Partial receipts update remaining supply and one ledger entry per lot | Replay delivery and reconcile | Partial |
+| C03 | Consumption and adjustments | 07,10 | Issues, reasons and reversals | Stock ledger | K14 and K23 tie to opening and movement history, impossible negatives blocked | Concurrent issue and rollback test | Partial |
+| C04 | Recipe requirements | 07,10 | Yield, versions, units | Recipe service | K31 uses exactly one valid version per dish and date | Boundary and incompatible-unit tests | Partial |
+| C05 | Low stock and reorder guidance | 07,10 | Demand, policy, supply, reservations | K16 and K24 | Threshold, pack rounding and shortage shown only with coverage | Hand-check lead time and replay booking | Partial |
+| C06 | Valuation and turnover | 07,10 | Priced lots and calendar | K15 and K22 | Idle-day closes included, no valuation with missing cost | Ledger reconciliation over inactive days | Partial |
+| C07 | Expiry tracking | 07,10 | Lot expiry and balance | Availability and alerts | Expired lots excluded from usable supply, unknown dates flagged | Cutoff and missing-expiry cases | Partial |
 
 ## D · Catering
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| D01 | Booking, type and guest tracking | 07,10 | Event states, type, expected and actual guests | Booking service | Valid transitions and K26, no planned attendance substitution | Transition matrix and zero-guest test | Planned |
+| D01 | Booking, type and guest tracking | 07,10 | Event states, type, expected and actual guests | Booking service | Valid transitions and K26, no planned attendance substitution | Transition matrix and zero-guest test | Partial |
 | D02 | Billed revenue, direct costs and event profit | 06,07,10 | Billed lines, losses, expenses | K25 result | Multiple invoices and allocations reconcile by event | Compare with independent event ledger | Partial |
-| D03 | Revenue and cost per guest | 07,10 | Actual guests and event result | K20 and K21 | Count actual guests once and disable invalid denominators | Multi-order and no-attendance tests | Planned |
-| D04 | Ingredient plans and reservations | 07,10 | Event portions and recipes | Event planning | Confirmed needs reserve once, cancellations release, service consumes once | Book, change, cancel and deliver scenarios | Planned |
+| D03 | Revenue and cost per guest | 07,10 | Actual guests and event result | K20 and K21 | Count actual guests once and disable invalid denominators | Multi-order and no-attendance tests | Partial |
+| D04 | Ingredient plans and reservations | 07,10 | Event portions and recipes | Event planning | Confirmed needs reserve once, cancellations release, service consumes once | Book, change, cancel and deliver scenarios | Partial |
 
 ## E · Waste
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| E01 | Preparation and serving records | 07,10 | Batch output, issues and servings | Production ledger | K34 balances served, discarded and remaining portions | Conservation and over-allocation tests | Planned |
-| E02 | Raw and prepared losses | 07,10 | Incident, reason, stage, qty | Waste posting | Raw disposal posts once and prepared loss creates no new issue | Duplicate incident and stock delta tests | Planned |
-| E03 | Waste percentage, cost and trends | 07,10 | Batch cohorts and priced losses | K12, K13 and K32 | Loss periods and cohort rates remain distinct across reporting dates | Cross-period and missing-cost fixtures | Planned |
-| E04 | Waste recommendations | 07,10 | Repeated losses and comparison | Loss rules | Evidence identifies contributing stage, reason and cost, no unsupported savings | Change dominant reason and remove history | Planned |
+| E01 | Preparation and serving records | 07,10 | Batch output, issues and servings | Production ledger | K34 balances served, discarded and remaining portions | Conservation and over-allocation tests | Partial |
+| E02 | Raw and prepared losses | 07,10 | Incident, reason, stage, qty | Waste posting | Raw disposal posts once and prepared loss creates no new issue | Duplicate incident and stock delta tests | Partial |
+| E03 | Waste percentage, cost and trends | 07,10 | Batch cohorts and priced losses | K12, K13 and K32 | Loss periods and cohort rates remain distinct across reporting dates | Cross-period and missing-cost fixtures | Partial |
+| E04 | Waste recommendations | 07,10 | Repeated losses and comparison | Loss rules | Evidence identifies contributing stage, reason and cost, no unsupported savings | Change dominant reason and remove history | Partial |
 
 ## F · Customers
 
@@ -149,3 +175,5 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | N09 | Maintainable API and data contracts | 01–12 | Schema, views, typed responses | Migrations, FastAPI and clients | Schema changes migrate cleanly, clients share field semantics | Migration and OpenAPI contract suites | Partial |
 | N10 | Affordable local demonstration and fallback | 13 | Pinned build, allowed data, runbook | Local deployment | Offline restart and demonstration work without hosted services | Disconnect network and rehearse restore | Planned |
 | N11 | Final documentation and viva readiness | 14 | Verified results, limitations and citations | Handover package | Reviewer can trace one value and one forecast end to end | Independent walkthrough and evidence audit | Planned |
+
+Phase 07 follow-up scope remains open under A02, C01-C07, D01-D04, E01-E04, I08, N03, N07, N08 and N09. Phase 10 integrates the revision-aware operator workflow and measures live dashboard inventory and reorder requests. Phase 12 repeats integration, isolation, rollback, duplicate submission, concurrent load, resource and failure recovery checks; validates forecast staleness if implemented in Phase 08; and records evidence-based fixes and the subsequent independent audit. No later requirement is closed by the local Phase 07 pass.

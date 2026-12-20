@@ -78,9 +78,9 @@ CREDIT = f"""CASE WHEN {GROSS} IS NOT NULL AND l.discount_amount IS NOT NULL
              THEN least(coalesce(r.paid,0),{GROSS}-l.discount_amount) END"""
 
 
-def sales(session, q):
+def sales(session, q, *, by_event=False):
     group = dimension(q)
-    key = bucket(group, "o.business_date", "o.outlet_id")
+    key = "o.event_id" if by_event else bucket(group, "o.business_date", "o.outlet_id")
     source = """
         FROM sales_order o JOIN order_line l ON l.order_id=o.id
         JOIN dish d ON d.id=l.dish_id

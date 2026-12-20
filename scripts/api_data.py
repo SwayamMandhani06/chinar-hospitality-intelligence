@@ -21,7 +21,7 @@ from app.etl.source import RELEASES, catalogue, release
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def inspect(settings):
+def inspect(settings, *, allow_previous=False):
     # The bootstrap connection is read-only and inspects schema state only.
     password = os.getenv("POSTGRES_PASSWORD") or dotenv_values(ROOT / ".env")["POSTGRES_PASSWORD"]
     with psycopg.connect(
@@ -44,7 +44,9 @@ def inspect(settings):
         heads = conn.execute("SELECT version_num FROM public.alembic_version").fetchall()
         print("chinar_dev migrations", heads)
         require(len(heads) == 1, "expected one migration revision")
-        return heads[0][0] == "0002_observations"
+        return heads[0][0] == "0003_operations" or (
+            allow_previous and heads[0][0] == "0002_observations"
+        )
 
 
 def report(engine):
@@ -87,7 +89,7 @@ def report(engine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--initialize", nargs="+", choices=RELEASES)
+    parser.add_argument("--initialize", nargs="+", choices=(*RELEASES, "B-work"))
     codes = parser.parse_args().initialize or []
     settings = Settings()
     require(
@@ -134,6 +136,14 @@ def main():
         try:
             for src in sources:
                 storage.register(owner, src, settings.db_user)
+                if src.code == "B-work":
+                    with storage.runtime(engine, src) as s:
+                        if storage.receipt(s, src):
+                            print(
+                                "Workspace retained at revision",
+                                storage.scalar(s, "SELECT revision FROM dataset"),
+                            )
+                            continue
                 result = pipeline.run(engine, src, progress=print)
                 print(src.scope, result["status"], result["revision"])
                 if result["status"] == "replayed":

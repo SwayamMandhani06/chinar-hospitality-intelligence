@@ -14,7 +14,7 @@ from sqlalchemy import select, text
 
 from .database import scoped_session
 from .etl import storage
-from .etl.source import RELEASES, catalogue
+from .etl.source import RELEASES, WORK, catalogue
 
 
 class Context(BaseModel):
@@ -69,7 +69,7 @@ def authenticate(
         request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
     ):
         raise HTTPException(400)
-    return [catalogue(code) for code in RELEASES if code in cfg.operator_releases]
+    return [catalogue(code) for code in (*RELEASES, WORK) if code in cfg.operator_releases]
 
 
 def permitted(request: Request, dataset_id: str):

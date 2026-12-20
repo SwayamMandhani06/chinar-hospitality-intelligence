@@ -65,3 +65,7 @@ The FastAPI factory registers service checks and scoped routers. [Access](../bac
 ## Analytical read path
 
 The [analytics router](../backend/app/analytics/router.py) reuses access and release metadata. A repeatable-read transaction binds each response and its comparison. [SQL](../backend/app/analytics/queries.py) collapses posted credits to line and qualified lines to ticket within group. A separate allocation query checks serving completeness and groups numerators by yield. Expenses, losses and adjustments use independent occurrence cohorts. [Metrics](../backend/app/analytics/metrics.py) combines exact sums with rational arithmetic, then serializes final measures at six decimal places. No new database, cache, migration or index.
+
+## Operational reads and commands
+
+The [operations package](../backend/app/operations/router.py) shares scoped snapshot reads, operator grants and Phase 06 ticket allocation. SQL groups movement by lot before pricing and dispositions by batch before joining. Only grouped results and calculation evidence reach the service. The [command transaction](../backend/app/operations/transaction.py) locks one B-work dataset with the same advisory lock as promotion and a row lock. It checks replay before stale revision, reconciles touched lot prefixes, appends one audit entry and advances revision atomically. Any exception rolls back the command. The change invalidates revision-bound reads. No cache, partition, parallel warehouse or new connection settings.

@@ -4,7 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Sales and profitability reads are implemented. Phase 06 verification passed on Windows and manual publication is approved and pending. The earlier HTTP 503 did not recur and its cause remains unknown.** See the [KPI matrix](docs/ANALYTICS.md), [seven read routes](docs/API_SPEC.md#historical-analytics), [operator access](docs/SECURITY_AND_PRIVACY.md#local-operator-access), [host verification](docs/TESTING.md#analytics-verification) and [technical report](docs/PHASE_06_REPORT.md). The API never migrates or imports at startup. Public and simulated releases are separate. These figures do not describe Chinar finances.
+**Phase 07 operational intelligence and the simulation workspace passed local Windows verification. Manual publication is approved and pending.** See the [operating guide](docs/OPERATIONS.md), [Windows procedure](docs/TESTING.md#operational-verification) and [evidence and checklist](docs/PHASE_07_REPORT.md). Keep the four references immutable. Only B-work accepts operational commands.
+
+The user confirmed Phase 06 publication and CI. The earlier intermittent HTTP 503 remains unexplained. See the [KPI matrix](docs/ANALYTICS.md), [seven read routes](docs/API_SPEC.md#historical-analytics), [operator access](docs/SECURITY_AND_PRIVACY.md#local-operator-access), [host verification](docs/TESTING.md#analytics-verification) and [technical report](docs/PHASE_06_REPORT.md). The API never migrates or imports at startup. Public and simulated releases are separate. These figures do not describe Chinar finances.
 
 For the earlier targeted public-source check run `.\scripts\verify_api.ps1 -Mode PublicCheck`. Use Windows PowerShell 5.1 and run `.\scripts\verify_api.ps1` for [API verification](docs/TESTING.md#api-verification). Run `.\scripts\verify_etl.ps1` for small-profile verification or add `-Full` for both simulated profiles, the two pinned public sources and the query workload. Verification uses disposable databases. Existing demonstration data stays in place.
 

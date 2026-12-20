@@ -20,6 +20,8 @@ from starlette.exceptions import HTTPException
 from . import database, imports
 from .analytics.router import router as analytics
 from .config import Settings
+from .operations.router import router as operations
+from .operations.writes import router as writes
 
 logger = logging.getLogger("uvicorn.error.chinar")
 router = APIRouter(prefix="/api/v1")
@@ -108,7 +110,7 @@ def create_app(
 
     app = FastAPI(
         title="Chinar Intelligence",
-        version="0.6.0",
+        version="0.7.0",
         docs_url="/docs" if development else None,
         redoc_url=None,
         openapi_url="/openapi.json" if development else None,
@@ -143,12 +145,13 @@ def create_app(
         start = perf_counter()
         try:
             if (
-                request.method == "POST"
-                and request.url.path.endswith("/commit")
+                request.method in ("POST", "PATCH")
+                and not request.url.path.endswith("/imports/preview")
                 and (
                     "transfer-encoding" in request.headers
                     or not request.headers.get("content-length", "").isdigit()
-                    or int(request.headers["content-length"]) > 4096
+                    or int(request.headers["content-length"])
+                    > (4096 if request.url.path.endswith("/commit") else 32768)
                 )
             ):
                 response = error(request, 413, "TOO_LARGE", "Use a bounded confirmation.")
@@ -180,7 +183,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Idempotency-Key"],
         allow_credentials=False,
         expose_headers=["X-Request-ID"],
@@ -188,6 +191,16 @@ def create_app(
     app.state.settings = config
     app.state.signing_key = secrets.token_bytes(32)
     app.include_router(router)
+    app.include_router(
+        writes,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 422, 500, 503)},
+    )
+    app.include_router(
+        operations,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 422, 500, 503)},
+    )
     app.include_router(
         analytics,
         prefix="/api/v1",

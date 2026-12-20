@@ -106,7 +106,13 @@ def describe(src, revision):
         release=src.code,
         coverage=src.meta["date_coverage"],
         capabilities=sorted(PUBLIC.get(src.code, SIM)),
-        import_mode="http_or_cli" if src.code in ("B-small", "A2") else "cli",
+        import_mode=(
+            "workspace_seed"
+            if src.code == "B-work"
+            else "http_or_cli"
+            if src.code in ("B-small", "A2")
+            else "cli"
+        ),
         unavailable=missing,
     )
 
