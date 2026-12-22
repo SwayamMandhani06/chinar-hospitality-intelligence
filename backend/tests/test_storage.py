@@ -321,7 +321,10 @@ def db():
 
 def test_migrated_catalog(db):
     with db["owner"].connect() as c:
-        assert c.scalar(sa.text("SELECT version_num FROM alembic_version")) == "0005_customers"
+        assert (
+            c.scalar(sa.text("SELECT version_num FROM alembic_version"))
+            == "0006_workspace_auth"
+        )
         assert set(sa.inspect(c).get_table_names()) == set(TABLES) | {"alembic_version"}
         forced = c.scalars(
             sa.text("""

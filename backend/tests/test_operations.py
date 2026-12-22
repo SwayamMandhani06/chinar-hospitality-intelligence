@@ -227,7 +227,7 @@ def test_command_authentication_and_openapi():
             for op in methods.values()
             if op.get("tags", [""])[0] in ("Writable simulation", "Operational intelligence")
         ]
-        assert len(definitions) == 24 and all(
+        assert len(definitions) == 28 and all(
             op["security"] and "409" in op["responses"] for op in definitions
         )
 

@@ -1,29 +1,33 @@
 import { expect, test } from "@playwright/test";
 
-test("the browser reads liveness and real database readiness", async ({ page }) => {
+test("backend liveness/readiness and client-facing login entry without public status screen", async ({
+  page,
+  request,
+}) => {
   const unavailable = process.env.EXPECT_DB_DOWN === "1";
   const endpoint = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8001/api/v1";
-  const [health, ready] = await Promise.all([
-    page.waitForResponse(endpoint + "/health"),
-    page.waitForResponse(endpoint + "/ready"),
-    page.goto("/"),
-  ]);
+
+  const health = await request.get(endpoint + "/health");
   expect(health.status()).toBe(200);
-  expect(health.fromServiceWorker()).toBe(false);
   expect(await health.json()).toEqual({ status: "ok" });
-  expect(ready.fromServiceWorker()).toBe(false);
+
+  const ready = await request.get(endpoint + "/ready");
   expect(ready.status()).toBe(unavailable ? 503 : 200);
   expect(await ready.json()).toMatchObject(
     unavailable ? { code: "DATABASE_UNAVAILABLE" } : { status: "ready" },
   );
-  const api = page.getByRole("listitem").filter({ hasText: "Application API" });
-  const db = page.getByRole("listitem").filter({ hasText: "PostgreSQL" });
-  await expect(api).toContainText("Connected");
-  await expect(db).toContainText(unavailable ? "Unavailable" : "Connected");
-  await page.setViewportSize({ width: 375, height: 760 });
-  const retry = page.waitForResponse(endpoint + "/ready");
-  await page.getByRole("button", { name: "Check again" }).click();
-  expect((await retry).status()).toBe(unavailable ? 503 : 200);
-  await expect(db).toContainText(unavailable ? "Unavailable" : "Connected");
-  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+
+  // Public System Status page is removed from client-facing routes
+  const statusPage = await page.goto("/status");
+  expect(statusPage?.status()).toBe(404);
+
+  // Root renders Administrator login cleanly at desktop and mobile widths
+  await page.goto("/");
+  await expect(page.getByLabel("Username or Email")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Operator token")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /System status/i })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

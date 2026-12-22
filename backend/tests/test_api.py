@@ -116,6 +116,10 @@ def test_errors_and_docs(client, engine):
         assert {path for path in paths if not path.startswith("/api/v1/datasets")} == {
             "/api/v1/health",
             "/api/v1/ready",
+            "/api/v1/auth/login",
+            "/api/v1/auth/session",
+            "/api/v1/auth/logout",
+            "/api/v1/workspace",
         }
         assert "/api/v1/datasets" in paths
 
@@ -124,7 +128,7 @@ def test_restricted_cors(client):
     allowed = "http://127.0.0.1:3001"
     response = client.get("/api/v1/health", headers={"Origin": allowed})
     assert response.headers["access-control-allow-origin"] == allowed
-    assert "access-control-allow-credentials" not in response.headers
+    assert response.headers["access-control-allow-credentials"] == "true"
     response = client.options(
         "/api/v1/health",
         headers={"Origin": "https://other.invalid", "Access-Control-Request-Method": "GET"},
