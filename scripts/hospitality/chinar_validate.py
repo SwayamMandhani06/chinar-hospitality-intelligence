@@ -1,0 +1,385 @@
+"""Independent operational and financial validation for the 1-year Chinar workspace."""
+
+import argparse
+import csv
+import json
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from fractions import Fraction
+from pathlib import Path
+
+from .chinar_menu import CATEGORIES, OUTLETS, SUPPLIERS, build_catalogue
+from .chinar_simulate import ChinarConfig, chinar_metadata, dish_price
+from .files import DATA, ROOT, digest, save
+from .schema import TABLES
+from .validate import Invalid, Reader, require, unique
+
+_, INGREDIENTS, DISHES = build_catalogue()
+
+
+def validate_chinar(path: Path) -> dict:
+    db = None
+    report = {"critical": [], "warnings": [], "totals": Counter()}
+    try:
+        meta = json.loads((path / "manifest.json").read_text(encoding="utf8"))
+        cfg = ChinarConfig(**meta["config"])
+        require(
+            all(meta[k] == v for k, v in chinar_metadata(cfg).items())
+            and meta["requirements_sha256"] == digest(ROOT / "backend" / "requirements.txt")
+            and datetime.fromisoformat(meta["generated_at"]).tzinfo,
+            "provenance",
+        )
+        require(
+            set(meta["files"])
+            == {t + ".csv" for t in TABLES}
+            == {p.name for p in path.glob("*.csv")},
+            "file inventory",
+        )
+        db = Reader(path, meta)
+        report.update(rows=db.limits)
+        for field in (
+            "dataset_id",
+            "name",
+            "version",
+            "revision",
+            "source_type",
+            "currency",
+            "units",
+        ):
+            report[field] = meta[field]
+        summary = report["totals"]
+
+        # Masters
+        for t, size in [
+            ("outlet", len(OUTLETS)),
+            ("customer", cfg.customers),
+            ("supplier", len(SUPPLIERS)),
+            ("category", len(CATEGORIES)),
+        ]:
+            require(len(unique(db.rows(t), lambda r: r[1])) == size, f"master coverage {t}")
+        units = db.index("unit")
+        require([r.symbol for r in units.values()] == ["g", "mL"], "base units")
+        dishes = db.index("dish")
+        ingredients = db.index("ingredient")
+        recipes = db.index("recipe")
+        require(
+            len(ingredients) == len(INGREDIENTS)
+            and len(dishes) == len(recipes) == len(DISHES),
+            "menu coverage",
+        )
+        parts = defaultdict(dict)
+        for p in db.rows("part"):
+            require(p.unit == ingredients[p.ingredient].unit, "recipe unit")
+            require(p.ingredient not in parts[p.recipe], "duplicate recipe input")
+            parts[p.recipe][p.ingredient] = p.qty
+        require(set(parts) == recipes.keys(), "recipe inputs")
+        policies = db.index("policy")
+        require(
+            len(unique(policies.values(), lambda p: (p.outlet, p.ingredient)))
+            == len(OUTLETS) * len(INGREDIENTS),
+            "policy coverage",
+        )
+
+        # Events & reservations
+        events = db.index("event")
+        by_dish = {r.dish: r for r in recipes.values()}
+        plans = defaultdict(dict)
+        held = {}
+        quotes = Counter()
+        for m in db.rows("event_menu"):
+            e = events[m.event]
+            require(m.dish not in plans[e.id] and m.portions == e.expected, "booking menu")
+            plans[e.id][m.dish] = m.portions
+            elapsed_booked = max(0, (e.booked - db.start).days)
+            quotes[e.id] += m.portions * dish_price(m.dish, elapsed_booked)
+            recipe = by_dish[m.dish]
+            for i, q in parts[recipe.id].items():
+                key = e.id, i
+                held[key] = held.get(key, 0) + Fraction(q * m.portions, recipe.yield_qty)
+        for e in events.values():
+            require(e.booked < e.decided < e.service, "booking dates")
+            require((e.status == "delivered") == bool(e.actual), "attendance")
+            require(len(plans[e.id]) >= 3 and quotes[e.id] == e.quote, "booking quote")
+        for r in db.rows("reservation"):
+            require(held.pop((r.event, r.ingredient), None) == r.qty, "reservation quantity")
+            require(
+                (r.status == "released") == (events[r.event].status == "cancelled"),
+                "reservation state",
+            )
+        require(not held, "missing reservation")
+
+        # Coverage, rejected, expenses
+        coverage = unique(db.rows("coverage"), lambda r: (r.outlet, r.day))
+        require(len(coverage) == len(OUTLETS) * ((db.end - db.start).days + 1), "daily coverage")
+        for r in db.rows("rejected"):
+            require(coverage[r.outlet, r.at.date()].state == "complete", "closed demand")
+        costs = set()
+        for x in db.rows("expense"):
+            if x.event:
+                e = events[x.event]
+                require(
+                    x.kind == "transport"
+                    and (x.outlet, x.day) == (e.outlet, e.service)
+                    and e.status == "delivered",
+                    "direct expense",
+                )
+            else:
+                require(x.kind != "transport", "expense category")
+            key = x.outlet, x.day, x.kind, x.event
+            require(key not in costs, "duplicate expense")
+            costs.add(key)
+            summary["expenses_paise"] += x.amount
+
+        # Sales, orders, lines, refunds
+        orders = db.index("orders")
+        billed = set()
+        for o in orders.values():
+            require(coverage[o.outlet, o.at.date()].state == "complete", "closed sale")
+            require(bool(o.event) == (o.channel == "catering"), "segment")
+            if o.event:
+                e = events[o.event]
+                require(o.event not in billed, "duplicate catering revenue")
+                require(
+                    e.status == "delivered"
+                    and o.status == "completed"
+                    and (e.outlet, e.service, e.customer) == (o.outlet, o.at.date(), o.customer),
+                    "event sale",
+                )
+                billed.add(o.event)
+        require(
+            billed == {e.id for e in events.values() if e.status == "delivered"}, "unbilled event"
+        )
+        lines = db.index("line")
+        totals = defaultdict(Counter)
+        served = defaultdict(set)
+        for x in lines.values():
+            o = orders[x.orders]
+            require(o.status == "completed", "cancelled sale")
+            expected_price = dish_price(x.dish, (o.at.date() - db.start).days)
+            require(x.price == expected_price and x.gross == x.price * x.qty, "line price")
+            require(
+                x.discount * 100 in {0, 5 * x.gross, 10 * x.gross}
+                and x.discount * o.gross == o.discount * x.gross,
+                "discount allocation",
+            )
+            require(x.tax == ((x.gross - x.discount) * 5 + 50) // 100, "tax")
+            totals[o.id].update(gross=x.gross, discount=x.discount, tax=x.tax)
+            if o.event:
+                require(
+                    x.qty == events[o.event].actual and x.dish not in served[o.event],
+                    "event portions",
+                )
+                served[o.event].add(x.dish)
+        for key in billed:
+            require(served[key] == plans[key].keys(), "catering menu")
+        for o in orders.values():
+            t = totals[o.id]
+            require((o.status == "completed") == bool(t), "order status")
+            require(
+                (o.gross, o.discount, o.tax) == (t["gross"], t["discount"], t["tax"])
+                and o.amount_due == o.gross - o.discount + o.tax,
+                "financial reconciliation",
+            )
+            summary.update(t)
+        credits = Counter()
+        for r in db.rows("refund"):
+            x = lines[r.line]
+            require(r.posted >= orders[x.orders].at, "refund date")
+            credits[r.line] += r.amount
+            require(credits[r.line] <= x.gross - x.discount, "refund cap")
+        summary.update(
+            refunds=credits.total(),
+            delivered=len(billed),
+            cancelled_events=len(events) - len(billed),
+            completed=len(totals) - sum(not t for t in totals.values()),
+        )
+
+        # Production & waste conservation
+        batches = db.index("batch")
+        remaining = {b.id: b.prepared for b in batches.values()}
+        allocated = set()
+        discarded = Fraction(0)
+        served_cost = Fraction(0)
+        for s in db.rows("serving"):
+            b = batches[s.batch]
+            x = lines[s.line]
+            o = orders[x.orders]
+            recipe = recipes[b.recipe]
+            require(s.id == s.batch == s.line and s.line not in allocated, "duplicate fulfilment")
+            allocated.add(s.line)
+            require(
+                (b.outlet, b.event, b.at, recipe.dish) == (o.outlet, o.event, o.at, x.dish)
+                and recipe.valid_from <= b.at.date(),
+                "batch lineage",
+            )
+            require(s.qty == x.qty and s.qty <= b.prepared, "serving quantity")
+            remaining[b.id] -= s.qty
+            served_cost += Fraction(b.cost * s.qty, b.prepared)
+        require(allocated == lines.keys() == batches.keys(), "unserved lines")
+        raw = {}
+        for w in db.rows("waste"):
+            require(bool(w.movement) != bool(w.batch), "waste source")
+            if w.batch:
+                b = batches[w.batch]
+                require(
+                    w.at == b.at and w.unit == "portion" and w.reason == "surplus",
+                    "prepared waste",
+                )
+                remaining[b.id] -= w.qty
+                require(
+                    w.cost_numerator * b.prepared == w.qty * b.cost * w.cost_denominator,
+                    "prepared cost",
+                )
+                discarded += Fraction(w.cost_numerator, w.cost_denominator)
+                summary.update(discarded=w.qty)
+            else:
+                require(w.movement not in raw and w.reason != "surplus", "duplicate raw waste")
+                raw[w.movement] = w
+        require(not any(remaining.values()), "batch conservation")
+        summary["served_millipaise_exact"] = str(served_cost)
+        require(
+            served_cost + discarded == sum(b.cost for b in batches.values()),
+            "cost conservation",
+        )
+        summary["discard_millipaise_exact"] = str(discarded)
+
+        # Receiving & stock ledger
+        purchases = db.index("purchase")
+        lots = db.index("lot")
+        openings = set()
+        for lot in lots.values():
+            p = policies[lot.policy]
+            require(lot.expiry > lot.received.date(), "expiry")
+            if lot.purchase:
+                po = purchases.pop(lot.purchase, None)
+                require(
+                    po
+                    and po.policy == lot.policy
+                    and po.due == po.ordered + timedelta(days=p.lead_days)
+                    and po.due == lot.received.date(),
+                    "purchase chronology",
+                )
+                require(
+                    (po.cost, po.qty) == (lot.cost, lot.qty) and po.qty % p.pack == 0,
+                    "receipt terms",
+                )
+            else:
+                require(
+                    lot.policy not in openings and lot.received.date() == db.start,
+                    "duplicate opening",
+                )
+                openings.add(lot.policy)
+        require(openings == policies.keys() and not purchases, "receipt completeness")
+
+        adjusts = unique(db.rows("adjustment"), lambda a: a.movement)
+        balance = {}
+        last = {}
+        next_batch = 1
+        issued = {}
+        cost = 0
+        split = set()
+        for m in db.rows("movement"):
+            lot = lots[m.lot]
+            p = policies[lot.policy]
+            require(
+                last.get(p.outlet, lot.received) <= m.at and lot.received <= m.at,
+                "ledger chronology",
+            )
+            last[p.outlet] = m.at
+            require((m.kind == "issue") == bool(m.batch), "issue reference")
+            if m.kind in ("opening", "receipt"):
+                require(
+                    m.lot not in balance
+                    and (m.kind == "receipt") == bool(lot.purchase)
+                    and m.signed == lot.qty
+                    and m.at == lot.received,
+                    "duplicate or invalid inflow",
+                )
+                balance[m.lot] = 0
+            else:
+                require(m.signed < 0 and m.lot in balance, "outflow sign or missing inflow")
+            balance[m.lot] += m.signed
+            require(balance[m.lot] >= 0, "negative stock")
+            expired = m.at.date() >= lot.expiry
+            require(not expired or m.kind == "raw", "expired stock used")
+            summary[m.kind] += 1
+            summary[m.kind + "_value"] += abs(m.signed) * lot.cost
+            if m.kind == "issue":
+                b = batches[m.batch]
+                require(not issued or b.id <= next_batch, "incomplete recipe issue")
+                require(b.id == next_batch and m.lot not in split, "duplicate or unordered issue")
+                split.add(m.lot)
+                require((b.outlet, b.at) == (p.outlet, m.at), "issue lineage")
+                if not issued:
+                    issued = {i: q * b.prepared for i, q in parts[b.recipe].items()}
+                require(p.ingredient in issued, "unexpected ingredient")
+                issued[p.ingredient] += m.signed * recipes[b.recipe].yield_qty
+                require(issued[p.ingredient] >= 0, "excess issue")
+                if issued[p.ingredient] == 0:
+                    del issued[p.ingredient]
+                cost -= m.signed * lot.cost
+                if not issued:
+                    require(cost == b.cost, "batch valuation")
+                    cost = 0
+                    split.clear()
+                    next_batch += 1
+            elif m.kind == "raw":
+                waste = raw.pop(m.id, None)
+                require(
+                    waste
+                    and waste.at == m.at
+                    and waste.qty == -m.signed
+                    and waste.cost_numerator == waste.qty * lot.cost * waste.cost_denominator
+                    and (waste.reason == "expired") == expired
+                    and waste.unit == ("g" if ingredients[p.ingredient].unit == 1 else "mL"),
+                    "raw loss",
+                )
+            elif m.kind == "adjustment":
+                require(adjusts.pop(m.id, None), "unexplained adjustment")
+        require(not raw and not adjusts and next_batch == len(batches) + 1, "unmatched posting")
+        require(lots.keys() == balance.keys(), "unposted lot")
+        closing = Counter()
+        for key, qty in balance.items():
+            lot = lots[key]
+            require(not qty or lot.expiry > db.end, "expired closing")
+            closing[lot.policy] += qty
+            summary["closing_value"] += qty * lot.cost
+        for row in db.rows("closing"):
+            require(closing.pop(row.policy, None) == row.qty, "closing balance")
+        require(not closing, "missing closing balance")
+        require(
+            summary["opening_value"]
+            + summary["receipt_value"]
+            - summary["issue_value"]
+            - summary["raw_value"]
+            - summary["adjustment_value"]
+            == summary["closing_value"],
+            "stock value",
+        )
+        require(db.done == TABLES.keys() and not db.mismatches, "manifest count, size or SHA-256")
+    except (OSError, KeyError, TypeError, ValueError, OverflowError, csv.Error) as exc:
+        report["totals"].clear()
+        reason = str(exc) if isinstance(exc, Invalid) else f"unreadable or malformed input: {exc}"
+        report["critical"].append(dict(rule=reason, position=db.position if db else None))
+    report["ok"] = not report["critical"]
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", type=Path, default=DATA / "generated" / "chinar")
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    report = validate_chinar(args.dir)
+    if args.report:
+        save(args.report, report)
+    print("PASS" if report["ok"] else "FAIL", report.get("dataset_id", "unverified"))
+    print("Critical:", report["critical"])
+    if report["ok"]:
+        print("Rows:", report["rows"])
+        print("Totals:", dict(report["totals"]))
+    return int(not report["ok"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

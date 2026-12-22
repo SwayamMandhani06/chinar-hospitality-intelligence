@@ -18,7 +18,7 @@ from alembic import command
 from app.config import Settings
 from app.database import open_engine
 from app.etl import storage
-from app.etl.source import RELEASES, WORK, catalogue
+from app.etl.source import CHINAR_WORK, RELEASES, WORK, catalogue
 from app.forecast.evaluation import pooled, split
 from app.forecast.extract import extract
 from app.forecast.models import CANDIDATES
@@ -280,7 +280,7 @@ def main():
         raise RuntimeError("Enable verification assertions")
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["inspect", "profile", "train", "verify"])
-    parser.add_argument("--release", choices=[*RELEASES, WORK])
+    parser.add_argument("--release", choices=[*RELEASES, WORK, CHINAR_WORK])
     parser.add_argument("--outlet", type=int, default=1)
     parser.add_argument("--dish", type=int)
     parser.add_argument("--segment", choices=["restaurant", "catering"])

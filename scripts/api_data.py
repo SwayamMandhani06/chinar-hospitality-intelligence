@@ -16,7 +16,7 @@ from alembic import command
 from app.config import Settings
 from app.database import open_engine, scoped_session
 from app.etl import load, pipeline, storage
-from app.etl.source import RELEASES, catalogue, release
+from app.etl.source import CHINAR_WORK, RELEASES, catalogue, release
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,9 +44,10 @@ def inspect(settings, *, allow_previous=False):
         heads = conn.execute("SELECT version_num FROM public.alembic_version").fetchall()
         print("chinar_dev migrations", heads)
         require(len(heads) == 1, "expected one migration revision")
-        return heads[0][0] == "0005_customers" or (
+        return heads[0][0] == "0006_workspace_auth" or (
             allow_previous
-            and heads[0][0] in ("0002_observations", "0003_operations", "0004_forecasts")
+            and heads[0][0]
+            in ("0002_observations", "0003_operations", "0004_forecasts", "0005_customers")
         )
 
 
@@ -90,7 +91,7 @@ def report(engine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--initialize", nargs="+", choices=(*RELEASES, "B-work"))
+    parser.add_argument("--initialize", nargs="+", choices=(*RELEASES, "B-work", CHINAR_WORK))
     codes = parser.parse_args().initialize or []
     settings = Settings()
     require(
@@ -137,7 +138,7 @@ def main():
         try:
             for src in sources:
                 storage.register(owner, src, settings.db_user)
-                if src.code == "B-work":
+                if src.code in ("B-work", CHINAR_WORK):
                     with storage.runtime(engine, src) as s:
                         if storage.receipt(s, src):
                             print(

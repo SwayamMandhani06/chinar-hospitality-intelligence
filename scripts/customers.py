@@ -23,7 +23,7 @@ from app.customers.clustering import drift, evaluate
 from app.customers.registry import latest, train
 from app.database import open_engine
 from app.etl import storage
-from app.etl.source import RELEASES, WORK, catalogue
+from app.etl.source import CHINAR_WORK, RELEASES, WORK, catalogue
 
 
 def period(src):
@@ -196,6 +196,7 @@ def main():
     parser.add_argument("--upgrade", action="store_true")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--source-only", action="store_true")
+    parser.add_argument("--chinar", action="store_true")
     parser.add_argument("--end", type=date.fromisoformat)
     args = parser.parse_args()
     if not __debug__:
@@ -238,6 +239,11 @@ def main():
         for code in ("B-small", WORK):
             src = catalogue(code)
             totals[code] = analyze(engine, src, period(src))
+        if args.chinar:
+            src = catalogue(CHINAR_WORK)
+            q = window(args.end) if args.end else period(src)
+            totals[src.code] = analyze(engine, src, q, fit=True, oracle=False)
+            return
         if args.full:
             src = catalogue("B-full")
             q = window(args.end) if args.end else period(src)

@@ -1,0 +1,169 @@
+{
+  "config": {
+    "customers": 1500,
+    "days": 365,
+    "mean_daily_orders": 16,
+    "profile": "chinar",
+    "seed": 20261220,
+    "start": "2025-12-01"
+  },
+  "currency": "INR",
+  "dataset_id": "B-chinar-513d6eeeaacf52",
+  "date_coverage": [
+    "2025-12-01",
+    "2026-11-30"
+  ],
+  "files": {
+    "adjustment.csv": {
+      "bytes": 11563,
+      "rows": 260,
+      "sha256": "53459254bbb02f03c091733ced533067cc4018711c0694cb684a8eb281fbfd04"
+    },
+    "batch.csv": {
+      "bytes": 2991584,
+      "rows": 47472,
+      "sha256": "a8fe35228f58469e08c86fd86f54975632c45420ae5be5e0329600672cbcdb79"
+    },
+    "category.csv": {
+      "bytes": 280,
+      "rows": 6,
+      "sha256": "72ae0a8f55eaac9a2a423072df5703b9d85192e042f2b4db5476c59bc65eda5e"
+    },
+    "closing.csv": {
+      "bytes": 4841,
+      "rows": 138,
+      "sha256": "02aafebe2f87fd15c75d58e3d6a0439f258a5a658fb071d43c711250301d96d6"
+    },
+    "coverage.csv": {
+      "bytes": 57065,
+      "rows": 1095,
+      "sha256": "ec00d83ba4b50a490c2dc7b2570175e7a8fb82e6287e59f6685b4d83a074242f"
+    },
+    "customer.csv": {
+      "bytes": 52913,
+      "rows": 1500,
+      "sha256": "3f7a0ff8ed95a604d9fc1a5f7253870f017c8d283076de2d3710c3dc333087fe"
+    },
+    "dish.csv": {
+      "bytes": 1494,
+      "rows": 28,
+      "sha256": "f28f0a59776c1c566cd25393188b60e21be1485ac9f69a0b8c6f1c97cc4f171b"
+    },
+    "event.csv": {
+      "bytes": 12965,
+      "rows": 129,
+      "sha256": "c8e7909ed34f75fa571a033edb2f78f22359a539576f81115ff5c69defa5e4db"
+    },
+    "event_menu.csv": {
+      "bytes": 19000,
+      "rows": 516,
+      "sha256": "bcb8f78218d51a140f2c8a1939298d1c9cecb2f46e077479e664bba2d40a13c8"
+    },
+    "expense.csv": {
+      "bytes": 194422,
+      "rows": 3398,
+      "sha256": "6be139bc37309ce101df86d3a25a2fecc427f3242410a280a70a35c15240cff9"
+    },
+    "ingredient.csv": {
+      "bytes": 1871,
+      "rows": 46,
+      "sha256": "4e9827721981cf263b0c35202f9a2d3f5b516b1e83c21fc3d206b7a8fd9a7955"
+    },
+    "line.csv": {
+      "bytes": 2826201,
+      "rows": 47472,
+      "sha256": "db79f1476357758f3b24c83007c650366b6b1898cc2fe8907aac24505d822e56"
+    },
+    "lot.csv": {
+      "bytes": 2405639,
+      "rows": 31520,
+      "sha256": "5a7c32454bb5fe2c1306e261f723d313b6c2fdc2233f3863728bf86c62291ed7"
+    },
+    "movement.csv": {
+      "bytes": 26010453,
+      "rows": 378987,
+      "sha256": "e6be40e40c3bf5c4e2469a9056c8d9df84f609d54b5027d4443147b3538fe845"
+    },
+    "orders.csv": {
+      "bytes": 1882001,
+      "rows": 20420,
+      "sha256": "dcd80411c8d52cd1baec84810ad780f3c0c6a68f69e6d2840d3b9acbc1e06ac8"
+    },
+    "outlet.csv": {
+      "bytes": 168,
+      "rows": 3,
+      "sha256": "de808b2dd7d8dd5e3e8037ed8abadf6e4b781d7928ab864e5a92210276d5b79a"
+    },
+    "part.csv": {
+      "bytes": 7088,
+      "rows": 187,
+      "sha256": "e51413a6c5cfd6defc13faa07c38bc1dc9460c6b5fcff51b78ea078367a64f18"
+    },
+    "policy.csv": {
+      "bytes": 6117,
+      "rows": 138,
+      "sha256": "7ef8dd35fabcd3363668920fcb58961b21c702d73e7960eba103a39c964d6e2b"
+    },
+    "purchase.csv": {
+      "bytes": 2030143,
+      "rows": 31382,
+      "sha256": "12c8edb53e8793319ce713b874d97de9103058d7791c3cb4cdb6227a84856766"
+    },
+    "recipe.csv": {
+      "bytes": 1226,
+      "rows": 28,
+      "sha256": "be732d6e22c7a0324a8406d63681f78acb815706009a60611ccad7a52434232f"
+    },
+    "refund.csv": {
+      "bytes": 51188,
+      "rows": 804,
+      "sha256": "b701553751920e4a5e68525b0c4110014771b7c211a3adab81571e8d287fd60b"
+    },
+    "rejected.csv": {
+      "bytes": 6361,
+      "rows": 106,
+      "sha256": "2936aeba04e07347e712d819e700abcb2ca8b0c2eefc8ac6f1c1c60bafee56dd"
+    },
+    "reservation.csv": {
+      "bytes": 116922,
+      "rows": 2427,
+      "sha256": "82f0916a76cc2dc3638b852983b709e44ca37cf9b29a1490864c3bf452de08e0"
+    },
+    "serving.csv": {
+      "bytes": 2056047,
+      "rows": 47472,
+      "sha256": "ae11c1e660666fb2d9c3df5d51d10238efe922fd093380b94baed929fe2f5ffb"
+    },
+    "supplier.csv": {
+      "bytes": 457,
+      "rows": 10,
+      "sha256": "3a5a573ac6997ba787256b9fed9eeed07136c5570cb56333705fdeb0d058f356"
+    },
+    "unit.csv": {
+      "bytes": 78,
+      "rows": 2,
+      "sha256": "bd62723390de68eb95c6479c3ea53c9f2dcd20a2748a21e6db509f9d1257f423"
+    },
+    "waste.csv": {
+      "bytes": 614624,
+      "rows": 7816,
+      "sha256": "ccfc22fd6262379c4644e042476f5462e82d29cc20693039d7421809b6669674"
+    }
+  },
+  "generated_at": "2026-12-21T06:44:35.959846+00:00",
+  "generator_sha256": "1ce61ecb51ac4b6e4ad9d51e0bcf66a82a082710daa685bf2c0ab05ce8173e1e",
+  "intended": "Client-facing hospitality operations, forecasting, and customer intelligence",
+  "license": "Project demonstration only",
+  "limitations": "Simulated 1-year operational dataset inspired by Chinar Hospitality public menu. Does not represent private company financial or customer records.",
+  "name": "Chinar Hospitality simulated 1-year business workspace (not private company records)",
+  "python": "3.12.10",
+  "redistribution": "Local generated files excluded from Git",
+  "requirements_sha256": "f3958e684521bf52e42ddc3a7255f45420f98b965be6fd1fc81bcc88b85aeb08",
+  "revision": 1,
+  "schema_version": 1,
+  "source_type": "simulated",
+  "source_url": "https://www.chinarhospitality.com/dine-in",
+  "timezone": "Asia/Kolkata",
+  "units": "Sales and expenses in paise. Lot, batch and waste costs in milli-paise. g, mL, portion.",
+  "version": "1.0"
+}
