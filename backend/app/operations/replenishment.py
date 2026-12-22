@@ -32,14 +32,14 @@ def reservations(s, day, outlet_id=None, exclude=None):
 
 def policies(s, q, day):
     sql = f"""
-    WITH current_policy AS (
+    WITH current_policy AS MATERIALIZED (
       SELECT DISTINCT ON (p.outlet_id,p.ingredient_id) p.*
       FROM stock_policy p WHERE valid_from<=:day {dimensions(q, "p", "outlet_id", "ingredient_id")}
       ORDER BY p.outlet_id,p.ingredient_id,valid_from DESC
-    ), received AS (
+    ), received AS MATERIALIZED (
       SELECT purchase_line_id,sum(qty) AS arrived FROM stock_lot
       WHERE received_on<=:day AND purchase_line_id IS NOT NULL GROUP BY 1
-    ), pending AS (
+    ), pending AS MATERIALIZED (
       SELECT l.outlet_id,l.ingredient_id,o.due_on,l.ordered_qty-coalesce(r.arrived,0) AS qty
       FROM purchase_line l JOIN purchase o ON o.id=l.purchase_id
       LEFT JOIN received r ON r.purchase_line_id=l.id

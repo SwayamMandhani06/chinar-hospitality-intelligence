@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from scripts.hospitality.acquire import PINS
+from scripts.hospitality.chinar_simulate import ChinarConfig, chinar_metadata
 from scripts.hospitality.files import DATA, digest, fingerprint
 from scripts.hospitality.schema import TABLES, Config, metadata
 from scripts.hospitality.validate import Invalid, require
@@ -15,6 +16,10 @@ from scripts.hospitality.validate import Invalid, require
 RELEASES = ("A1", "A2", "B-small", "B-full")
 WORK = "B-work"
 WORK_SCOPE = "B-work-a8c70231b2443961"
+CHINAR_WORK = "B-chinar"
+CHINAR_SCOPE = "B-chinar-513d6eeeaacf52"
+WRITABLE_CODES = (WORK, CHINAR_WORK)
+WRITABLE_SCOPES = (WORK_SCOPE, CHINAR_SCOPE)
 MAPPING = "hospitality/1"
 LIMIT = 80_000_000
 
@@ -142,6 +147,12 @@ def workspace(parent):
 def catalogue(code, root=None):
     if code == WORK:
         return workspace(catalogue("B-small", root))
+    if code == CHINAR_WORK:
+        meta = read_json(DATA / "manifests" / "B-chinar.json")
+        root = Path(root) if root else DATA / "generated" / "chinar"
+        return Release(
+            CHINAR_WORK, root, meta, datetime.fromisoformat(meta["generated_at"]), fingerprint(meta)
+        )
     require(code in RELEASES, "unsupported release")
     meta = read_json(DATA / "manifests" / f"{code}.json")
     simulated = code.startswith("B-")
@@ -157,6 +168,25 @@ def catalogue(code, root=None):
 def release(code, root=None):
     if code == WORK:
         return workspace(release("B-small", root))
+    if code == CHINAR_WORK:
+        pinned = catalogue(CHINAR_WORK, root)
+        root, meta = pinned.root, pinned.meta
+        require(root.is_dir() and not root.is_symlink(), "missing source directory")
+        local = read_json(root / "manifest.json")
+        expected = json.loads(json.dumps(meta))
+        stamp = datetime.fromisoformat(local["generated_at"])
+        require(stamp.tzinfo is not None, "source timestamp")
+        expected["generated_at"] = local["generated_at"]
+        cfg = ChinarConfig(**meta["config"])
+        require(
+            all(meta[k] == v for k, v in chinar_metadata(cfg).items())
+            and set(meta["files"]) == {t + ".csv" for t in TABLES},
+            "scenario",
+        )
+        require(re.fullmatch(r"3\.12\.\d+", local["python"]), "generator runtime")
+        expected["python"] = local["python"]
+        require(fingerprint(expected) == fingerprint(local), "manifest mismatch")
+        return Release(CHINAR_WORK, root, meta, stamp, fingerprint(meta))
     pinned = catalogue(code, root)
     root, meta = pinned.root, pinned.meta
     simulated = code.startswith("B-")

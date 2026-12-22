@@ -17,9 +17,13 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     operator_sha256: str | None = Field(None, pattern=r"^[a-f0-9]{64}$", repr=False)
-    operator_releases: list[Literal["A1", "A2", "B-small", "B-full", "B-work"]] = Field(
-        default_factory=list
-    )
+    operator_releases: list[
+        Literal["A1", "A2", "B-small", "B-full", "B-work", "B-chinar"]
+    ] = Field(default_factory=list)
+    session_cookie_name: str = "chinar_session"
+    session_ttl_minutes: int = Field(default=480, ge=15, le=1440)
+    login_rate_limit_attempts: int = Field(default=8, ge=3, le=50)
+    login_rate_limit_window_seconds: int = Field(default=300, ge=30, le=3600)
     db_host: str = Field(min_length=1)
     db_driver: Literal["psycopg", "psycopg2"] = "psycopg"
     db_port: int = Field(default=5433, ge=1, le=65535)

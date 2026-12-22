@@ -245,3 +245,48 @@ def expense(w, b):
     if b.event_id:
         ensure(w.get("event", b.event_id, True)["outlet_id"] == b.outlet_id)
     w.create("expense", incurred_on=w.day, **fields(b))
+
+
+def customer(w, b):
+    exists = w.scalar("SELECT 1 FROM customer WHERE lower(pseudonym)=lower(:p)", p=b.pseudonym)
+    ensure(not exists, 409)
+    w.create("customer", pseudonym=b.pseudonym)
+
+
+def dish_create(w, b):
+    w.get("category", b.category_id)
+    ensure(not w.scalar("SELECT 1 FROM dish WHERE lower(name)=lower(:n)", n=b.name), 409)
+    dish_id = w.create(
+        "dish",
+        name=b.name,
+        category_id=b.category_id,
+        serving_unit="portion",
+        unit_price=b.unit_price,
+    )
+    recipe_id = w.create(
+        "recipe", dish_id=dish_id, valid_from=w.day, yield_portions=b.yield_portions
+    )
+    for part in b.parts:
+        ensure(w.get("ingredient", part.ingredient_id)["unit_id"] == part.unit_id)
+        w.create("recipe_part", recipe_id=recipe_id, **part.model_dump())
+
+
+def dish_update(w, b, key):
+    ensure(w.scope != "B-work-a8c70231b2443961", 403)
+    w.get("dish", key)
+    changes = {}
+    if b.name is not None:
+        ensure(
+            not w.scalar(
+                "SELECT 1 FROM dish WHERE lower(name)=lower(:n) AND id<>:id", n=b.name, id=key
+            ),
+            409,
+        )
+        changes["name"] = b.name
+    if b.category_id is not None:
+        w.get("category", b.category_id)
+        changes["category_id"] = b.category_id
+    if b.unit_price is not None:
+        changes["unit_price"] = b.unit_price
+    ensure(changes)
+    w.update("dish", key, **changes)

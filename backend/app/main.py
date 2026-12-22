@@ -17,7 +17,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.exceptions import HTTPException
 
-from . import database, imports
+from . import auth, database, imports, workspace
 from .analytics.router import router as analytics
 from .config import Settings
 from .customers.router import router as customers
@@ -129,6 +129,7 @@ def create_app(
             413: ("TOO_LARGE", "Use the offline loader."),
             415: ("UNSUPPORTED_MEDIA", "Check file format."),
             422: ("INVALID_REQUEST", "Check fields and release capabilities."),
+            429: ("RATE_LIMITED", "Too many authentication attempts. Try again later."),
             404: ("NOT_FOUND", "Resource not found."),
             405: ("METHOD_NOT_ALLOWED", "Method not allowed."),
             503: ("DATABASE_UNAVAILABLE", "PostgreSQL is unavailable."),
@@ -185,14 +186,24 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET", "POST", "PATCH"],
-        allow_headers=["Authorization", "Idempotency-Key"],
-        allow_credentials=False,
-        expose_headers=["X-Request-ID"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-CSRF-Token"],
+        allow_credentials=True,
+        expose_headers=["X-Request-ID", "Content-Disposition"],
     )
     app.state.settings = config
     app.state.signing_key = secrets.token_bytes(32)
     app.include_router(router)
+    app.include_router(
+        auth.router,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 422, 429, 500, 503)},
+    )
+    app.include_router(
+        workspace.router,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 422, 500, 503)},
+    )
     app.include_router(
         customers,
         prefix="/api/v1",

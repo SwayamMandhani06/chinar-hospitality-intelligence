@@ -162,10 +162,43 @@ class Credit(Operation):
     credit_key: Code
 
 
+class CustomerCreate(Operation):
+    pseudonym: Code
+
+
+class DishCreate(Operation):
+    name: Code
+    category_id: Key
+    unit_price: Money
+    yield_portions: Count = 1
+    parts: list[Part] = Field(min_length=1, max_length=64)
+
+
+class DishUpdate(Operation):
+    name: Code | None = None
+    category_id: Key | None = None
+    unit_price: Money | None = None
+
+
+class SaleItem(Form):
+    dish_id: Key
+    qty: Count
+
+
+class RecordSale(Operation):
+    outlet_id: Key
+    customer_id: Key | None = None
+    channel: Literal["dine_in", "delivery", "takeaway"] = "dine_in"
+    payment_method: Literal["upi", "card", "cash", "corporate"] = "upi"
+    ticket_key: Code | None = None
+    discount: Money = Decimal("0")
+    lines: list[SaleItem] = Field(min_length=1, max_length=32)
+
+
 class Confirmation(BaseModel):
     dataset_id: str
-    release: Literal["B-work"] = "B-work"
-    origin: Literal["simulation from B-small"] = "simulation from B-small"
+    release: Literal["B-work", "B-chinar"] = "B-work"
+    origin: str = "simulation from B-small"
     currency: Literal["INR"] = "INR"
     request_id: str
     command_id: int

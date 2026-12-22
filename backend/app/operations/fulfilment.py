@@ -1,9 +1,10 @@
 """Command-owned bookings, line allocations, fulfilment and posted credits."""
 
+from decimal import Decimal
 from fractions import Fraction
 
 from .planning import ingredients, requirement
-from .postings import close
+from .postings import close, movement
 from .transaction import ensure, exact
 
 
@@ -199,3 +200,139 @@ def credit(w, b, key):
         amount=b.amount,
         status="posted",
     )
+
+
+def record_sale(w, b):
+    """Atomically record a completed restaurant order with FIFO stock issue & servings."""
+    w.get("outlet", b.outlet_id)
+    if b.customer_id is not None:
+        w.get("customer", b.customer_id)
+    dishes = {}
+    gross_list = []
+    for item in b.lines:
+        dish = w.get("dish", item.dish_id)
+        ensure(dish["unit_price"] is not None, 422)
+        dishes[item.dish_id] = dish
+        gross_list.append(Decimal(item.qty) * Decimal(dish["unit_price"]))
+    total_gross = sum(gross_list, Decimal("0"))
+    shares = allocate(gross_list, b.discount)
+    taxes = [
+        exact(Fraction(gross_list[i] - shares[i]) * Fraction(5, 100), 2)
+        if (Fraction(gross_list[i] - shares[i]) * Fraction(5, 100)).denominator == 1
+        else ((gross_list[i] - shares[i]) * Decimal("0.05")).quantize(Decimal("0.01"))
+        for i in range(len(b.lines))
+    ]
+    total_tax = sum(taxes, Decimal("0"))
+    ticket_key = b.ticket_key or f"POS-{w.command_id}"
+    ensure(
+        not w.scalar(
+            """SELECT 1 FROM sales_order
+               WHERE outlet_id=:o AND business_date=:d AND ticket_key=:k""",
+            o=b.outlet_id,
+            d=w.day,
+            k=ticket_key,
+        ),
+        409,
+    )
+    order_id = w.create(
+        "sales_order",
+        outlet_id=b.outlet_id,
+        customer_id=b.customer_id,
+        event_id=None,
+        ticket_key=ticket_key,
+        business_date=w.day,
+        ordered_on=w.day,
+        local_time=w.at.time(),
+        served_at=w.at,
+        segment="restaurant",
+        channel=b.channel,
+        status="completed",
+        gross=total_gross,
+        discount=b.discount,
+        tax=total_tax,
+        amount_due=total_gross - b.discount + total_tax,
+    )
+    lot_remaining: dict[int, Decimal] = {}
+    for idx, item in enumerate(b.lines):
+        dish = dishes[item.dish_id]
+        line_id = w.create(
+            "order_line",
+            outlet_id=b.outlet_id,
+            order_id=order_id,
+            line_key=str(idx + 1),
+            dish_id=item.dish_id,
+            qty=item.qty,
+            unit_price=dish["unit_price"],
+            gross_amount=gross_list[idx],
+            discount_amount=shares[idx],
+            tax_amount=taxes[idx],
+            cost_basis="batch",
+        )
+        recipe = w.many(
+            """SELECT * FROM recipe WHERE dish_id=:dish
+               AND valid_from<=:day AND (valid_to IS NULL OR valid_to>:day)
+               ORDER BY valid_from DESC LIMIT 1""",
+            dish=item.dish_id,
+            day=w.day,
+        )
+        ensure(recipe, 409)
+        rec = recipe[0]
+        parts = w.many("SELECT * FROM recipe_part WHERE recipe_id=:r", r=rec["id"])
+        ensure(parts, 409)
+        needs = {
+            r["ingredient_id"]: exact(
+                Fraction(r["input_qty"]) * item.qty / rec["yield_portions"], 9
+            )
+            for r in parts
+        }
+        lots = w.many(
+            """SELECT l.id,l.outlet_id,l.ingredient_id,l.unit_cost,sum(m.signed_qty) AS qty
+               FROM stock_lot l JOIN movement m ON m.lot_id=l.id
+               WHERE l.outlet_id=:outlet AND l.expiry_date>:day
+                 AND l.ingredient_id IN (SELECT ingredient_id FROM recipe_part WHERE recipe_id=:r)
+               GROUP BY l.dataset_id,l.id HAVING sum(m.signed_qty)>0
+               ORDER BY l.expiry_date,l.received_at,l.id""",
+            outlet=b.outlet_id,
+            day=w.day,
+            r=rec["id"],
+        )
+        uses = []
+        cost = Fraction()
+        left = needs.copy()
+        for lot in lots:
+            ing = lot["ingredient_id"]
+            if left.get(ing, 0) <= 0:
+                continue
+            avail = lot_remaining.get(lot["id"], lot["qty"])
+            if avail <= 0:
+                continue
+            take = min(left[ing], avail)
+            if take > 0:
+                ensure(lot["unit_cost"] is not None, 409)
+                uses.append((lot, take))
+                cost += Fraction(take) * Fraction(lot["unit_cost"])
+                left[ing] -= take
+                lot_remaining[lot["id"]] = avail - take
+        ensure(not any(left.values()), 409)
+        batch_id = w.create(
+            "prep_batch",
+            recipe_id=rec["id"],
+            dish_id=item.dish_id,
+            outlet_id=b.outlet_id,
+            event_id=None,
+            completed_at=w.at,
+            closed_at=w.at,
+            prepared_portions=item.qty,
+            food_cost=exact(cost, 6),
+        )
+        for lot, take in uses:
+            movement(w, lot, "issue", -take, batch_id)
+        w.create(
+            "serving",
+            batch_id=batch_id,
+            line_id=line_id,
+            outlet_id=b.outlet_id,
+            dish_id=item.dish_id,
+            served_at=w.at,
+            served_portions=item.qty,
+        )

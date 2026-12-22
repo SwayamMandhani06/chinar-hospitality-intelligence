@@ -2,6 +2,7 @@
 
 from time import perf_counter
 
+from scripts.hospitality.chinar_validate import validate_chinar
 from scripts.hospitality.validate import Invalid, require, validate
 from sqlalchemy import text
 
@@ -19,7 +20,7 @@ def prepare(stage, progress):
     t = perf_counter()
     if src.code.startswith("B-"):
         progress("Replaying operational controls")
-        report = validate(src.root)
+        report = validate_chinar(src.root) if src.code == "B-chinar" else validate(src.root)
         if not report["ok"]:
             raise Invalid(str(report["critical"][0]))
         stage.controls.update(totals=report["totals"], warnings=report["warnings"])

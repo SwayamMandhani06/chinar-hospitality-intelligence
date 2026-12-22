@@ -111,3 +111,31 @@ def credit(
     request: Request, dataset_id: str, body: forms.Credit, key: Token, id: Key
 ) -> forms.Confirmation:
     return execute(request, dataset_id, body, key, fulfilment.credit, id)
+
+
+@router.post("/orders/record")
+def record_sale(
+    request: Request, dataset_id: str, body: forms.RecordSale, key: Token
+) -> forms.Confirmation:
+    return execute(request, dataset_id, body, key, fulfilment.record_sale)
+
+
+@router.post("/customers")
+def customer(
+    request: Request, dataset_id: str, body: forms.CustomerCreate, key: Token
+) -> forms.Confirmation:
+    return execute(request, dataset_id, body, key, postings.customer)
+
+
+@router.post("/dishes")
+def dish_create(
+    request: Request, dataset_id: str, body: forms.DishCreate, key: Token
+) -> forms.Confirmation:
+    return execute(request, dataset_id, body, key, postings.dish_create)
+
+
+@router.patch("/dishes/{id}")
+def dish_update(
+    request: Request, dataset_id: str, body: forms.DishUpdate, key: Token, id: Key
+) -> forms.Confirmation:
+    return execute(request, dataset_id, body, key, postings.dish_update, id)

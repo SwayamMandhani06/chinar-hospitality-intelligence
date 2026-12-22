@@ -20,7 +20,7 @@ def evaluate(features):
 
 
 def train(engine, src, end):
-    if src.code not in {"B-small", "B-full", "B-work"}:
+    if src.code not in {"B-small", "B-full", "B-work", "B-chinar"}:
         raise ValueError("NO_STABLE_IDENTITY")
     q = window(end)
     start = perf_counter()

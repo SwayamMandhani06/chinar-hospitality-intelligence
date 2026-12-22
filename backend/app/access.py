@@ -1,4 +1,4 @@
-"""Loopback operator access. HTTP grants can only narrow the database grant."""
+"""Loopback operator and administrator session access with CSRF and RBAC."""
 
 import hashlib
 import hmac
@@ -12,9 +12,10 @@ from pydantic import BaseModel
 from scripts.hospitality.validate import Invalid
 from sqlalchemy import select, text
 
+from .auth import permitted_codes_for_role, require_csrf, resolve_session
 from .database import scoped_session
 from .etl import storage
-from .etl.source import RELEASES, WORK, catalogue
+from .etl.source import CHINAR_WORK, RELEASES, WORK, catalogue
 
 
 class Context(BaseModel):
@@ -52,6 +53,30 @@ def authenticate(
     ],
 ):
     cfg = request.app.state.settings
+    if request.headers.get("origin") and request.headers["origin"] not in cfg.cors_origins:
+        raise HTTPException(403)
+    if len(request.query_params.multi_items()) != len(request.query_params):
+        raise HTTPException(422)
+    if request.method == "GET" and (
+        request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
+    ):
+        raise HTTPException(400)
+
+    # 1. Cookie session authentication (primary client-facing path)
+    if not credentials and not request.headers.getlist("authorization"):
+        resolved = resolve_session(request)
+        if not resolved:
+            raise HTTPException(401)
+        user, csrf_token, _ = resolved
+        if request.method in ("POST", "PATCH", "PUT", "DELETE"):
+            require_csrf(request, csrf_token)
+        request.state.auth_user = user
+        request.state.actor_role = user.role
+        request.state.actor_username = user.username
+        codes = permitted_codes_for_role(user.role)
+        return [catalogue(code) for code in (*RELEASES, WORK, CHINAR_WORK) if code in codes]
+
+    # 2. Internal/test Bearer token authentication (development/test automation only)
     if not credentials or len(request.headers.getlist("authorization")) != 1:
         raise HTTPException(401)
     digest = hashlib.sha256(credentials.credentials.encode()).hexdigest()
@@ -61,15 +86,13 @@ def authenticate(
         or not hmac.compare_digest(digest, cfg.operator_sha256)
     ):
         raise HTTPException(401)
-    if request.headers.get("origin") and request.headers["origin"] not in cfg.cors_origins:
-        raise HTTPException(403)
-    if len(request.query_params.multi_items()) != len(request.query_params):
-        raise HTTPException(422)
-    if request.method == "GET" and (
-        request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
-    ):
-        raise HTTPException(400)
-    return [catalogue(code) for code in (*RELEASES, WORK) if code in cfg.operator_releases]
+    request.state.actor_role = "administrator"
+    request.state.actor_username = None
+    return [
+        catalogue(code)
+        for code in (*RELEASES, WORK, CHINAR_WORK)
+        if code in cfg.operator_releases
+    ]
 
 
 def permitted(request: Request, dataset_id: str):

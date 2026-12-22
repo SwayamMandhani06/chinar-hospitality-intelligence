@@ -52,7 +52,12 @@ def rows(s, sql, params):
 
 
 def check_scope(s, ctx, q, **ids):
-    if "movement" not in ctx.capabilities or ctx.release not in ("B-small", "B-full", "B-work"):
+    if "movement" not in ctx.capabilities or ctx.release not in (
+        "B-small",
+        "B-full",
+        "B-work",
+        "B-chinar",
+    ):
         raise HTTPException(422)
     if ctx.currency != "INR" or ctx.timezone != "Asia/Kolkata":
         raise HTTPException(409)
@@ -85,7 +90,11 @@ def envelope(ctx, q, request_id, start, end, items, *warnings, as_of=None):
         coverage="complete" if items else "empty",
         items=bounded(items),
         warnings=[
-            "WRITABLE_SIMULATION" if ctx.release == "B-work" else "SIMULATED_HISTORICAL",
+            (
+                "WRITABLE_SIMULATION"
+                if ctx.release in ("B-work", "B-chinar")
+                else "SIMULATED_HISTORICAL"
+            ),
             *warnings,
         ],
     )

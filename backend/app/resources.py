@@ -108,7 +108,7 @@ def describe(src, revision):
         capabilities=sorted(PUBLIC.get(src.code, SIM)),
         import_mode=(
             "workspace_seed"
-            if src.code == "B-work"
+            if src.code in ("B-work", "B-chinar")
             else "http_or_cli"
             if src.code in ("B-small", "A2")
             else "cli"
