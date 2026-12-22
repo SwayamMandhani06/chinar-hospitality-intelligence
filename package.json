@@ -1,0 +1,9 @@
+{
+  "name": "chinar-hospitality-intelligence-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root development launcher for Chinar Hospitality Intelligence",
+  "scripts": {
+    "dev": "node scripts/dev.mjs"
+  }
+}
