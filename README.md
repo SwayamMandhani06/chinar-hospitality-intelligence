@@ -4,7 +4,9 @@
 
 Chinar Hospitality and Catering Services · Data Analytics Intern · Independent college review
 
-**Phase 08 forecasting passed Windows technical verification. Technical publication is approved. Manual Git publication and remote CI remain pending.** Read the [experiment design](docs/FORECASTING.md), [host procedure](docs/TESTING.md#forecast-verification) and [current results](docs/PHASE_08_REPORT.md). The backend supports scoped evaluation and point forecasts. Public A2 and simulated B results stay separate. No Chinar accuracy claim.
+**Phase 10 product redesign, data consolidation, authentication, and full Windows verification passed locally** and are awaiting the final review/manual Git publication gate. See the [dashboard guide](docs/DASHBOARD.md), [Windows checks and launch](docs/TESTING.md#dashboard-verification), and [Phase 10 report](docs/PHASE_10_REPORT.md). The primary client-facing workspace runs on `B-chinar-513d6eeeaacf52` (`2025-12-01` through `2026-11-30`, 623,362 simulated Chinar Hospitality & Catering rows), while immutable public benchmarks (`A1`, `A2`) and `B-small`/`B-full` remain preserved and separated in PostgreSQL.
+
+**Earlier forecasting work passed Windows verification.** Read the [experiment design](docs/FORECASTING.md), [host procedure](docs/TESTING.md#forecast-verification) and [current results](docs/PHASE_08_REPORT.md). The backend supports scoped evaluation and point forecasts. Public A2 and simulated B results stay separate. No Chinar accuracy claim.
 
 The user confirmed Phase 07 publication and passing Actions for the operational implementation. See the [operating guide](docs/OPERATIONS.md), [Windows procedure](docs/TESTING.md#operational-verification) and [evidence and checklist](docs/PHASE_07_REPORT.md). Keep the four references immutable. Only B-work accepts operational commands.
 
@@ -42,21 +44,32 @@ If the local environment already exists, reuse it and skip the venv creation. Th
 
 ## Start and stop
 
-For a normal session, start PostgreSQL with `docker compose -p chinar-intelligence -f compose.yaml up -d --wait postgres`. From the root start the API in one terminal and the web client in another.
+For normal local development after first-time setup (`pip install`, `npm ci`, Alembic upgrade, `B-chinar` import, and administrator initialization via `.\.venv\Scripts\python.exe -m scripts.init_admin`), start PostgreSQL (`5433`), FastAPI (`8001`), and Next.js (`3001`) with a single root command:
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8001 --no-access-log
+npm run dev
 ~~~
+
+`npm run dev` runs [scripts/dev.mjs](scripts/dev.mjs), verifies `.env` and `frontend/.env.local`, ensures the existing `chinar-intelligence` PostgreSQL container is running without resetting or reimporting data, validates that ports `8001` and `3001` are free, and launches both servers cleanly. Open the [Chinar Hospitality & Catering workspace](http://127.0.0.1:3001), [development API docs](http://127.0.0.1:8001/docs), [health](http://127.0.0.1:8001/api/v1/health), or [readiness](http://127.0.0.1:8001/api/v1/ready). The public `/status` screen has been removed from the client interface while preserving backend `/health` and `/ready` infrastructure checks.
+
+To stop only PostgreSQL while keeping its persistent volume, press `Ctrl+C` in the `npm run dev` terminal and run:
 
 ~~~powershell
-npm.cmd --prefix frontend run dev
+docker compose -p chinar-intelligence -f compose.yaml stop postgres
 ~~~
 
-Open [System status](http://127.0.0.1:3001), [development API docs](http://127.0.0.1:8001/docs), [health](http://127.0.0.1:8001/api/v1/health) or [readiness](http://127.0.0.1:8001/api/v1/ready). The UI checks both routes on load and on **Check again**. A database outage should leave liveness available. An unreachable backend leaves the database state unverified.
+For first-time local administrator setup (minimum 12-character password):
 
-Use Ctrl+C in each server terminal. Run `docker compose -p chinar-intelligence -f compose.yaml stop postgres` to stop just this service and retain the named volume. For production-mode verification stop the dev server, run `npm.cmd --prefix frontend run build`, then `npm.cmd --prefix frontend run start`.
+~~~powershell
+.\.venv\Scripts\python.exe -m scripts.init_admin --username admin --email admin@chinarhospitality.local --display-name "Chinar Administrator"
+~~~
 
-These loopback ports avoid existing host services on 5432, 8000 and 3000. For older checkouts, change only DB_PORT to 5433 and both CORS origins to port 3001 in the root `.env`. Set `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8001/api/v1` in `frontend/.env.local`. Restart the API and rebuild the client. The setup helper preserves existing files. Check the development OpenAPI title is **Chinar Intelligence** if unexpected 404s recur.
+To regenerate or inspect the reviewer-ready Excel workbook (`artifacts/Chinar_Hospitality_Business_Data.xlsx`, 30 worksheets) and manifest (`artifacts/Chinar_Hospitality_Workbook_Manifest.json`):
+
+~~~powershell
+.\.venv\Scripts\python.exe -m scripts.hospitality.chinar_validate
+.\.venv\Scripts\python.exe -m scripts.hospitality.chinar_workbook
+~~~
 
 ## Configuration
 

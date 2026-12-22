@@ -69,3 +69,13 @@ Keep private run evidence, per-date prediction arrays and aggregate history insi
 ## Customer intelligence
 
 Only the authenticated local operator can inspect simulated RFM pages and small cohorts. Aggregate segment evidence excludes individual assignments. No contact details or executable artifacts. Do not share private pages or identifiable small cells. Any later shared reporting requires suppression. [Customer controls](CUSTOMER_INTELLIGENCE.md#api-and-storage).
+
+## Administrator authentication, cookie sessions & RBAC (Phase 10)
+
+Manual client-side 64-character token entry is removed from the frontend. Browser authentication now uses server-side sessions persisted in PostgreSQL (`admin_user`, `auth_session` under forced RLS in `0006_workspace_auth`):
+
+- **Password hashing**: Salted `hashlib.scrypt` (`N=16384`, `r=8`, `p=1`), verified in constant time via `hmac.compare_digest`. Plaintext passwords are never stored in source control, logs, or PostgreSQL. Minimum length 12 characters enforced by `scripts/init_admin.py`.
+- **Sessions & CSRF**: `POST /api/v1/auth/login` sets an `HttpOnly`, `SameSite=Lax`, `Path=/api/v1` session cookie (`chinar_session`) and returns an in-memory per-session 64-hex `csrf_token`. Every state-changing cookie-authenticated request (`POST`/`PATCH`/`DELETE`) requires a matching `X-CSRF-Token` header; zero auth credentials are stored in `localStorage`. `POST /api/v1/auth/logout` revokes the DB session row and clears the cookie.
+- **Brute-force protection**: In-memory sliding-window IP throttling combined with transactional per-account `failed_attempts` increment and timed lockout (`locked_until`) committed outside rolled-back login failures.
+- **RBAC permissions**: Roles (`administrator`, `manager`, `analyst`, `reviewer`) restrict write, import, and export routes server-side (`has_permission()`), while programmatic test/CLI integration keeps the existing bearer token path cleanly isolated from the web login UI.
+- **Excel safety**: Both `.xlsx` upload parsing (value-only XML scan blocking formulas, external refs, macros, DTDs) and live `.xlsx` snapshot export (`safe_excel_text` OWASP neutralization of leading `=`, `+`, `-`, `@`, tab/CR) prevent spreadsheet formula injection.

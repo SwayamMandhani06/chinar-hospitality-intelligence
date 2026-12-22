@@ -151,3 +151,12 @@ The protected history and results identify unavailable series through INSUFFICIE
 ## Customer intelligence
 
 Implemented operator GET paths under /api/v1/datasets/{dataset_id}/customers include summary, rfm, segments, segments/history and segments/history/{run_id}. Use [query parameters, reasons and response semantics](CUSTOMER_INTELLIGENCE.md#api-and-storage). No fitting or assignment download over HTTP.
+
+## Phase 10 authentication, workspace & operational write routes
+
+- `POST /api/v1/auth/login`, `GET /api/v1/auth/session`, `POST /api/v1/auth/logout`: Username/email + password login (`scrypt`), `HttpOnly` cookie sessions (`chinar_session`), per-session CSRF token (`X-CSRF-Token` required on cookie-authenticated mutations), and IP rate limit + account lockout.
+- `GET /api/v1/workspace`: Returns active client workspace (`B-chinar-513d6eeeaacf52` when provisioned, or `B-work` in isolated disposable tests), separated research benchmark metadata (`A1`, `A2`, `B-full`), and authenticated user permissions (`read`, `write`, `import`, `export`).
+- `GET /api/v1/datasets/{dataset_id}/activity`: Latest `audit_entry` / `command` operational feed.
+- `GET /api/v1/datasets/{dataset_id}/export/workbook`: Streams a live `.xlsx` snapshot (`Reconciliation_Summary`, `Menu_Items`, `Sales_Orders`, `Catering_Events`, `Operating_Expenses`, `Waste_Records`, `README_Provenance`) with OWASP formula-injection neutralization.
+- `POST /api/v1/datasets/{dataset_id}/imports/expenses`: Validates and atomically imports CSV or strict value-only XLSX operating expense batches into `B-chinar` or `B-work`.
+- Operational write extensions on `B-chinar` & `B-work`: `POST /orders/record` (multi-line POS order with atomic FIFO batch issue & tax/discount calculation), `POST /customers`, `POST /dishes`, and `PATCH /dishes/{id}` (`B-chinar` only, audited).

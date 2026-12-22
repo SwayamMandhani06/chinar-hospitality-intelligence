@@ -1,5 +1,19 @@
 # Verification and independent review plan
 
+## Dashboard verification
+
+Use normal Windows PowerShell 5.1 with the existing development environment, Docker Desktop running, a healthy existing Compose postgres service, Chrome and ports 8001 and 3001 free (orphaned workspace servers on those ports are cleanly stopped by `verify_dashboard.ps1` using `Get-NetTCPConnection`). Retain the installed pinned A1/A2 data, B-small/B-full/B-work releases, and the `B-chinar-513d6eeeaacf52` 1-year workspace. For ordinary development use, run `npm run dev` at the repo root instead of running verification scripts.
+
+```powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_dashboard.ps1
+if ($LASTEXITCODE -ne 0) { throw 'Dashboard checks failed. Review the first failure.' }
+```
+
+The script verifies Compose health, reuses database regression checks including disposable migrations (`0006_workspace_auth`), runs frontend lint/typecheck/Vitest/production build and `check_stack.py`, and executes both live Playwright suites via `scripts/verify_dashboard.py`. The persistent suite authenticates via an ephemeral administrator account (deactivated and session-revoked in `finally:`) against `B-chinar-513d6eeeaacf52` (`68` forecast runs + `1` segment run), verifies all 11 views, 6 responsive widths, dark theme, zero non-announcer alerts, and captures PNGs in `artifacts/dashboard`. The disposable suite tests persistent order and supplier writes (`revision 1 -> 3`), browser refresh persistence, sign-out session clearing, and unauthenticated `401` denial in an isolated disposable database.
+
+For manual interactive exploration after building, create a local administrator (`.\.venv\Scripts\python.exe -m scripts.init_admin --username admin --email admin@chinarhospitality.local --display-name "Chinar Administrator"`) and run `npm run dev` cleanly on ports `8001`/`3001`, or launch `verify_dashboard.ps1 -Serve` and open [the Chinar workspace](http://127.0.0.1:3001/). Backend [health](http://127.0.0.1:8001/api/v1/health) and [readiness](http://127.0.0.1:8001/api/v1/ready) remain active; the client `/status` page is removed (`HTTP 404`). See [Phase 10 evidence](PHASE_10_REPORT.md).
+
 The [matrix](TRACEABILITY.md) lists the obligation and the [roadmap](ROADMAP.md) identifies when each suite becomes applicable. See [phase status](PHASE_STATUS.md) for actual results.
 
 ## Approved foundation results

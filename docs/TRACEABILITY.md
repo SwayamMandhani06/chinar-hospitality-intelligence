@@ -1,5 +1,9 @@
 # Requirement traceability
 
+## Phase 10 completion evidence
+
+Live Windows Chrome + PostgreSQL 17.12 verification completed across the redesigned application (`B-chinar-513d6eeeaacf52`, `2025-12-01` through `2026-11-30`), cookie+CSRF administrator authentication (`0006_workspace_auth`), operational write forms, `.xlsx` workbook reconciliation (`artifacts/Chinar_Hospitality_Business_Data.xlsx`), and `68` forecast + `1` segment runs. See [Phase 10 report](PHASE_10_REPORT.md) and [phase status](PHASE_STATUS.md). Requirements that still span Phases 11–14 (PDF/Power BI reporting `J02–J04`, Phase 12 sustained-load integration/independent audit `N08`, deployment `N10`, final viva handover `N11`) remain `Partial` or `Planned` accurately.
+
 ## Phase 08 Windows evidence
 
 The user confirmed Phase 07 publication and passing Actions at 3347247. Phase 08 alone is authorized. The [matrix](FORECASTING.md) and [63 checks](PHASE_08_REPORT.md) distinguish code, measured controls and remaining downstream obligations.
@@ -129,10 +133,10 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
-| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
-| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
-| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Partial - [backend verified on Windows](PHASE_09_REPORT.md); Phase 10 UI pending |
+| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
+| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
+| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
+| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
 
 ## G · Profitability
 
@@ -173,7 +177,7 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| J01 | Interactive dashboards | 10 | All eligible API responses | Next.js pages | All modules reachable, filters, loading, empty, unavailable and error states work | Playwright navigation and accessibility checks | Planned |
+| J01 | Interactive dashboards | 10 | All eligible API responses | Next.js pages | All modules reachable, filters, loading, empty, unavailable and error states work | Playwright navigation and accessibility checks | Verified (Phase 10 live Chrome & disposable mutation suites) |
 | J02 | Downloadable business report | 11 | Scoped KPI snapshot | PDF renderer | Readable report includes filters, units, provenance and as-of revision | Open PDF and compare with API | Planned |
 | J03 | Analytical table export | 11 | Allowlisted typed rows | CSV export | Safe exported rows and totals match selected API scope | Round-trip parse and formula-safety tests | Planned |
 | J04 | Power BI workflow | 11 | Scoped facts, dimensions and snapshot | Desktop import guide | Independent refresh reproduces matching KPIs without adding ratios | Clean-path refresh and parity checklist | Planned |

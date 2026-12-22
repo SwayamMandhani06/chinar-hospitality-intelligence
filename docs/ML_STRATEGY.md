@@ -43,3 +43,9 @@ B full covers 731 dates per outlet in 2024–25, including closed 1 May. Daily o
 ## Operational input boundary
 
 K23 supplies dated restaurant and catering issues separately. Outlet, coverage, K29 fulfilled demand, rejected dish requests, recipe validity, lead policy, decision dates and K31 portions remain release scoped. At a historical origin admit only information then available. Terminal attendance, receipts, cancellations and later credits cannot become earlier features. Exclude B-work from reference evaluation. Any later artifact must match dataset, revision and cutoff. A changed revision invalidates it. K31 accepts current daily ordinary restaurant dish estimates. Forecasts have no posting authority. The registry stores evaluation evidence and predictions without executable model files.
+
+## Phase 10 B-chinar workspace models
+
+- **Forecasting (`B-chinar-513d6eeeaacf52`)**: `68` scoped forecast runs trained via `scripts/forecasting.py` (`demand/day` total across 3 outlets, `revenue/day` total across 3 outlets, `demand/week` total, `revenue/week` total, plus `28` `demand/day` and `28` `demand/week` restaurant dish series). Evaluated on chronological holdout blocks (`2025-12-01`..`2026-11-30`): outlet daily demand achieved macro MAE `21.24` (`WAPE 32.16%`, `MASE 0.3224`); dish weekly demand achieved macro MAE `4.97` (`WAPE 27.99%`).
+- **Customer segmentation (`B-chinar-513d6eeeaacf52`)**: `1` 180-day behavioral `KMeans` run ending `2026-12-01` (`population: 1227`, selected `k = 2`, `ARI = 0.9822`, `silhouette = 0.4357`, `Davies-Bouldin = 0.8677`, `Calinski-Harabasz = 1306.91`). Cluster 0 (`563` guests, `45.88%`) drives `88.14%` of identified spend; Cluster 1 (`664` guests, `54.12%`) represents `11.86%`.
+- **Preserved historical evidence**: All `156` historical forecast runs (`16` on `A2`, `140` on `B-full`) and `1` `B-full` segment run (`2,356` assignments) remain untouched and cleanly separated in PostgreSQL.

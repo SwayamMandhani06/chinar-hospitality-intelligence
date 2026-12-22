@@ -4,6 +4,13 @@ Reviewed 18 December 2026. Requirements are fixed by the brief. Choices below ar
 
 ## Decisions
 
+### 20 December 2026 · Local dashboard client
+
+Retain the pinned Next, React and Tailwind dependencies. The registry was unreachable in this environment. Use the shared SVG and CSS charts in [the workspace](DASHBOARD.md) in place of the planned Recharts addition for these bounded line and ranking views. This keeps one plotting implementation with gap handling, zero baselines, a native keyboard range and table views. Review scaling and labels on live results before accepting. Geist uses the installed Next distribution and a pinned internal font asset path, which needs checking on Next upgrades. Use system Georgia for offline editorial text. No additional font acquisition, tracker, motion package or theme switch.
+
+Keep the local development operator protocol. A short-lived scoped in-memory cache shares active requests. Since one bearer can authorize multiple releases, navigation requires an explicit catalogue choice. Credentials are cleared from the input on submission and never written to browser storage.
+
+
 | ID | Selected approach | Reason and reconsideration trigger |
 |---|---|---|
 | D01 | Modular FastAPI service, synchronous SQLAlchemy and local batch commands | Reuse domain rules and transactions. Consider workers only if measured jobs block interactive use. |
@@ -116,3 +123,11 @@ Keep full-precision evaluation and rounded point estimates separate. Use same-da
 ## Customer intelligence
 
 Use dedicated private segmentation tables because customer memberships have no forecast horizon. Retain all explicit fits, invalidate on any same-release revision change and never retrain on writes. Use the existing ML selection protocol and publish no assignments on abstention. [Decision details](CUSTOMER_INTELLIGENCE.md).
+
+## 21 December 2026 — Phase 10 product redesign, auth & 1-year workspace
+
+- Replace manual 64-character bearer token UI with `scrypt` + `HttpOnly` cookie session authentication + per-session `X-CSRF-Token` validation and DB account lockout (`admin_user`, `auth_session` in migration `0006_workspace_auth`), enforced with RBAC (`administrator`, `manager`, `analyst`, `reviewer`).
+- Remove client-facing `/status` screen and technical release selectors (`A1`, `A2`, `B-small`, `B-full`, `B-work`) from ordinary business views while keeping `/api/v1/health`, `/api/v1/ready`, and separated Settings provenance intact.
+- Introduce dedicated 1-year writable Chinar workspace `B-chinar-513d6eeeaacf52` (`2025-12-01`–`2026-11-30`) with unmodified `B-small`/`B-full` generators (preserving pinned `generator_sha256` manifests) and emit a reconciled 30-sheet reviewer `.xlsx` workbook + manifest (`artifacts/Chinar_Hospitality_Business_Data.xlsx`).
+- Add `AS MATERIALIZED` hints on `current_policy`, `received`, and `pending` CTEs in `backend/app/operations/replenishment.py` after measuring a `12.779s` un-analyzed disposable PostgreSQL nested-loop plan (`0.039s` after fix) without inflating query timeouts or pool limits.
+- Provide `npm run dev` root launcher (`scripts/dev.mjs`) starting/attaching PostgreSQL `5433`, FastAPI `8001`, and Next.js `3001` cleanly without resetting or reimporting persisted data.

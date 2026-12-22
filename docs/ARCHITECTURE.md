@@ -1,5 +1,7 @@
 # Architecture and data flow
 
+The [Phase 10 dashboard](DASHBOARD.md) connects the existing loopback services through a client-only operator session. The Next app serves the protected workspace entry at / and the independent service probe at /status. All business queries go directly to FastAPI. The web server holds neither a bearer secret nor a database connection. The API continues to authorize, calculate and persist all results.
+
 **Confirmed constraints** include validated input, PostgreSQL as authority, SQL and Python analytics, FastAPI interfaces, Next.js presentation, shared calculations, isolation, provenance and reproducibility. **Selected design for planning** is a modular monolith, one PostgreSQL instance and one web client. A local Python command can invoke the same services for large batches or training. No queue, separate warehouse or independently deployed model server is necessary for the proposed demonstration.
 
 ```mermaid
@@ -22,7 +24,7 @@ flowchart TD
 
 ## Phase 01 implementation boundary
 
-The diagram above describes the target application. The current slice consists of a Next.js status page, two FastAPI checks and a Compose definition for PostgreSQL 17. Next.js and Uvicorn run on the host. Compose manages only the database, so no application container dependency is necessary. The API creates a lazy SQLAlchemy engine in its lifespan and disposes it on shutdown. Only readiness touches PostgreSQL. The browser requests both checks independently and requires explicit response contracts. Rechecking replaces previous results. A failed API connection cannot establish database failure.
+The diagram above describes the target application. The initial foundation consisted of a Next.js status page, two FastAPI checks and a Compose definition for PostgreSQL 17. Next.js and Uvicorn run on the host. Compose manages only the database, so no application container dependency is necessary. The API creates a lazy SQLAlchemy engine in its lifespan and disposes it on shutdown. Only readiness touches PostgreSQL. The browser requests both checks independently and requires explicit response contracts. Rechecking replaces previous results. A failed API connection cannot establish database failure.
 
 Next.js listens on loopback port 3001 and FastAPI on 8001. Compose maps 127.0.0.1:5433 to PostgreSQL port 5432 inside the container. A named volume keeps the database across Compose restarts. First boot provisions an application login without administrative powers. The owner password is separate. At the foundation checkpoint there were no hospitality migrations, imports, domain endpoints or models. The Windows outage test verified that FastAPI stayed live and readiness recovered after the checker restarted PostgreSQL. See [setup](../README.md) and [test evidence](PHASE_STATUS.md).
 
@@ -78,4 +80,10 @@ The series module owns calendar validation and profiling. Extraction uses existi
 
 ## Customer intelligence
 
-The customer module reads authorized PostgreSQL snapshots. An explicit local operator fit computes RFM and K-means outside the request path, then rechecks the revision under the existing release lock. [Design and lifecycle](CUSTOMER_INTELLIGENCE.md#api-and-storage).
+The [customer module](../backend/app/customers/router.py) reads authorized PostgreSQL snapshots. An explicit local operator fit computes RFM and K-means outside the request path, then rechecks the revision under the existing release lock. [Design and lifecycle](CUSTOMER_INTELLIGENCE.md#api-and-storage).
+
+## Phase 10 product redesign, authentication, and business workspace
+
+- **Authentication & RBAC (`0006_workspace_auth`)**: Manual 64-character bearer token UI entry was removed and replaced with administrator login (`POST /api/v1/auth/login`, `GET /api/v1/auth/session`, `POST /api/v1/auth/logout`) backed by `admin_user` and `auth_session` tables in PostgreSQL with forced RLS. Passwords use salted `scrypt`, sessions issue `HttpOnly` `SameSite=Lax` cookies with per-session 64-hex CSRF tokens validated on state-changing requests (`X-CSRF-Token`), and failed logins enforce IP rate limiting plus per-account DB lockout. Roles (`administrator`, `manager`, `analyst`, `reviewer`) separate read, operational write, import, and export permissions server-side.
+- **Unified Client Workspace (`B-chinar-513d6eeeaacf52`)**: `GET /api/v1/workspace` binds the frontend cleanly to the active writable 1-year hospitality workspace (`2025-12-01` through `2026-11-30`, inspired by 10 verified `chinarhospitality.com/dine-in` dishes plus 18 Kashmiri additions), without exposing dataset selectors (`A1`, `A2`, `B-small`, `B-full`, `B-work`) or `/status` in client-facing navigation. Public Mendeley benchmarks (`A1`, `A2`) and `B-full` evaluation provenance stay isolated in PostgreSQL and appear separately on the Settings provenance view.
+- **Client UI, Visualizations, & Live Workbook Export**: Built with editorial typography (`Cormorant Garamond` + `Plus Jakarta Sans`), Warm Ivory light and Midnight Espresso dark themes, `Recharts` responsive visualizations, centralized Indian rupee formatting, full-height `Records` operational forms (sales orders, receipts, waste, catering, expenses, dishes, customers, suppliers, ingredients, CSV/XLSX expense imports), and reconciled live `.xlsx` export (`GET /api/v1/datasets/{id}/export/workbook`) with OWASP formula neutralization.

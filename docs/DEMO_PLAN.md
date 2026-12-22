@@ -1,26 +1,20 @@
-# Independent internship review · planned demonstration
+# Chinar Hospitality Intelligence · Reviewer Demonstration Plan
 
-This is a future rehearsal script. No live demonstration or results exist in Phase 00. The student should describe the internship context, the work completed for review and the exact provenance honestly.
+Live walkthrough against local PostgreSQL (`5433`), FastAPI (`8001`), and Next.js (`3001`) launched via `npm run dev` on the consolidated 1-year business workspace (`B-chinar-513d6eeeaacf52`, `2025-12-01` to `2026-11-30`). Keep public Mendeley datasets (`A1`, `A2`) and simulated business operations separated and transparently disclosed.
 
-## Prepare in Phases 11–13
+## Demonstration sequence
 
-Use the locked local build, persistent PostgreSQL volume, safe backup and an isolated review copy. Record exact startup, readiness, restore and shutdown commands once implemented. Check offline fonts, credentials, available disk, source licences, browser, Power BI Desktop, and the machine's timezone. Prepare an attributable public release, a separate deterministic simulation, one new valid simulated batch, a replay and a deliberately invalid test file. Keep test inputs clearly named and outside runtime defaults.
-
-| Approximate time | Live action | Proof for the reviewer |
+| Time | Live action | Evidence & reconciliation check |
 |---|---|---|
-| 1 minute | Open the catalogue and select public A1 | Show DOI, period, release and supported fields. Explain why unknown costs or customer identity limit the view. |
-| 2 minutes | Trace a public menu item through a scoped trend | Show actual source mapping, order grain if verified and database-to-screen parity. Use the independent A2 serving series for demand only. |
-| 2 minutes | Switch to B and preview an invalid batch, then commit a different valid batch | Show the simulated banner, invalid row reason, unchanged original revision, changed committed revision and calculation inputs. Replay without duplication. |
-| 2 minutes | Follow a confirmed event through its menu plan, stock receipt, preparation, serving, loss and billing | Reconcile remaining quantities, attendance, food cost and event contribution. Show why a discard is charged once. |
-| 1 minute | Open customer intelligence | Explain identity coverage, RFM as-of date and cluster diagnostics or justified abstention. |
-| 2 minutes | Inspect a completed forecast experiment | Compare baseline and candidate over the same held-out dates. Show origin, training timestamp and ingredient conversion. After an import show the previous run as stale or select a separately identified unchanged release. |
-| 2 minutes | Export and refresh the selected report, then restart locally | Compare a total and a ratio at identical filters and revision in API, dashboard and Power BI. Confirm persisted changes and isolation. |
+| 1 min | Initialize admin (`scripts/init_admin.py`), sign in at `http://127.0.0.1:3001` | Verify HttpOnly cookie + CSRF session (`POST /api/v1/auth/login`) with no manual 64-char token UI and no `/status` link. |
+| 2 min | Open `Overview`, toggle date presets (`7D`, `1M`, `1Y`) and Kitchen filter | Confirm net revenue `₹3.93 Cr` (`₹3,93,38,677.75` for 1Y) and `19,963` completed orders match `artifacts/Chinar_Hospitality_Business_Data.xlsx` `Reconciliation_Summary`. |
+| 2 min | Inspect `Sales`, `Menu Performance`, and `Profitability` | Trace the 10 verified `chinarhospitality.com/dine-in` items alongside Kashmiri simulated dishes, revenue vs. margin matrix, and P&L waterfall (`Gross -> Net Revenue -> COGS -> OpEx -> Operating Profit`). |
+| 2 min | Open `Inventory`, `Catering`, and `Food Waste` | Show FIFO lot valuations, `Reorder Thresholds` coverage, `119` delivered catering events, and raw/prepared waste breakdown (`K13`). |
+| 2 min | Review `Forecasting` and `Customers` | Compare backtest MAE/WAPE against baselines, projected 7-day ingredient requirements (`K31`), and 180-day RFM `KMeans` customer clusters (`k=2`, `ARI=0.9822`). |
+| 3 min | Use `Records` to submit a sales order, supplier/stock receipt, waste incident, or catering booking; export `.xlsx` | Confirm transactional persistence across browser refresh, increment of dataset `revision`, forecast/segmentation invalidation, and reconciled snapshot download matching PostgreSQL. |
+| 1 min | Open `Settings` provenance cards & toggle Dark theme | Show Mendeley `A1`/`A2` (CC BY 4.0) source links clearly separated from the simulated `B-chinar` business workspace. |
 
-## Recovery and discussion
+## Recovery and academic honesty
 
-- If internet or cloud access fails, use the rehearsed local deployment and already verified licensed snapshots. If A1 remains blocked, disclose the missing test. Demonstrating A2 or B proves only its own scope.
-- If a model has insufficient history, show the explicit reason and an independently evaluated eligible series. If a baseline wins, report it. Never substitute invented predictions or a cached result as live.
-- If an import fails, show rollback and audit history. Correct the input or restore the isolated review copy. Do not overwrite the primary database. If Desktop is unavailable, demonstrate PDF and CSV parity and disclose the outstanding Desktop refresh.
-- Be ready to explain one receipt key, why payment joins can inflate revenue, how event bills are handled, why a missing cost differs from zero, how a temporal split works and which simulator assumptions limit generalization.
-
-Conclude with measured tests, actual limitations and the distinction between public observations, simulation and forecasts. No claims of company deployment, savings or accuracy without evidence.
+- **Startup**: Run `npm run dev` from repo root; if PostgreSQL is down, Compose brings up `chinar-intelligence-postgres-1` cleanly without touching existing data.
+- **Disclosures**: All figures in `B-chinar-513d6eeeaacf52` and `Chinar_Hospitality_Business_Data.xlsx` are deterministically simulated (seed `20261220`) inspired by 10 publicly listed Chinar Hospitality menu prices—never claimed as private company financials. Public evaluation (`A1`/`A2`) remains isolated for independent research reproducibility.
