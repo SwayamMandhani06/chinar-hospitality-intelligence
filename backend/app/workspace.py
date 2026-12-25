@@ -6,7 +6,7 @@ import io
 import json
 from datetime import date, datetime
 from decimal import Decimal
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from typing import Annotated
 from zipfile import ZipFile
@@ -468,10 +468,18 @@ def _parse_expense_xlsx(raw_bytes: bytes) -> list[dict[str, str]]:
         path.write_bytes(raw_bytes)
         with ZipFile(path) as book:
             infos = book.infolist()
+            require(0 < len(infos) <= 100, "unexpected workbook entry count")
             require(sum(x.file_size for x in infos) <= 4_000_000, "expanded workbook limit")
             parts = {}
             for member in infos:
                 require(not member.flag_bits & 1, "encrypted archive")
+                posix_parts = PurePosixPath(member.filename).parts
+                require(
+                    ".." not in posix_parts
+                    and not member.filename.startswith(("/", "\\"))
+                    and ":" not in member.filename,
+                    "unsafe archive path",
+                )
                 if not member.filename.endswith(".xml") and not member.filename.endswith(".rels"):
                     raise Invalid("unsupported archive entry")
                 xml = fromstring(book.read(member), forbid_dtd=True)

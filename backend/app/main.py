@@ -148,14 +148,20 @@ def create_app(
         request.state.request_id = uuid4().hex
         start = perf_counter()
         try:
+            body_limit = (
+                4096
+                if request.url.path.endswith("/commit")
+                else 1_000_000
+                if request.url.path.endswith("/imports/expenses")
+                else 32768
+            )
             if (
                 request.method in ("POST", "PATCH")
                 and not request.url.path.endswith("/imports/preview")
                 and (
                     "transfer-encoding" in request.headers
                     or not request.headers.get("content-length", "").isdigit()
-                    or int(request.headers["content-length"])
-                    > (4096 if request.url.path.endswith("/commit") else 32768)
+                    or int(request.headers["content-length"]) > body_limit
                 )
             ):
                 response = error(request, 413, "TOO_LARGE", "Use a bounded confirmation.")
@@ -169,6 +175,12 @@ def create_app(
             response = error(request, 500, "INTERNAL_ERROR", "Request failed.")
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if config.app_env == "production":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         event = {
             "event": "http_request",
             "request_id": request.state.request_id,

@@ -18,6 +18,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
 from .access import Envelope, access, permitted
+from .auth import has_permission
 from .etl import pipeline, template
 from .etl.source import MAPPING, release
 from .resources import Page, describe, router, seek
@@ -162,6 +163,8 @@ async def preview(
     request: Request, dataset_id: str, mapping: Literal["hospitality/1", "demand"]
 ) -> Preview:
     """Upload all pinned CSV files or one A2 demand template for validation only."""
+    if not has_permission(getattr(request.state, "actor_role", "administrator"), "import"):
+        raise HTTPException(403)
     src = permitted(request, dataset_id)
     if src.code in ("B-work", "B-chinar"):
         raise HTTPException(403)
@@ -203,6 +206,8 @@ def commit(
     key: Annotated[str, Header(alias="Idempotency-Key", pattern="^[a-f0-9]{64}$")],
 ) -> Receipt:
     """Confirm a validated installed release. Use the manifest digest as the key."""
+    if not has_permission(getattr(request.state, "actor_role", "administrator"), "import"):
+        raise HTTPException(403)
     src = permitted(request, dataset_id)
     if request.query_params or len(request.headers.getlist("idempotency-key")) != 1:
         raise HTTPException(422)

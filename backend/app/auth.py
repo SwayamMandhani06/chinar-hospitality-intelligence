@@ -36,6 +36,9 @@ def hash_password(password: str) -> str:
     return f"scrypt${n}${r}${p}${salt.hex()}${derived.hex()}"
 
 
+_DUMMY_SCRYPT_HASH = hash_password(secrets.token_urlsafe(24))
+
+
 def verify_password(password: str, stored_hash: str) -> bool:
     """Verify a password against a stored scrypt hash in constant time."""
     try:
@@ -173,16 +176,20 @@ def require_csrf(request: Request, expected_csrf: str) -> None:
         raise HTTPException(403)
 
 
+def _is_https(request: Request, cfg) -> bool:
+    fwd_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    return cfg.app_env == "production" or request.url.scheme == "https" or fwd_proto == "https"
+
+
 def set_session_cookie(response: Response, request: Request, raw_token: str, max_age: int) -> None:
     cfg = request.app.state.settings
-    secure = request.url.scheme == "https"
     response.set_cookie(
         key=cfg.session_cookie_name,
         value=raw_token,
         max_age=max_age,
         httponly=True,
         samesite="lax",
-        secure=secure,
+        secure=_is_https(request, cfg),
         path="/",
     )
 
@@ -193,6 +200,7 @@ def clear_session_cookie(response: Response, request: Request) -> None:
         key=cfg.session_cookie_name,
         httponly=True,
         samesite="lax",
+        secure=_is_https(request, cfg),
         path="/",
     )
 
@@ -224,11 +232,12 @@ def login(request: Request, response: Response, body: LoginRequest) -> SessionEn
             if row and row["locked_until"] and row["locked_until"] > now_utc:
                 record_failed_ip(request)
                 raise HTTPException(429)
-            invalid_creds = (
-                not row
-                or not row["is_active"]
-                or not verify_password(body.password, row["password_hash"])
-            )
+            if not row or not row["is_active"]:
+                # Equalize scrypt verification cost when account is absent/disabled.
+                verify_password(body.password, _DUMMY_SCRYPT_HASH)
+                invalid_creds = True
+            else:
+                invalid_creds = not verify_password(body.password, row["password_hash"])
             if invalid_creds:
                 record_failed_ip(request)
                 if row:
@@ -246,6 +255,15 @@ def login(request: Request, response: Response, body: LoginRequest) -> SessionEn
             raise HTTPException(401)
         with s.begin():
             clear_failed_ip(request)
+            prior_token = request.cookies.get(cfg.session_cookie_name)
+            if prior_token and len(prior_token) == 64:
+                s.execute(
+                    text(
+                        "UPDATE auth_session SET revoked_at = now() "
+                        "WHERE id = :sid AND revoked_at IS NULL"
+                    ),
+                    {"sid": session_digest(prior_token)},
+                )
             raw_token = secrets.token_hex(32)
             csrf_token = secrets.token_hex(32)
             expires_at = now_utc + timedelta(minutes=cfg.session_ttl_minutes)
