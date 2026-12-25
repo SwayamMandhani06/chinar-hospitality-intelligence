@@ -360,3 +360,19 @@ $env:PYTHONPATH = "$PWD;$PWD\backend"
 ```
 
 [Verification evidence and limitations](PHASE_09_REPORT.md).
+
+## Phase 12 integration, performance & recovery verification
+
+Run the consolidated Windows PowerShell 5.1 verification gate from the project root with Docker PostgreSQL `17.12` healthy and ports `3001` / `8001` free (never resets persistent `chinar_dev`):
+
+```powershell
+Set-Location D:\Projects\chinar-hospitality-intelligence
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_phase12.ps1 -Benchmarks -RehearseRestore
+```
+
+- Runs `scripts/api_data.py` pre/post-check verifying `6` datasets (`B-chinar` rev `>= 1`), `224` forecast runs, and `2` segment runs remain preserved.
+- Executes [verify_database.ps1](../scripts/verify_database.ps1) `-Existing` (`pip check`, `ruff check . ../scripts`, `alembic heads`, complete `pytest` including `test_security_phase12.py`, `test_powerbi_pbip.py`, `test_reports.py`, `test_chinar_workspace.py`, frontend `lint`/`typecheck`/`vitest`/`next build`, live stack outage/recovery Chrome test via `check_stack.py`, and Git whitespace checks).
+- Executes `scripts.verify_dashboard` across all 12 screens (`persistent` mode against `B-chinar`, plus `disposable` mutation lifecycle verifying UI writes, PDF/CSV/Power BI ZIP downloads, browser refresh persistence, logout, and `401` rejection).
+- With `-Benchmarks`, runs a local concurrency probe (`N = 4, 8, 16`) across mixed `/overview`, `/profitability`, `/inventory/reorder`, and `/waste/analysis` routes asserting `0` HTTP `5xx`/`4xx` errors.
+- With `-RehearseRestore`, executes `pg_dump -Fc` and `pg_restore --exit-on-error` into an isolated `chinar_restore_*` database and asserts `v_bi_reconciliation_summary` parity before dropping the temporary database.
+- CI integration (`tests/disposable.py::disposable_work`) automatically generates isolated temporary `B-small`/`B-work` fixtures when gitignored `data/generated/small/` is absent on a fresh checkout.

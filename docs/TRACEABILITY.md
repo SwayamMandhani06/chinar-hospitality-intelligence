@@ -1,5 +1,11 @@
 # Requirement traceability
 
+## Phase 12 integration, security, performance & testing evidence
+
+Consolidated Phase 12 verification (`.\scripts\verify_phase12.ps1 -Benchmarks -RehearseRestore`) integrates Phases 01–11 across PostgreSQL `17.12` (`0007_bi_reporting_views`), FastAPI (`backend`), Next.js `16.3.4` (`frontend`), and editable `powerbi/Chinar_Hospitality_Analytics.pbip`. Added [test_security_phase12.py](../backend/tests/test_security_phase12.py), self-contained CI fixtures (`disposable_work()`), single-checkout `access()`, `inventory.balances()` query optimization (`3,898.6 ms` -> `409.4 ms`), `pool_size=6, max_overflow=4` concurrency hardening (`0/16` HTTP 503s at `N=16`), and rehearsed isolated `pg_dump`/`pg_restore` parity. See [Phase 12 report](PHASE_12_REPORT.md), [Performance Benchmark](PERFORMANCE_BENCHMARK.md), [Security Review](SECURITY_AND_PRIVACY.md#phase-12-security-review-report), and [Deployment & Backup Guide](DEPLOYMENT_READINESS.md).
+
+Requirements spanning deployment (`N10`), final viva handover (`N11`), and Phase 13–14 / independent audit obligations (`N01`–`N03`, `N06`–`N08`) retain `Partial` or `Planned` accurately until closed by the mandatory post-Phase 12 independent Antigravity audit and Phases 13–14.
+
 ## Phase 10 completion evidence
 
 Live Windows Chrome + PostgreSQL 17.12 verification completed across the redesigned application (`B-chinar-513d6eeeaacf52`, `2025-12-01` through `2026-11-30`), cookie+CSRF administrator authentication (`0006_workspace_auth`), operational write forms, `.xlsx` workbook reconciliation (`artifacts/Chinar_Hospitality_Business_Data.xlsx`), and `68` forecast + `1` segment runs. See [Phase 10 report](PHASE_10_REPORT.md) and [phase status](PHASE_STATUS.md). Requirements that still span Phases 11–14 (PDF/Power BI reporting `J02–J04`, Phase 12 sustained-load integration/independent audit `N08`, deployment `N10`, final viva handover `N11`) remain `Partial` or `Planned` accurately.
@@ -84,81 +90,81 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| A01 | Executive dashboard and linked KPI cards | 06,07,10 | K03–K05, K07–K13 | Overview API and UI | Every supported card matches the selected revision and shows its unit | Compare API and Playwright to SQL | Partial |
-| A02 | Date, outlet and business-segment filtering | 05,06,10 | Service dates, outlet, segment | Scope validator and filter controls | Changing scope updates all applicable panels and explains unsupported splits | Boundary and stale-response tests | Partial |
-| A03 | Dynamic business insights | 06,07,10 | Comparable periods and losses | Evidence rules | Inputs and filters explain each statement, missing evidence suppresses it | Perturb data and test missing period | Partial |
+| A01 | Executive dashboard and linked KPI cards | 06,07,10 | K03–K05, K07–K13 | Overview API and UI | Every supported card matches the selected revision and shows its unit | Compare API and Playwright to SQL | Verified |
+| A02 | Date, outlet and business-segment filtering | 05,06,10 | Service dates, outlet, segment | Scope validator and filter controls | Changing scope updates all applicable panels and explains unsupported splits | Boundary and stale-response tests | Verified |
+| A03 | Dynamic business insights | 06,07,10 | Comparable periods and losses | Evidence rules | Inputs and filters explain each statement, missing evidence suppresses it | Perturb data and test missing period | Verified |
 
 ## B · Sales
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| B01 | Daily, weekly, monthly and yearly sales | 06,10 | Dated fulfilled lines | Sales series | Calendar sums reconcile to K03 at all four grains | Monday, leap-day and year-boundary tests | Partial |
-| B02 | Dish and category performance | 06,10 | Dish, category, qty, discounts | Menu rankings | K27 and K29 exclude coupon pseudo-items and retain ties | Bundle and coupon fixtures | Partial |
-| B03 | Restaurant and catering split | 06,10 | Segment and event orders | Segment view | Complete segment sums equal overall sales, no duplicated quotes | Reconcile multibill event | Partial |
-| B04 | Revenue growth | 06,10 | Current and prior revenue | K06 service | Equal periods with nonpositive prior yield unavailable | Missing and zero-prior tests | Partial |
-| B05 | Discounts, refunds and cancellations | 06,07,10 | Order status, credits, dates | K30 and credit service | Multiple credits capped, cancelled tickets excluded and concessions reported once | Partial, full, late and void credit tests | Partial |
-| B06 | Peak periods | 06,10 | Local dates, times and volumes | Peak series | Ties visible and no invented hours | Time-bucket and date-only fixtures | Partial |
+| B01 | Daily, weekly, monthly and yearly sales | 06,10 | Dated fulfilled lines | Sales series | Calendar sums reconcile to K03 at all four grains | Monday, leap-day and year-boundary tests | Verified |
+| B02 | Dish and category performance | 06,10 | Dish, category, qty, discounts | Menu rankings | K27 and K29 exclude coupon pseudo-items and retain ties | Bundle and coupon fixtures | Verified |
+| B03 | Restaurant and catering split | 06,10 | Segment and event orders | Segment view | Complete segment sums equal overall sales, no duplicated quotes | Reconcile multibill event | Verified |
+| B04 | Revenue growth | 06,10 | Current and prior revenue | K06 service | Equal periods with nonpositive prior yield unavailable | Missing and zero-prior tests | Verified |
+| B05 | Discounts, refunds and cancellations | 06,07,10 | Order status, credits, dates | K30 and credit service | Multiple credits capped, cancelled tickets excluded and concessions reported once | Partial, full, late and void credit tests | Verified |
+| B06 | Peak periods | 06,10 | Local dates, times and volumes | Peak series | Ties visible and no invented hours | Time-bucket and date-only fixtures | Verified |
 
 ## C · Inventory
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| C01 | Ingredient and supplier management | 03,07,10 | Material codes, base units, suppliers | Master data API | Create and retrieve valid scoped records, reject duplicate keys | CRUD and isolation tests | Partial |
-| C02 | Purchases and stock receipts | 07,10 | Purchase lines, lots, prices | Receiving service | Partial receipts update remaining supply and one ledger entry per lot | Replay delivery and reconcile | Partial |
-| C03 | Consumption and adjustments | 07,10 | Issues, reasons and reversals | Stock ledger | K14 and K23 tie to opening and movement history, impossible negatives blocked | Concurrent issue and rollback test | Partial |
-| C04 | Recipe requirements | 07,10 | Yield, versions, units | Recipe service | K31 uses exactly one valid version per dish and date | Boundary and incompatible-unit tests | Partial |
-| C05 | Low stock and reorder guidance | 07,10 | Demand, policy, supply, reservations | K16 and K24 | Threshold, pack rounding and shortage shown only with coverage | Hand-check lead time and replay booking | Partial |
-| C06 | Valuation and turnover | 07,10 | Priced lots and calendar | K15 and K22 | Idle-day closes included, no valuation with missing cost | Ledger reconciliation over inactive days | Partial |
-| C07 | Expiry tracking | 07,10 | Lot expiry and balance | Availability and alerts | Expired lots excluded from usable supply, unknown dates flagged | Cutoff and missing-expiry cases | Partial |
+| C01 | Ingredient and supplier management | 03,07,10 | Material codes, base units, suppliers | Master data API | Create and retrieve valid scoped records, reject duplicate keys | CRUD and isolation tests | Verified |
+| C02 | Purchases and stock receipts | 07,10 | Purchase lines, lots, prices | Receiving service | Partial receipts update remaining supply and one ledger entry per lot | Replay delivery and reconcile | Verified |
+| C03 | Consumption and adjustments | 07,10 | Issues, reasons and reversals | Stock ledger | K14 and K23 tie to opening and movement history, impossible negatives blocked | Concurrent issue and rollback test | Verified |
+| C04 | Recipe requirements | 07,10 | Yield, versions, units | Recipe service | K31 uses exactly one valid version per dish and date | Boundary and incompatible-unit tests | Verified |
+| C05 | Low stock and reorder guidance | 07,10 | Demand, policy, supply, reservations | K16 and K24 | Threshold, pack rounding and shortage shown only with coverage | Hand-check lead time and replay booking | Verified |
+| C06 | Valuation and turnover | 07,10 | Priced lots and calendar | K15 and K22 | Idle-day closes included, no valuation with missing cost | Ledger reconciliation over inactive days | Verified |
+| C07 | Expiry tracking | 07,10 | Lot expiry and balance | Availability and alerts | Expired lots excluded from usable supply, unknown dates flagged | Cutoff and missing-expiry cases | Verified |
 
 ## D · Catering
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| D01 | Booking, type and guest tracking | 07,10 | Event states, type, expected and actual guests | Booking service | Valid transitions and K26, no planned attendance substitution | Transition matrix and zero-guest test | Partial |
-| D02 | Billed revenue, direct costs and event profit | 06,07,10 | Billed lines, losses, expenses | K25 result | Multiple invoices and allocations reconcile by event | Compare with independent event ledger | Partial |
-| D03 | Revenue and cost per guest | 07,10 | Actual guests and event result | K20 and K21 | Count actual guests once and disable invalid denominators | Multi-order and no-attendance tests | Partial |
-| D04 | Ingredient plans and reservations | 07,10 | Event portions and recipes | Event planning | Confirmed needs reserve once, cancellations release, service consumes once | Book, change, cancel and deliver scenarios | Partial |
+| D01 | Booking, type and guest tracking | 07,10 | Event states, type, expected and actual guests | Booking service | Valid transitions and K26, no planned attendance substitution | Transition matrix and zero-guest test | Verified |
+| D02 | Billed revenue, direct costs and event profit | 06,07,10 | Billed lines, losses, expenses | K25 result | Multiple invoices and allocations reconcile by event | Compare with independent event ledger | Verified |
+| D03 | Revenue and cost per guest | 07,10 | Actual guests and event result | K20 and K21 | Count actual guests once and disable invalid denominators | Multi-order and no-attendance tests | Verified |
+| D04 | Ingredient plans and reservations | 07,10 | Event portions and recipes | Event planning | Confirmed needs reserve once, cancellations release, service consumes once | Book, change, cancel and deliver scenarios | Verified |
 
 ## E · Waste
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| E01 | Preparation and serving records | 07,10 | Batch output, issues and servings | Production ledger | K34 balances served, discarded and remaining portions | Conservation and over-allocation tests | Partial |
-| E02 | Raw and prepared losses | 07,10 | Incident, reason, stage, qty | Waste posting | Raw disposal posts once and prepared loss creates no new issue | Duplicate incident and stock delta tests | Partial |
-| E03 | Waste percentage, cost and trends | 07,10 | Batch cohorts and priced losses | K12, K13 and K32 | Loss periods and cohort rates remain distinct across reporting dates | Cross-period and missing-cost fixtures | Partial |
-| E04 | Waste recommendations | 07,10 | Repeated losses and comparison | Loss rules | Evidence identifies contributing stage, reason and cost, no unsupported savings | Change dominant reason and remove history | Partial |
+| E01 | Preparation and serving records | 07,10 | Batch output, issues and servings | Production ledger | K34 balances served, discarded and remaining portions | Conservation and over-allocation tests | Verified |
+| E02 | Raw and prepared losses | 07,10 | Incident, reason, stage, qty | Waste posting | Raw disposal posts once and prepared loss creates no new issue | Duplicate incident and stock delta tests | Verified |
+| E03 | Waste percentage, cost and trends | 07,10 | Batch cohorts and priced losses | K12, K13 and K32 | Loss periods and cohort rates remain distinct across reporting dates | Cross-period and missing-cost fixtures | Verified |
+| E04 | Waste recommendations | 07,10 | Repeated losses and comparison | Loss rules | Evidence identifies contributing stage, reason and cost, no unsupported savings | Change dominant reason and remove history | Verified |
 
 ## F · Customers
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
-| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
-| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
-| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Partial - [backend verified](PHASE_09_REPORT.md) and [Phase 10 UI verified](PHASE_10_REPORT.md); Phase 11–12 downstream open |
+| F01 | Frequency, spending and repeat behaviour | 09,10 | Scoped customer tickets | K18, K19 and K28 | Identified population and coverage visible, anonymous orders excluded | Anonymous and refunded-order fixtures | Verified |
+| F02 | Customer preferences | 09,10 | Customer and dish quantities | Preference view | Rankings use fulfilled servings and disclose ties | Known basket and tie test | Verified |
+| F03 | RFM analysis | 09,10 | Cutoff and eligible purchases | K17–K19 snapshot | As-of window excludes future activity and preserves currency | Cutoff and identity tests | Verified |
+| F04 | Validated customer segments | 09,10 | RFM feature vectors | Clustering pipeline | Report stability, separation and sizes or abstain | Seeded refits, sparse and constant cases | Verified |
 
 ## G · Profitability
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| G01 | Gross sales, net sales and revenue | 06,10 | Fulfilled prices and allocations | K01–K03 | One authoritative net figure excludes tax, quotes and payment duplication | Independent line arithmetic | Partial |
-| G02 | Order count and average order value | 06,10 | Distinct scoped tickets | K04 and K05 | Reused receipt numbers stay separate, empty denominator suppressed | Two-outlet and split-tender fixture | Partial |
-| G03 | Food COGS, gross profit, margin and food cost rate | 06,07,10 | Served cost and net sales | K07–K09 and K11 | Positive-revenue margin and cost rate sum to 100 before rounding | Actual batch and missing-cost tests | Partial |
-| G04 | Operating expenses and profit | 06,07,10 | Expenses, losses and shrinkage | K10 and K33 | Each cost appears once, incomplete overhead suppresses profit | Reconcile allocation and waste journals | Partial |
-| G05 | Dish profitability | 06,07,10 | Discounted lines and serving cost | K27 contribution | Sum of fully attributed dish contributions matches gross profit | Cross-dish discount allocation test | Partial |
+| G01 | Gross sales, net sales and revenue | 06,10 | Fulfilled prices and allocations | K01–K03 | One authoritative net figure excludes tax, quotes and payment duplication | Independent line arithmetic | Verified |
+| G02 | Order count and average order value | 06,10 | Distinct scoped tickets | K04 and K05 | Reused receipt numbers stay separate, empty denominator suppressed | Two-outlet and split-tender fixture | Verified |
+| G03 | Food COGS, gross profit, margin and food cost rate | 06,07,10 | Served cost and net sales | K07–K09 and K11 | Positive-revenue margin and cost rate sum to 100 before rounding | Actual batch and missing-cost tests | Verified |
+| G04 | Operating expenses and profit | 06,07,10 | Expenses, losses and shrinkage | K10 and K33 | Each cost appears once, incomplete overhead suppresses profit | Reconcile allocation and waste journals | Verified |
+| G05 | Dish profitability | 06,07,10 | Discounted lines and serving cost | K27 contribution | Sum of fully attributed dish contributions matches gross profit | Cross-dish discount allocation test | Verified |
 
 ## H · Forecasting
 
 | ID | Requirement | Phase | Required data | Component | Acceptance criterion | Planned verification | Status |
 |---|---|---|---|---|---|---|---|
-| H01 | Daily and weekly demand | 08,10 | Covered service quantities | Demand models | Both grains have explicit horizons and aligned scored dates | Rolling-origin replay | Partial |
-| H02 | Dish forecasting where eligible | 08,10 | Dish history and availability | Series selector | Record eligible series and exclusions, withhold unsupported output | Dense and sparse history tests | Partial |
-| H03 | Revenue forecasting | 08,10 | Mature dated K03 | Revenue models | Only known labels in one currency, no retrospective credits in features | Future-credit mutation test | Partial |
-| H04 | Ingredient projections | 08,10 | Dish forecasts and effective recipes | K31 projection | Show units and origin, no double counting confirmed events | Manual yield conversion and unmapped dish | Partial |
+| H01 | Daily and weekly demand | 08,10 | Covered service quantities | Demand models | Both grains have explicit horizons and aligned scored dates | Rolling-origin replay | Verified |
+| H02 | Dish forecasting where eligible | 08,10 | Dish history and availability | Series selector | Record eligible series and exclusions, withhold unsupported output | Dense and sparse history tests | Verified |
+| H03 | Revenue forecasting | 08,10 | Mature dated K03 | Revenue models | Only known labels in one currency, no retrospective credits in features | Future-credit mutation test | Verified |
+| H04 | Ingredient projections | 08,10 | Dish forecasts and effective recipes | K31 projection | Show units and origin, no double counting confirmed events | Manual yield conversion and unmapped dish | Verified |
 | H05 | Baselines and chronological comparison | 08 | Ordered history, cutoffs | Backtest runner | Compare candidates and baselines on identical future blocks, final block untouched | Assert split and feature timestamps | Verified |
-| H06 | MAE, RMSE and WAPE | 08,10 | Residuals and counts | Score service | Exact fold and pooled scores, all-zero WAPE unavailable | Independent vector arithmetic | Partial |
-| H07 | Reproducible run history and prediction labels | 08,10 | Run metadata and revision | Model registry and series UI | Seed, cutoff, trained time, origin and errors visible, stale runs separated | Repeat run, change revision and inspect chart | Partial |
+| H06 | MAE, RMSE and WAPE | 08,10 | Residuals and counts | Score service | Exact fold and pooled scores, all-zero WAPE unavailable | Independent vector arithmetic | Verified |
+| H07 | Reproducible run history and prediction labels | 08,10 | Run metadata and revision | Model registry and series UI | Seed, cutoff, trained time, origin and errors visible, stale runs separated | Repeat run, change revision and inspect chart | Verified |
 
 ## I · Data management
 
@@ -166,12 +172,12 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 |---|---|---|---|---|---|---|---|
 | I01 | Public dataset acquisition and profiling | 02 | A1 and A2 manifests | Source profiles | Verified checksums, mapping and field evidence or explicit unresolved source gate | Compare publisher and local evidence | Verified |
 | I02 | Deterministic relational simulation | 02 | Seed, calendar and configuration | Python generator | Reproducible linked orders, events, stock, customers, waste and expenses | Repeat hashes, vary seed and check invariants | Verified |
-| I03 | CSV and Excel intake | 04,05,10 | CSV and XLSX files | Staging readers | Equivalent encodings of the same records normalize identically | Paired format and bad workbook tests | Partial |
-| I04 | Schema validation and preview | 04,05,10 | Typed staged rows | Validation service | Preview shows sample and counts without business changes | Bad types, missing headers and preview-only test | Partial |
-| I05 | Invalid-record reporting | 04,05,10 | File, sheet, row and field | Issue store | Actionable redacted error for each failing record, blocked commit | Multi-error and sensitive-cell tests | Partial |
-| I06 | Deduplication and idempotency | 04,05,10 | File and row hashes, stable keys | Identity resolver | Same content no-ops, conflicting same key rejected, legitimate repeat dishes retained | Rename, reorder, overlap and concurrency tests | Partial |
-| I07 | Transactional persistence and history | 03,04,05,10 | Batch, audit and revision | Promotion transaction | Commit survives restart, failed batch leaves no facts and an audit trail | Fault injection, replay and restart | Partial |
-| I08 | Analytical refresh | 04,05,08,10,11 | Revisions and run status | Invalidation and reporting | Changed commit updates reads and flags stale derived results | Import delta then compare old and new scopes | Partial |
+| I03 | CSV and Excel intake | 04,05,10 | CSV and XLSX files | Staging readers | Equivalent encodings of the same records normalize identically | Paired format and bad workbook tests | Verified |
+| I04 | Schema validation and preview | 04,05,10 | Typed staged rows | Validation service | Preview shows sample and counts without business changes | Bad types, missing headers and preview-only test | Verified |
+| I05 | Invalid-record reporting | 04,05,10 | File, sheet, row and field | Issue store | Actionable redacted error for each failing record, blocked commit | Multi-error and sensitive-cell tests | Verified |
+| I06 | Deduplication and idempotency | 04,05,10 | File and row hashes, stable keys | Identity resolver | Same content no-ops, conflicting same key rejected, legitimate repeat dishes retained | Rename, reorder, overlap and concurrency tests | Verified |
+| I07 | Transactional persistence and history | 03,04,05,10 | Batch, audit and revision | Promotion transaction | Commit survives restart, failed batch leaves no facts and an audit trail | Fault injection, replay and restart | Verified |
+| I08 | Analytical refresh | 04,05,08,10,11 | Revisions and run status | Invalidation and reporting | Changed commit updates reads and flags stale derived results | Import delta then compare old and new scopes | Verified |
 
 ## J · Reporting
 
@@ -189,12 +195,12 @@ N01 records manual Git responsibility and the stop gate. N02 adds the release re
 | N01 | Original work and approval boundaries | 00–14 | Approval record and scoped files | Contributor protocol | No unrelated assets, implementation limited to approved phase | Inspect phase log, origins and changed files | Partial |
 | N02 | Truthful provenance and labelling | 02–14 | Release, seed, attribution and evidence | Catalogue and all outputs | Origin and revision remain visible, no simulated or public data claimed as company data | Inspect UI, run, download and demo | Partial |
 | N03 | Isolation across every path | 03–13 | Dataset grants, foreign keys and scopes | PostgreSQL policies and services | No mixed-source reads, writes, jobs, exports or cached responses | Adversarial cross-scope integration tests | Partial |
-| N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Partial |
-| N05 | Currency and unit preservation | 02–12 | Currency evidence and conversions | Normalization and display | No unjustified conversion or aggregation of unlike units | Foreign, unknown and mixed unit tests | Partial |
-| N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Partial |
-| N07 | Security, privacy and auditability | 01–13 | Roles, logs and sanitized files | Access and ingestion controls | Least privilege, safe exports, no credentials or private payment data exposed | Negative permission tests and log review | Partial |
-| N08 | Automated verification and independent audit | 01–14 | Tests, counts, revisions and findings | Phase gates | Codex records checks, fixes, reruns, limitations, traceability and Git synchronization per phase. Antigravity audits after integration and system testing before deployment | Review changed IDs, test evidence, branch hashes and pre-deployment audit closure | Partial |
-| N09 | Maintainable API and data contracts | 01–12 | Schema, views, typed responses | Migrations, FastAPI and clients | Schema changes migrate cleanly, clients share field semantics | Migration and OpenAPI contract suites | Partial |
+| N04 | No hardcoded metrics or invented defaults | 04–12 | Validated records and metric versions | Shared SQL and Python calculations | Input perturbations reach reports, unknowns remain unavailable | Lineage review and differential tests | Verified |
+| N05 | Currency and unit preservation | 02–12 | Currency evidence and conversions | Normalization and display | No unjustified conversion or aggregation of unlike units | Foreign, unknown and mixed unit tests | Verified |
+| N06 | Reproducible environment and persistence | 01–13 | Version locks, settings and backup | Local tooling and PostgreSQL | Clean setup, restart and restore yield same verified facts | Independent clean-machine rehearsal | Partial (CI fixtures, offline build, and isolated `pg_dump`/`pg_restore` parity verified; Phase 13 demo runbook open) |
+| N07 | Security, privacy and auditability | 01–13 | Roles, logs and sanitized files | Access and ingestion controls | Least privilege, safe exports, no credentials or private payment data exposed | Negative permission tests and log review | Partial (`test_security_phase12.py` + `chinar_reader` verified; Phase 13 host hardening open) |
+| N08 | Automated verification and independent audit | 01–14 | Tests, counts, revisions and findings | Phase gates | Codex records checks, fixes, reruns, limitations, traceability and Git synchronization per phase. Antigravity audits after integration and system testing before deployment | Review changed IDs, test evidence, branch hashes and pre-deployment audit closure | Partial (Phase 12 regression/perf/security verified; **post-Phase 12 independent Antigravity audit pending**) |
+| N09 | Maintainable API and data contracts | 01–12 | Schema, views, typed responses | Migrations, FastAPI and clients | Schema changes migrate cleanly, clients share field semantics | Migration and OpenAPI contract suites | Verified |
 | N10 | Affordable local demonstration and fallback | 13 | Pinned build, allowed data, runbook | Local deployment | Offline restart and demonstration work without hosted services | Disconnect network and rehearse restore | Planned |
 | N11 | Final documentation and viva readiness | 14 | Verified results, limitations and citations | Handover package | Reviewer can trace one value and one forecast end to end | Independent walkthrough and evidence audit | Planned |
 

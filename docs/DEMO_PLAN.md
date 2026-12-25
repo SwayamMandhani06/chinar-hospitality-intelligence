@@ -16,5 +16,6 @@ Live walkthrough against local PostgreSQL (`5433`), FastAPI (`8001`), and Next.j
 
 ## Recovery and academic honesty
 
-- **Startup**: Run `npm run dev` from repo root; if PostgreSQL is down, Compose brings up `chinar-intelligence-postgres-1` cleanly without touching existing data.
+- **Startup**: Run `npm run dev` from repo root; if PostgreSQL is down, Compose brings up `chinar-intelligence-postgres-1` cleanly without touching existing data. Overview loads all 9 live API cards in `~1.55 s` locally.
+- **Backup & Restore**: Logical `pg_dump -Fc` / `pg_restore` procedure rehearsed cleanly into isolated disposable PostgreSQL databases with verified KPI reconciliation ([Deployment & Backup Guide](DEPLOYMENT_READINESS.md)).
 - **Disclosures**: All figures in `B-chinar-513d6eeeaacf52` and `Chinar_Hospitality_Business_Data.xlsx` are deterministically simulated (seed `20261220`) inspired by 10 publicly listed Chinar Hospitality menu prices—never claimed as private company financials. Public evaluation (`A1`/`A2`) remains isolated for independent research reproducibility.
