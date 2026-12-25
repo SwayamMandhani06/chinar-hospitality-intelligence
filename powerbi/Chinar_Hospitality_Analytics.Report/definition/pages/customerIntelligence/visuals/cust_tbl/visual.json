@@ -1,0 +1,285 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "cust_tbl",
+  "position": {
+    "x": 20,
+    "y": 442,
+    "z": 22,
+    "height": 236,
+    "width": 1240,
+    "tabOrder": 220
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "cluster_label"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.cluster_label",
+              "nativeQueryRef": "cluster_label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "cutoff"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.cutoff",
+              "nativeQueryRef": "cutoff"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "is_current"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.is_current",
+              "nativeQueryRef": "is_current"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "customer_count"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.customer_count",
+              "nativeQueryRef": "customer_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "avg_recency_days"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.avg_recency_days",
+              "nativeQueryRef": "avg_recency_days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "avg_frequency"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.avg_frequency",
+              "nativeQueryRef": "avg_frequency"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "avg_monetary"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.avg_monetary",
+              "nativeQueryRef": "avg_monetary"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_customer_segments"
+                    }
+                  },
+                  "Property": "cluster_revenue"
+                }
+              },
+              "queryRef": "v_bi_fact_customer_segments.cluster_revenue",
+              "nativeQueryRef": "cluster_revenue"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFDFA'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E2D9C8'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Aggregate RFM Cluster Profiles (Individual Pseudonymized Records Isolated from BI Reader)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#211C1A'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cormorant Garamond'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

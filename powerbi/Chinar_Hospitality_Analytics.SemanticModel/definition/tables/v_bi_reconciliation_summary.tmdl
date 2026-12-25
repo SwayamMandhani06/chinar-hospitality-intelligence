@@ -1,0 +1,183 @@
+table v_bi_reconciliation_summary
+	lineageTag: db1096dd-a337-435a-a241-7f8a9e5bfa87
+
+	column dataset_id
+		dataType: string
+		isKey
+		lineageTag: 506cfdfc-10f4-49bd-aa7e-3eceeb7d3e55
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column name
+		dataType: string
+		lineageTag: 23a55a50-e142-4270-ae59-5660e4d3b4a0
+		summarizeBy: none
+		sourceColumn: name
+
+	column revision
+		dataType: int64
+		lineageTag: b1618f49-ab79-4cd9-a92a-ac2531fd1e1c
+		summarizeBy: sum
+		sourceColumn: revision
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: 4ce7a38c-1d32-4f16-a118-779f0c08d1c1
+		summarizeBy: none
+		sourceColumn: currency
+
+	column coverage_start
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 22746c8a-cd74-4424-a5c0-03182a5ae455
+		summarizeBy: none
+		sourceColumn: coverage_start
+
+		variation Variation
+			isDefault
+			relationship: 9e9096a3-0691-40e9-af9a-652afaff30dc
+			defaultHierarchy: LocalDateTable_da5d14d8-45ae-4f69-8ffe-cc8cee4fadb5.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column coverage_end
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 0ebf715a-3c98-4c8e-ad92-7f2d690fabb7
+		summarizeBy: none
+		sourceColumn: coverage_end
+
+		variation Variation
+			isDefault
+			relationship: 32873ff5-8d08-496a-a333-1dc6b4281a9d
+			defaultHierarchy: LocalDateTable_c460f621-4343-44ce-8b13-2ca407ac2134.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column completed_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f48516a0-fab8-4e4a-a51f-83f934e2266c
+		summarizeBy: sum
+		sourceColumn: completed_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: af7b870b-c625-47de-ab24-aaafb642e2b4
+		summarizeBy: sum
+		sourceColumn: cancelled_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_sales_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 6f9149c8-1f6e-4c5b-a6de-7b3abd4548e5
+		summarizeBy: sum
+		sourceColumn: gross_sales_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column discounts_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: ba0dcc30-6731-4a2c-a907-9203f8d1beed
+		summarizeBy: sum
+		sourceColumn: discounts_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column refunds_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 77fd18a3-8ee7-4f47-ac15-e0260d3a8dc0
+		summarizeBy: sum
+		sourceColumn: refunds_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_revenue_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 104f00ac-d6ff-4f9e-a548-b63fa6d781cb
+		summarizeBy: sum
+		sourceColumn: net_revenue_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column served_cogs_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 27dbd5cc-1c05-43d2-a8ae-8d71bda44887
+		summarizeBy: sum
+		sourceColumn: served_cogs_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_profit_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 4f85a5e7-359b-4fe3-a7bf-a6bc08e4043c
+		summarizeBy: sum
+		sourceColumn: gross_profit_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column expenses_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: d61cc1b1-7097-4e0a-ade0-9fe8fa08b261
+		summarizeBy: sum
+		sourceColumn: expenses_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column waste_cost_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 922ac9a7-767b-4b3d-af18-4c94afaaddbf
+		summarizeBy: sum
+		sourceColumn: waste_cost_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column shrinkage_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 485f3871-5e6c-4958-ac5f-11759c6a61ae
+		summarizeBy: sum
+		sourceColumn: shrinkage_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column operating_profit_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 318980a0-8636-42fb-ad39-57e9d6ee1d60
+		summarizeBy: sum
+		sourceColumn: operating_profit_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_stock_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 6d7c1982-3e38-4557-a01e-7321c3ef69ff
+		summarizeBy: sum
+		sourceColumn: closing_stock_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_reconciliation_summary = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_reconciliation_summary"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"name", type text}, {"revision", Int64.Type}, {"currency", type text}, {"coverage_start", type date}, {"coverage_end", type date}, {"completed_orders", Int64.Type}, {"cancelled_orders", Int64.Type}, {"gross_sales_inr", Currency.Type}, {"discounts_inr", Currency.Type}, {"refunds_inr", Currency.Type}, {"net_revenue_inr", Currency.Type}, {"served_cogs_inr", Currency.Type}, {"gross_profit_inr", Currency.Type}, {"expenses_inr", Currency.Type}, {"waste_cost_inr", Currency.Type}, {"shrinkage_inr", Currency.Type}, {"operating_profit_inr", Currency.Type}, {"closing_stock_inr", Currency.Type}})
+				in
+				    Typed

@@ -1,0 +1,160 @@
+table v_bi_fact_customer_segments
+	lineageTag: fb951f4c-561c-4ce5-a2a7-e8663f7d642c
+
+	column dataset_id
+		dataType: string
+		lineageTag: 0cc9adef-28d2-46be-a46c-fd2f9cc9462e
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column segment_run_id
+		dataType: int64
+		lineageTag: ecd76a8c-0486-42ea-a62c-9299c8a370dd
+		summarizeBy: sum
+		sourceColumn: segment_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column revision
+		dataType: int64
+		lineageTag: 362c72a3-452c-4176-afa2-a5469b6677d2
+		summarizeBy: sum
+		sourceColumn: revision
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		lineageTag: ef18bf3b-7e65-49c7-a212-360fe6ef264a
+		summarizeBy: none
+		sourceColumn: is_current
+
+	column start_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 9c7414ae-e6ea-4fbb-a432-171d8f1df095
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: 478265f7-941d-4d70-9658-577218cb2541
+			defaultHierarchy: LocalDateTable_d074d847-b4f4-4e7b-9b77-6acdd0d88dde.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cutoff
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 5691842e-7fda-4503-a323-f2054197f5d2
+		summarizeBy: none
+		sourceColumn: cutoff
+
+		variation Variation
+			isDefault
+			relationship: 374f4b21-805c-4fdd-9c1d-6f56c93431ff
+			defaultHierarchy: LocalDateTable_600de722-93cb-4624-a821-43d4f21efd6c.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column outcome
+		dataType: string
+		lineageTag: 1475438b-0444-48d1-a2f9-5895ca18fa3d
+		summarizeBy: none
+		sourceColumn: outcome
+
+	column created_at
+		dataType: dateTime
+		lineageTag: 0e347b33-914b-4ca2-a05d-7c8844e372b5
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 3c195414-b698-47b7-8d29-6c02a890920a
+			defaultHierarchy: LocalDateTable_12e95251-def9-4ff5-9f06-4ea54ea90329.'Date Hierarchy'
+
+	column chosen_k
+		dataType: int64
+		lineageTag: 357c8823-3154-4b4c-a054-2a1d073fac24
+		summarizeBy: sum
+		sourceColumn: chosen_k
+
+		annotation SummarizationSetBy = Automatic
+
+	column population
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 35f2cb01-8ba5-44e4-acfa-4311d147c73c
+		summarizeBy: sum
+		sourceColumn: population
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: int64
+		lineageTag: dde30ab3-a3c3-415f-a42f-9d4e2f90f20c
+		summarizeBy: sum
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: 8a6f4613-17fd-4e7b-aa45-b611666b31a0
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+	column customer_count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: db42e4bd-416e-4fd4-a66c-74efb179de39
+		summarizeBy: sum
+		sourceColumn: customer_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_revenue
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: f948cabf-646d-48ec-abac-e1086d594e43
+		summarizeBy: sum
+		sourceColumn: cluster_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_recency_days
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 6363cbeb-21f3-429d-a4dc-21cfed8bb0fa
+		summarizeBy: sum
+		sourceColumn: avg_recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_frequency
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 0d7f4107-39cf-47f5-a81d-27f713fe0247
+		summarizeBy: sum
+		sourceColumn: avg_frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_monetary
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 954e9ad6-5803-4a7b-af1e-5453d90ec21a
+		summarizeBy: sum
+		sourceColumn: avg_monetary
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_customer_segments = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_customer_segments"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"segment_run_id", Int64.Type}, {"revision", Int64.Type}, {"is_current", type logical}, {"start_date", type date}, {"cutoff", type date}, {"outcome", type text}, {"created_at", type datetimezone}, {"chosen_k", Int64.Type}, {"population", Int64.Type}, {"cluster_id", Int64.Type}, {"cluster_label", type text}, {"customer_count", Int64.Type}, {"cluster_revenue", Currency.Type}, {"avg_recency_days", Currency.Type}, {"avg_frequency", Currency.Type}, {"avg_monetary", Currency.Type}})
+				in
+				    Typed

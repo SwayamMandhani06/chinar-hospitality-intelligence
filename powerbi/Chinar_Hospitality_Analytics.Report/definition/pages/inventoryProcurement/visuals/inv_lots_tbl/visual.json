@@ -1,0 +1,313 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "inv_lots_tbl",
+  "position": {
+    "x": 20,
+    "y": 442,
+    "z": 22,
+    "height": 236,
+    "width": 1240,
+    "tabOrder": 220
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_dim_outlet"
+                    }
+                  },
+                  "Property": "outlet_name"
+                }
+              },
+              "queryRef": "v_bi_dim_outlet.outlet_name",
+              "nativeQueryRef": "outlet_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_dim_ingredient"
+                    }
+                  },
+                  "Property": "ingredient_name"
+                }
+              },
+              "queryRef": "v_bi_dim_ingredient.ingredient_name",
+              "nativeQueryRef": "ingredient_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_dim_ingredient"
+                    }
+                  },
+                  "Property": "unit_symbol"
+                }
+              },
+              "queryRef": "v_bi_dim_ingredient.unit_symbol",
+              "nativeQueryRef": "unit_symbol"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_inventory_lots"
+                    }
+                  },
+                  "Property": "received_on"
+                }
+              },
+              "queryRef": "v_bi_fact_inventory_lots.received_on",
+              "nativeQueryRef": "received_on"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_inventory_lots"
+                    }
+                  },
+                  "Property": "expiry_date"
+                }
+              },
+              "queryRef": "v_bi_fact_inventory_lots.expiry_date",
+              "nativeQueryRef": "expiry_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_bi_fact_inventory_lots"
+                    }
+                  },
+                  "Property": "is_expired"
+                }
+              },
+              "queryRef": "v_bi_fact_inventory_lots.is_expired",
+              "nativeQueryRef": "is_expired"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Closing Inventory Qty"
+                }
+              },
+              "queryRef": "_Measures.Closing Inventory Qty",
+              "nativeQueryRef": "Closing Inventory Qty"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Usable Inventory Qty"
+                }
+              },
+              "queryRef": "_Measures.Usable Inventory Qty",
+              "nativeQueryRef": "Usable Inventory Qty"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Closing Inventory Value (INR)"
+                }
+              },
+              "queryRef": "_Measures.Closing Inventory Value (INR)",
+              "nativeQueryRef": "Closing Inventory Value (INR)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Inventory Turnover (vs Closing)"
+                }
+              },
+              "queryRef": "_Measures.Inventory Turnover (vs Closing)",
+              "nativeQueryRef": "Inventory Turnover (vs Closing)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFDFA'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E2D9C8'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stock Lot Valuation, Expiry Status & Turnover Ledger'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#211C1A'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cormorant Garamond'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

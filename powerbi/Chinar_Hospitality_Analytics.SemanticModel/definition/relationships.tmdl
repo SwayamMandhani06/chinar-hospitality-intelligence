@@ -1,0 +1,195 @@
+relationship 5f962d3a-878e-4adf-ac16-9e7d8653261b
+	fromColumn: v_bi_fact_sales_orders.business_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 299a8575-a37d-4fa4-adb2-cd0451fd619b
+	fromColumn: v_bi_fact_sales_orders.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 3b60cc49-9988-4b77-a47e-51070636c8b0
+	fromColumn: v_bi_fact_sales_lines.business_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 08d6bb61-cbcc-4063-a704-91122b0d7172
+	fromColumn: v_bi_fact_sales_lines.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 5a01b9a0-69e0-472e-ad10-e7279dd32daa
+	fromColumn: v_bi_fact_sales_lines.dish_id
+	toColumn: v_bi_dim_dish.dish_id
+
+relationship 533775de-d55c-4294-a0a6-f606f55a2909
+	fromColumn: v_bi_fact_sales_lines.category_id
+	toColumn: v_bi_dim_category.category_id
+
+relationship ba6d0dae-66b6-40e1-a82f-847385932ff7
+	fromColumn: v_bi_fact_inventory_lots.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 8bca6244-6e88-4cf2-a568-63a6499baa52
+	fromColumn: v_bi_fact_inventory_lots.ingredient_id
+	toColumn: v_bi_dim_ingredient.ingredient_id
+
+relationship 55afe8f1-7e78-4b6e-abbe-e543bbfe408d
+	fromColumn: v_bi_fact_inventory_movements.effective_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 1aad6a0d-6109-4b08-ac28-24f44b044bbb
+	fromColumn: v_bi_fact_inventory_movements.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 221a4e37-104e-427d-afb2-fd311fe6c4ab
+	fromColumn: v_bi_fact_inventory_movements.ingredient_id
+	toColumn: v_bi_dim_ingredient.ingredient_id
+
+relationship b2c9c97d-da23-477e-a771-eee5e206df8c
+	fromColumn: v_bi_fact_catering_events.service_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship ecad1182-a232-4937-abaf-86f0a9f34874
+	fromColumn: v_bi_fact_catering_events.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship ce2c3dff-d2e4-419c-a226-a86e47440afe
+	fromColumn: v_bi_fact_waste.occurred_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 9634166e-0da2-4aa7-ac21-a015ab6d136a
+	fromColumn: v_bi_fact_waste.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship a31cdfba-110e-47ea-a2e6-a1a34ce94eea
+	fromColumn: v_bi_fact_waste.ingredient_id
+	toColumn: v_bi_dim_ingredient.ingredient_id
+
+relationship 42d99642-4fd9-4b33-a7fe-7cd7612fd04e
+	fromColumn: v_bi_fact_waste.dish_id
+	toColumn: v_bi_dim_dish.dish_id
+
+relationship 0d9f3229-e1d4-4491-ad56-a8f35ef2e3a0
+	fromColumn: v_bi_fact_expenses.incurred_on
+	toColumn: v_bi_dim_date.date_key
+
+relationship c761761b-8cf1-42aa-a1b4-e4bb62b94ad1
+	fromColumn: v_bi_fact_expenses.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 6f36c1cb-058e-4317-a01f-247cd586c868
+	fromColumn: v_bi_fact_shrinkage.effective_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 5d0a315b-fb68-4b50-a4e5-cb650e66927b
+	fromColumn: v_bi_fact_shrinkage.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 11e4b482-f363-434f-a273-ff372d80ce06
+	fromColumn: v_bi_fact_shrinkage.ingredient_id
+	toColumn: v_bi_dim_ingredient.ingredient_id
+
+relationship b774dbd9-0420-4949-abf7-51c2010d12f8
+	isActive: false
+	fromColumn: v_bi_fact_forecasts.forecast_date
+	toColumn: v_bi_dim_date.date_key
+
+relationship 9e7d5447-9d4f-43dc-ae71-f49ad526ad96
+	fromColumn: v_bi_fact_forecasts.outlet_id
+	toColumn: v_bi_dim_outlet.outlet_id
+
+relationship 50687108-4046-46a9-a63a-0f3fb7f6614e
+	fromColumn: v_bi_fact_forecasts.dish_id
+	toColumn: v_bi_dim_dish.dish_id
+
+relationship a3a6addb-facd-43f6-b56b-149cd6a985aa
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_dim_dataset.source_at
+	toColumn: LocalDateTable_ac93d456-7a68-4105-bb1c-07a77e2ca65d.Date
+
+relationship 7015ff11-e7d8-4396-a7ce-0f96078b892e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_dim_dataset.coverage_start
+	toColumn: LocalDateTable_81126fee-e567-4054-9f69-68cdeceaee96.Date
+
+relationship fe71b374-cf9c-48de-a6d5-4861215783bf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_dim_dataset.coverage_end
+	toColumn: LocalDateTable_72f92fe7-f553-4a9b-8a42-4d623eebb5fd.Date
+
+relationship 35a03a09-29eb-4012-b688-fb6ac2ff28a9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_sales_orders.ordered_on
+	toColumn: LocalDateTable_e8cf377f-54a4-4b20-bfb4-937f5b7a35bc.Date
+
+relationship 37490332-c953-438d-a2bf-41eeb7566040
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_sales_lines.ordered_on
+	toColumn: LocalDateTable_6203f240-64c2-4dde-a4ea-737640a47871.Date
+
+relationship e43f0f97-f657-4847-9e2b-89545df92bc8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_inventory_lots.received_on
+	toColumn: LocalDateTable_57191ae5-92c0-44a3-a7ce-9bdf0cf32c06.Date
+
+relationship 16956e82-c3e0-4b2a-821b-20db4316c408
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_inventory_lots.expiry_date
+	toColumn: LocalDateTable_7cf1a5a0-8f03-4e0d-aca4-c85f29895690.Date
+
+relationship fe9c50d2-6d40-4769-aa8e-e5626d3567c4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_inventory_lots.as_of_date
+	toColumn: LocalDateTable_9b10dc74-ff64-4127-b928-3e67a67c9301.Date
+
+relationship 2d9f9a48-04b5-42a9-8a30-ab210bf7377f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_inventory_movements.effective_at
+	toColumn: LocalDateTable_b79bb9e2-b918-4757-af8a-2d2a5192ed7d.Date
+
+relationship 6cf7c3ee-654d-43f7-a96d-2d2aea2ad6f1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_catering_events.booking_date
+	toColumn: LocalDateTable_a9f8b266-818b-4fa5-82d5-e9559c3e50e3.Date
+
+relationship 0f9ceb2b-4168-439a-9fd4-6b5707ffe5a8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_catering_events.decision_date
+	toColumn: LocalDateTable_4c8a0016-9963-452c-b20a-cebcf646797b.Date
+
+relationship 8c2a14fd-ce44-4235-a7e0-981928004627
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_waste.occurred_at
+	toColumn: LocalDateTable_69ac87ca-a7a2-4ddb-8851-01b12d904d24.Date
+
+relationship 947b93d5-f828-4a23-bc52-5073537405d4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_forecasts.origin
+	toColumn: LocalDateTable_09d06cfe-bd0e-4e3d-9833-dece5318eb96.Date
+
+relationship 49f4f60e-1961-4b90-8599-a1a966b6fc17
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_forecasts.created_at
+	toColumn: LocalDateTable_4fc5ae32-2975-4bb8-9273-803e53fbdb60.Date
+
+relationship 478265f7-941d-4d70-9658-577218cb2541
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_customer_segments.start_date
+	toColumn: LocalDateTable_d074d847-b4f4-4e7b-9b77-6acdd0d88dde.Date
+
+relationship 374f4b21-805c-4fdd-9c1d-6f56c93431ff
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_customer_segments.cutoff
+	toColumn: LocalDateTable_600de722-93cb-4624-a821-43d4f21efd6c.Date
+
+relationship 3c195414-b698-47b7-8d29-6c02a890920a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_fact_customer_segments.created_at
+	toColumn: LocalDateTable_12e95251-def9-4ff5-9f06-4ea54ea90329.Date
+
+relationship 9e9096a3-0691-40e9-af9a-652afaff30dc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_reconciliation_summary.coverage_start
+	toColumn: LocalDateTable_da5d14d8-45ae-4f69-8ffe-cc8cee4fadb5.Date
+
+relationship 32873ff5-8d08-496a-a333-1dc6b4281a9d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_bi_reconciliation_summary.coverage_end
+	toColumn: LocalDateTable_c460f621-4343-44ce-8b13-2ca407ac2134.Date

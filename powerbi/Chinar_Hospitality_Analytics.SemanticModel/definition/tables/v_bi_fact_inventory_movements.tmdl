@@ -1,0 +1,122 @@
+table v_bi_fact_inventory_movements
+	lineageTag: cad108a5-ed24-46a3-adb0-149de968ae4c
+
+	column dataset_id
+		dataType: string
+		lineageTag: 9441cc18-09f0-4d2b-a2c7-4213f2fc093f
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column movement_id
+		dataType: int64
+		isKey
+		lineageTag: 422edcc2-fa98-4a3a-ae0b-80203bf0e342
+		summarizeBy: sum
+		sourceColumn: movement_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_id
+		dataType: int64
+		lineageTag: 61222bf6-2189-4a26-a54e-cb71e3da48d7
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column ingredient_id
+		dataType: int64
+		lineageTag: ec51fab6-cb62-41ab-a7fd-0e5c59abfebc
+		summarizeBy: none
+		sourceColumn: ingredient_id
+
+	column lot_id
+		dataType: int64
+		lineageTag: 9ab63df4-66c2-486f-ab64-129a2cf4b09a
+		summarizeBy: sum
+		sourceColumn: lot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 19fc22e8-b1c0-4e7e-a247-51d3762d9391
+		summarizeBy: none
+		sourceColumn: effective_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column effective_at
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 32fb5061-2c52-46a3-ae75-4ebcdb0266b9
+		summarizeBy: none
+		sourceColumn: effective_at
+
+		variation Variation
+			isDefault
+			relationship: 2d9f9a48-04b5-42a9-8a30-ab210bf7377f
+			defaultHierarchy: LocalDateTable_b79bb9e2-b918-4757-af8a-2d2a5192ed7d.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column kind
+		dataType: string
+		lineageTag: 3aafc560-47b9-426b-a55d-9007994b8db3
+		summarizeBy: none
+		sourceColumn: kind
+
+	column basis_kind
+		dataType: string
+		lineageTag: 9a0d94e8-26d9-4513-a671-0a3a23342148
+		summarizeBy: none
+		sourceColumn: basis_kind
+
+	column signed_qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: f8061247-546f-4e0f-a3c6-6742cc281d52
+		summarizeBy: sum
+		sourceColumn: signed_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: c649773f-6a5b-4caf-aa0d-a1e31c4619b1
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column valued_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 5d6ec3ec-0958-415e-a7e2-79a44418f705
+		summarizeBy: sum
+		sourceColumn: valued_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: int64
+		lineageTag: 6d13d4b5-1c6d-47d9-a681-cf679d11cb84
+		summarizeBy: sum
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 0b572152-832e-4685-ac03-13aa20968e44
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition v_bi_fact_inventory_movements = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_inventory_movements"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"movement_id", Int64.Type}, {"outlet_id", Int64.Type}, {"ingredient_id", Int64.Type}, {"lot_id", Int64.Type}, {"effective_date", type date}, {"effective_at", type date}, {"kind", type text}, {"basis_kind", type text}, {"signed_qty", Currency.Type}, {"unit_cost", Currency.Type}, {"valued_amount", Currency.Type}, {"batch_id", Int64.Type}, {"segment", type text}})
+				in
+				    Typed

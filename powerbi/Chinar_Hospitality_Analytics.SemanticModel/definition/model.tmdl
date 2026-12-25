@@ -1,0 +1,55 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["_Measures","v_bi_dim_dataset","v_bi_dim_date","v_bi_dim_outlet","v_bi_dim_category","v_bi_dim_dish","v_bi_dim_ingredient","v_bi_fact_sales_orders","v_bi_fact_sales_lines","v_bi_fact_inventory_lots","v_bi_fact_inventory_movements","v_bi_fact_catering_events","v_bi_fact_waste","v_bi_fact_expenses","v_bi_fact_shrinkage","v_bi_fact_forecasts","v_bi_fact_customer_segments","v_bi_reconciliation_summary","PgHost","PgDatabase","DatasetScope","ConnectionMode","SnapshotFolder","LoadChinarTable"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table v_bi_dim_dataset
+ref table v_bi_dim_date
+ref table v_bi_dim_outlet
+ref table v_bi_dim_category
+ref table v_bi_dim_dish
+ref table v_bi_dim_ingredient
+ref table v_bi_fact_sales_orders
+ref table v_bi_fact_sales_lines
+ref table v_bi_fact_inventory_lots
+ref table v_bi_fact_inventory_movements
+ref table v_bi_fact_catering_events
+ref table v_bi_fact_waste
+ref table v_bi_fact_expenses
+ref table v_bi_fact_shrinkage
+ref table v_bi_fact_forecasts
+ref table v_bi_fact_customer_segments
+ref table v_bi_reconciliation_summary
+ref table DateTableTemplate_6574d069-f28e-41fc-bb6e-6a2ff040984a
+ref table LocalDateTable_ac93d456-7a68-4105-bb1c-07a77e2ca65d
+ref table LocalDateTable_81126fee-e567-4054-9f69-68cdeceaee96
+ref table LocalDateTable_72f92fe7-f553-4a9b-8a42-4d623eebb5fd
+ref table LocalDateTable_e8cf377f-54a4-4b20-bfb4-937f5b7a35bc
+ref table LocalDateTable_6203f240-64c2-4dde-a4ea-737640a47871
+ref table LocalDateTable_57191ae5-92c0-44a3-a7ce-9bdf0cf32c06
+ref table LocalDateTable_7cf1a5a0-8f03-4e0d-aca4-c85f29895690
+ref table LocalDateTable_9b10dc74-ff64-4127-b928-3e67a67c9301
+ref table LocalDateTable_b79bb9e2-b918-4757-af8a-2d2a5192ed7d
+ref table LocalDateTable_a9f8b266-818b-4fa5-82d5-e9559c3e50e3
+ref table LocalDateTable_4c8a0016-9963-452c-b20a-cebcf646797b
+ref table LocalDateTable_69ac87ca-a7a2-4ddb-8851-01b12d904d24
+ref table LocalDateTable_09d06cfe-bd0e-4e3d-9833-dece5318eb96
+ref table LocalDateTable_4fc5ae32-2975-4bb8-9273-803e53fbdb60
+ref table LocalDateTable_d074d847-b4f4-4e7b-9b77-6acdd0d88dde
+ref table LocalDateTable_600de722-93cb-4624-a821-43d4f21efd6c
+ref table LocalDateTable_12e95251-def9-4ff5-9f06-4ea54ea90329
+ref table LocalDateTable_da5d14d8-45ae-4f69-8ffe-cc8cee4fadb5
+ref table LocalDateTable_c460f621-4343-44ce-8b13-2ca407ac2134
+
+ref cultureInfo en-IN

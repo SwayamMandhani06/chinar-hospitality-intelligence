@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Chinar_Hospitality_Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b890c3b9-96c8-4886-aba7-4bed7ee114b3"
+  }
+}

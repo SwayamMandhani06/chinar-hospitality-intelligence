@@ -1,0 +1,48 @@
+table v_bi_dim_ingredient
+	lineageTag: 0f2b27ec-479f-4ad1-abc9-aec953b9963e
+
+	column dataset_id
+		dataType: string
+		lineageTag: bf781a18-d9dd-407a-a6ca-8a85ffb9da25
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column ingredient_id
+		dataType: int64
+		isKey
+		lineageTag: 6efa2385-9269-4b88-a5d1-bfed468bf387
+		summarizeBy: none
+		sourceColumn: ingredient_id
+
+	column ingredient_name
+		dataType: string
+		lineageTag: 33b104f6-e8ca-4d9e-a74f-d404158d4fc0
+		summarizeBy: none
+		sourceColumn: ingredient_name
+
+	column material_kind
+		dataType: string
+		lineageTag: 8af9d179-5317-4d25-ad45-6ca16676fc3c
+		summarizeBy: none
+		sourceColumn: material_kind
+
+	column unit_id
+		dataType: int64
+		lineageTag: 0273ee39-147a-4959-aa6b-9066a1d4b352
+		summarizeBy: none
+		sourceColumn: unit_id
+
+	column unit_symbol
+		dataType: string
+		lineageTag: d3dc598b-4e94-4cb3-a68a-31cf47905ed8
+		summarizeBy: none
+		sourceColumn: unit_symbol
+
+	partition v_bi_dim_ingredient = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_ingredient"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"ingredient_id", Int64.Type}, {"ingredient_name", type text}, {"material_kind", type text}, {"unit_id", Int64.Type}, {"unit_symbol", type text}})
+				in
+				    Typed

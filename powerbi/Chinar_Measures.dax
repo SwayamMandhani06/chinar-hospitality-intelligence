@@ -1,0 +1,430 @@
+/*
+ * Chinar Hospitality Intelligence — Power BI DAX Measures Library
+ * Reference contract: docs/KPI_DEFINITIONS.md (K01-K34)
+ * Authoritative PostgreSQL source views: backend/alembic/versions/0007_bi_reporting_views.sql
+ *
+ * Grain separation rule:
+ *   - Order-level counts, Net Revenue, and Order AOV read from v_bi_fact_sales_orders.
+ *   - Dish-level quantities and item contributions read from v_bi_fact_sales_lines.
+ *   - Waste costs are already divided by 100000 in v_bi_fact_waste (no additional scaling).
+ *   - Unknown/incomplete costs return BLANK() rather than substituting 0.
+ */
+
+// ---------------------------------------------------------------------------
+// 1. Sales & Revenue (Order Grain — v_bi_fact_sales_orders)
+// ---------------------------------------------------------------------------
+
+Completed Orders =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[completed_order_count] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Cancelled Orders =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[cancelled_order_count] ),
+    v_bi_fact_sales_orders[status] = "cancelled"
+)
+
+Gross Sales (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[gross_amount] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Discounts (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[discount_amount] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Refunds (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[refund_amount] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Net Revenue (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[net_revenue] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Net Sales (INR) =
+[Net Revenue (INR)]
+
+Revenue Growth MoM % =
+VAR PrevRev =
+    CALCULATE (
+        [Net Revenue (INR)],
+        DATEADD ( v_bi_dim_date[date_key], -1, MONTH )
+    )
+RETURN
+    IF ( ISBLANK ( PrevRev ) || PrevRev <= 0, BLANK (), DIVIDE ( [Net Revenue (INR)] - PrevRev, PrevRev ) )
+
+Portions Sold =
+CALCULATE (
+    SUM ( v_bi_fact_sales_orders[portions_sold] ),
+    v_bi_fact_sales_orders[status] = "completed"
+)
+
+Average Order Value (INR) =
+DIVIDE ( [Net Revenue (INR)], [Completed Orders] )
+
+Cancellation Rate % =
+DIVIDE (
+    [Cancelled Orders],
+    [Completed Orders] + [Cancelled Orders]
+)
+
+// ---------------------------------------------------------------------------
+// 2. Dish / Menu Performance (Line Grain — v_bi_fact_sales_lines)
+// ---------------------------------------------------------------------------
+
+Dish Quantity Sold =
+CALCULATE (
+    SUM ( v_bi_fact_sales_lines[qty] ),
+    v_bi_fact_sales_lines[order_status] = "completed"
+)
+
+Dish Net Revenue (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_sales_lines[net_revenue] ),
+    v_bi_fact_sales_lines[order_status] = "completed"
+)
+
+Dish Served Food Cost (INR) =
+VAR CompletedRows =
+    FILTER (
+        v_bi_fact_sales_lines,
+        v_bi_fact_sales_lines[order_status] = "completed"
+    )
+VAR MissingCost =
+    COUNTROWS ( FILTER ( CompletedRows, ISBLANK ( v_bi_fact_sales_lines[served_food_cost] ) ) )
+RETURN
+    IF (
+        COUNTROWS ( CompletedRows ) = 0 || MissingCost > 0,
+        BLANK (),
+        SUMX ( CompletedRows, v_bi_fact_sales_lines[served_food_cost] )
+    )
+
+Dish Gross Profit (INR) =
+VAR Rev = [Dish Net Revenue (INR)]
+VAR Cost = [Dish Served Food Cost (INR)]
+RETURN
+    IF ( ISBLANK ( Rev ) || ISBLANK ( Cost ), BLANK (), Rev - Cost )
+
+Dish Gross Margin % =
+DIVIDE ( [Dish Gross Profit (INR)], [Dish Net Revenue (INR)] )
+
+Dish Revenue Share % =
+DIVIDE (
+    [Dish Net Revenue (INR)],
+    CALCULATE ( [Dish Net Revenue (INR)], ALLSELECTED ( v_bi_dim_dish ) )
+)
+
+Dish Revenue Rank =
+IF (
+    ISINSCOPE ( v_bi_dim_dish[dish_name] ) && NOT ISBLANK ( [Dish Net Revenue (INR)] ),
+    RANKX ( ALLSELECTED ( v_bi_dim_dish ), [Dish Net Revenue (INR)], , DESC, DENSE ),
+    BLANK ()
+)
+
+// ---------------------------------------------------------------------------
+// 3. Profitability & Operating Margin (K06-K10, K31-K33)
+// ---------------------------------------------------------------------------
+
+Served Food Cost (INR) =
+VAR CompletedOrders =
+    FILTER (
+        v_bi_fact_sales_orders,
+        v_bi_fact_sales_orders[status] = "completed"
+    )
+VAR UnknownOrders =
+    COUNTROWS ( FILTER ( CompletedOrders, ISBLANK ( v_bi_fact_sales_orders[served_food_cost] ) ) )
+RETURN
+    IF (
+        COUNTROWS ( CompletedOrders ) = 0 || UnknownOrders > 0,
+        BLANK (),
+        SUMX ( CompletedOrders, v_bi_fact_sales_orders[served_food_cost] )
+    )
+
+Gross Profit (INR) =
+VAR Rev = [Net Revenue (INR)]
+VAR Cogs = [Served Food Cost (INR)]
+RETURN
+    IF ( ISBLANK ( Rev ) || ISBLANK ( Cogs ), BLANK (), Rev - Cogs )
+
+Gross Margin % =
+DIVIDE ( [Gross Profit (INR)], [Net Revenue (INR)] )
+
+Food Cost % =
+DIVIDE ( [Served Food Cost (INR)], [Net Revenue (INR)] )
+
+Operating Expenses (INR) =
+COALESCE ( SUM ( v_bi_fact_expenses[signed_amount] ), 0 )
+
+Direct Catering Expenses (INR) =
+CALCULATE (
+    [Operating Expenses (INR)],
+    NOT ISBLANK ( v_bi_fact_expenses[event_id] )
+)
+
+Common Operating Expenses (INR) =
+CALCULATE (
+    [Operating Expenses (INR)],
+    ISBLANK ( v_bi_fact_expenses[event_id] )
+)
+
+Food Waste Cost (INR) =
+VAR MissingWasteCost =
+    COUNTROWS ( FILTER ( v_bi_fact_waste, ISBLANK ( v_bi_fact_waste[waste_cost_inr] ) ) )
+RETURN
+    IF ( MissingWasteCost > 0, BLANK (), COALESCE ( SUM ( v_bi_fact_waste[waste_cost_inr] ), 0 ) )
+
+Inventory Shrinkage Cost (INR) =
+VAR MissingShrinkCost =
+    COUNTROWS (
+        FILTER (
+            v_bi_fact_shrinkage,
+            v_bi_fact_shrinkage[reason] = "shrinkage"
+                && ISBLANK ( v_bi_fact_shrinkage[shrinkage_cost_inr] )
+        )
+    )
+RETURN
+    IF (
+        MissingShrinkCost > 0,
+        BLANK (),
+        COALESCE ( SUM ( v_bi_fact_shrinkage[shrinkage_cost_inr] ), 0 )
+    )
+
+Operating Profit (INR) =
+VAR GP = [Gross Profit (INR)]
+VAR Exp = [Operating Expenses (INR)]
+VAR WasteCost = [Food Waste Cost (INR)]
+VAR ShrinkCost = [Inventory Shrinkage Cost (INR)]
+RETURN
+    IF (
+        ISBLANK ( GP ) || ISBLANK ( WasteCost ) || ISBLANK ( ShrinkCost ),
+        BLANK (),
+        GP - Exp - WasteCost - ShrinkCost
+    )
+
+Operating Margin % =
+DIVIDE ( [Operating Profit (INR)], [Net Revenue (INR)] )
+
+// ---------------------------------------------------------------------------
+// 4. Inventory & Procurement (K13-K16, K23-K24)
+// ---------------------------------------------------------------------------
+
+Closing Inventory Qty =
+SUM ( v_bi_fact_inventory_lots[closing_qty] )
+
+Usable Inventory Qty =
+SUM ( v_bi_fact_inventory_lots[usable_qty] )
+
+Expired Inventory Qty =
+CALCULATE (
+    SUM ( v_bi_fact_inventory_lots[closing_qty] ),
+    v_bi_fact_inventory_lots[is_expired] = TRUE ()
+)
+
+Closing Inventory Value (INR) =
+VAR UnvaluedLots =
+    COUNTROWS (
+        FILTER (
+            v_bi_fact_inventory_lots,
+            v_bi_fact_inventory_lots[closing_qty] <> 0
+                && ISBLANK ( v_bi_fact_inventory_lots[closing_value] )
+        )
+    )
+RETURN
+    IF ( UnvaluedLots > 0, BLANK (), SUM ( v_bi_fact_inventory_lots[closing_value] ) )
+
+Usable Inventory Ratio % =
+DIVIDE ( [Usable Inventory Qty], [Closing Inventory Qty] )
+
+Inventory Issue Usage Qty =
+- CALCULATE (
+    SUM ( v_bi_fact_inventory_movements[signed_qty] ),
+    v_bi_fact_inventory_movements[basis_kind] = "issue"
+)
+
+Inventory Issue Value (INR) =
+- CALCULATE (
+    SUM ( v_bi_fact_inventory_movements[valued_amount] ),
+    v_bi_fact_inventory_movements[basis_kind] = "issue"
+)
+
+Inventory Turnover (vs Closing) =
+DIVIDE ( [Inventory Issue Value (INR)], [Closing Inventory Value (INR)] )
+
+// ---------------------------------------------------------------------------
+// 5. Catering Performance (K19-K22)
+// ---------------------------------------------------------------------------
+
+Catering Events =
+DISTINCTCOUNT ( v_bi_fact_catering_events[event_id] )
+
+Delivered Catering Events =
+CALCULATE (
+    DISTINCTCOUNT ( v_bi_fact_catering_events[event_id] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Billed Revenue (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_catering_events[billed_revenue] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Direct Cost (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_catering_events[direct_total_cost] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Contribution (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_catering_events[event_contribution] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Margin % =
+DIVIDE ( [Catering Contribution (INR)], [Catering Billed Revenue (INR)] )
+
+Catering Actual Guests =
+CALCULATE (
+    SUM ( v_bi_fact_catering_events[actual_guests] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Expected Guests =
+CALCULATE (
+    SUM ( v_bi_fact_catering_events[expected_guests] ),
+    v_bi_fact_catering_events[status] = "delivered"
+)
+
+Catering Guest Variance =
+[Catering Actual Guests] - [Catering Expected Guests]
+
+Catering Attendance Variance % =
+DIVIDE ( [Catering Guest Variance], [Catering Expected Guests] )
+
+Catering Revenue per Guest (INR) =
+DIVIDE ( [Catering Billed Revenue (INR)], [Catering Actual Guests] )
+
+Catering Cost per Guest (INR) =
+DIVIDE ( [Catering Direct Cost (INR)], [Catering Actual Guests] )
+
+// ---------------------------------------------------------------------------
+// 6. Food Waste & Loss Analysis (K10-K12)
+// ---------------------------------------------------------------------------
+
+Waste Incidents =
+COUNTROWS ( v_bi_fact_waste )
+
+Waste Quantity =
+SUM ( v_bi_fact_waste[qty] )
+
+Waste % of Net Revenue =
+DIVIDE ( [Food Waste Cost (INR)], [Net Revenue (INR)] )
+
+Raw Waste Cost (INR) =
+CALCULATE ( [Food Waste Cost (INR)], v_bi_fact_waste[stage] = "raw" )
+
+Prepared Waste Cost (INR) =
+CALCULATE ( [Food Waste Cost (INR)], v_bi_fact_waste[stage] = "prepared" )
+
+// ---------------------------------------------------------------------------
+// 7. Forecasting & Customer Intelligence (K17-K18, K25, K27, K28)
+// ---------------------------------------------------------------------------
+
+Current Revenue Forecast (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_forecasts[predicted_value] ),
+    v_bi_fact_forecasts[is_current] = TRUE (),
+    v_bi_fact_forecasts[target] = "revenue"
+)
+
+Current Demand Forecast (Portions) =
+CALCULATE (
+    SUM ( v_bi_fact_forecasts[predicted_value] ),
+    v_bi_fact_forecasts[is_current] = TRUE (),
+    v_bi_fact_forecasts[target] = "demand"
+)
+
+Customer Segment Population =
+CALCULATE (
+    SUM ( v_bi_fact_customer_segments[customer_count] ),
+    v_bi_fact_customer_segments[is_current] = TRUE (),
+    v_bi_fact_customer_segments[outcome] = "selected"
+)
+
+Segmented Customer Revenue (INR) =
+CALCULATE (
+    SUM ( v_bi_fact_customer_segments[cluster_revenue] ),
+    v_bi_fact_customer_segments[is_current] = TRUE (),
+    v_bi_fact_customer_segments[outcome] = "selected"
+)
+
+Avg Segment Recency (Days) =
+DIVIDE (
+    CALCULATE (
+        SUMX (
+            FILTER (
+                v_bi_fact_customer_segments,
+                v_bi_fact_customer_segments[is_current] = TRUE ()
+                    && v_bi_fact_customer_segments[outcome] = "selected"
+            ),
+            v_bi_fact_customer_segments[avg_recency_days]
+                * v_bi_fact_customer_segments[customer_count]
+        )
+    ),
+    [Customer Segment Population]
+)
+
+Avg Segment Frequency (Orders) =
+DIVIDE (
+    CALCULATE (
+        SUMX (
+            FILTER (
+                v_bi_fact_customer_segments,
+                v_bi_fact_customer_segments[is_current] = TRUE ()
+                    && v_bi_fact_customer_segments[outcome] = "selected"
+            ),
+            v_bi_fact_customer_segments[avg_frequency]
+                * v_bi_fact_customer_segments[customer_count]
+        )
+    ),
+    [Customer Segment Population]
+)
+
+Avg Segment Spend (INR) =
+DIVIDE ( [Segmented Customer Revenue (INR)], [Customer Segment Population] )
+
+Simulated Data Disclosure =
+"Simulated hospitality academic dataset (INR, Asia/Kolkata) · Workspace B-chinar · Source: PostgreSQL v_bi_* views"
+
+// ---------------------------------------------------------------------------
+// 8. Period Comparison & Cross-Platform Reconciliation Checks
+// ---------------------------------------------------------------------------
+
+Net Revenue Prior Period (INR) =
+CALCULATE (
+    [Net Revenue (INR)],
+    DATEADD ( v_bi_dim_date[date_key], -1, MONTH )
+)
+
+Net Revenue MoM Change % =
+DIVIDE ( [Net Revenue (INR)] - [Net Revenue Prior Period (INR)], [Net Revenue Prior Period (INR)] )
+
+Recon Summary Net Revenue (INR) =
+SUM ( v_bi_reconciliation_summary[net_revenue_inr] )
+
+Recon Net Revenue Variance (INR) =
+CALCULATE ( [Net Revenue (INR)], ALL ( v_bi_dim_date ) ) - [Recon Summary Net Revenue (INR)]
+
+Recon Operating Profit Variance (INR) =
+CALCULATE ( [Operating Profit (INR)], ALL ( v_bi_dim_date ) )
+    - SUM ( v_bi_reconciliation_summary[operating_profit_inr] )

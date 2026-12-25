@@ -1,0 +1,71 @@
+expression PgHost = "127.0.0.1:5433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d8fc8e56-c7c4-4bab-a647-b89d440324ea
+
+	annotation PBI_ResultType = Text
+
+expression PgDatabase = "chinar_dev" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c273ef53-b969-45b4-a330-c0b2f0fb0cf4
+
+	annotation PBI_ResultType = Text
+
+expression DatasetScope = "B-chinar-513d6eeeaacf52" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 04f7968e-7cf4-465f-acb0-07ebaedabcb3
+
+	annotation PBI_ResultType = Text
+
+expression ConnectionMode = "PostgreSQL" meta [IsParameterQuery=true, List={"PostgreSQL", "SnapshotFolder"}, DefaultValue="PostgreSQL", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5bd7b193-2c31-4cda-a3ed-e9c2103583e5
+
+	annotation PBI_ResultType = Text
+
+expression SnapshotFolder = "D:\\ChinarExports\\Snapshot_rev1\\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 3c9a9259-3fe2-42d5-ae1a-2dd5df97af61
+
+	annotation PBI_ResultType = Text
+
+expression LoadChinarTable =
+		(TableName as text) as table =>
+		    let
+		        AllowedViews = {
+		            "v_bi_dim_dataset",
+		            "v_bi_dim_date",
+		            "v_bi_dim_outlet",
+		            "v_bi_dim_category",
+		            "v_bi_dim_dish",
+		            "v_bi_dim_ingredient",
+		            "v_bi_fact_sales_orders",
+		            "v_bi_fact_sales_lines",
+		            "v_bi_fact_inventory_lots",
+		            "v_bi_fact_inventory_movements",
+		            "v_bi_fact_catering_events",
+		            "v_bi_fact_waste",
+		            "v_bi_fact_expenses",
+		            "v_bi_fact_shrinkage",
+		            "v_bi_fact_forecasts",
+		            "v_bi_fact_customer_segments",
+		            "v_bi_reconciliation_summary"
+		        },
+		        Validated =
+		            if List.Contains(AllowedViews, TableName) then
+		                TableName
+		            else
+		                error Error.Record("ValidationError", "Table not allowlisted for BI access: " & TableName),
+		        Loaded =
+		            if ConnectionMode = "SnapshotFolder" then
+		                let
+		                    Files = Folder.Files(SnapshotFolder),
+		                    Match = Table.SelectRows(Files, each [Name] = Validated & ".csv"),
+		                    RawCsv = Csv.Document(Match{0}[Content], [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		                    Promoted = Table.PromoteHeaders(RawCsv, [PromoteAllScalars=true])
+		                in
+		                    Promoted
+		            else
+		                let
+		                    Source = PostgreSQL.Database(PgHost, PgDatabase),
+		                    Sql = "SELECT v.* FROM (SELECT set_config('chinar.dataset_id', @scope, false) AS s OFFSET 0) ctx CROSS JOIN LATERAL (SELECT * FROM public." & Validated & " WHERE dataset_id = @scope AND ctx.s IS NOT NULL OFFSET 0) v;",
+		                    Result = Value.NativeQuery(Source, Sql, [scope = DatasetScope], [EnableFolding = false])
+		                in
+		                    Result
+		    in
+		        Loaded
+	lineageTag: 988bcf52-95fe-462a-acad-6655be1688dd

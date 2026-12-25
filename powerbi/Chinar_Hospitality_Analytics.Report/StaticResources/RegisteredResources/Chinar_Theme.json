@@ -1,0 +1,167 @@
+{
+  "name": "Chinar Hospitality Intelligence",
+  "dataColors": [
+    "#702B3B",
+    "#B49A70",
+    "#577568",
+    "#4A3A35",
+    "#9B5A68",
+    "#8A6D46",
+    "#3E564C",
+    "#C7B28E",
+    "#A13545",
+    "#7A655C"
+  ],
+  "background": "#F5F1E8",
+  "foreground": "#211C1A",
+  "foregroundNeutralSecondary": "#5E534D",
+  "foregroundNeutralTertiary": "#857870",
+  "backgroundLight": "#FFFDFA",
+  "backgroundNeutral": "#EFE9DC",
+  "tableAccent": "#702B3B",
+  "good": "#577568",
+  "neutral": "#B49A70",
+  "bad": "#A13545",
+  "maximum": "#702B3B",
+  "center": "#B49A70",
+  "minimum": "#E6DED0",
+  "null": "#C9BFB0",
+  "hyperlink": "#702B3B",
+  "visitedHyperlink": "#54202C",
+  "textClasses": {
+    "callout": {
+      "fontSize": 26,
+      "fontFace": "Cormorant Garamond, Georgia, serif",
+      "color": "#211C1A"
+    },
+    "title": {
+      "fontSize": 15,
+      "fontFace": "Cormorant Garamond, Georgia, serif",
+      "color": "#211C1A"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Plus Jakarta Sans, Segoe UI, sans-serif",
+      "color": "#211C1A"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Plus Jakarta Sans, Segoe UI, sans-serif",
+      "color": "#5E534D"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFDFA"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2D9C8"
+              }
+            },
+            "radius": 14,
+            "width": 1
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#211C1A"
+              }
+            },
+            "fontFamily": "Cormorant Garamond, Georgia, serif",
+            "fontSize": 14
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F1E8"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EFE9DC"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2D9C8"
+              }
+            },
+            "radius": 16
+          }
+        ],
+        "padding": [
+          {
+            "top": 12,
+            "bottom": 12,
+            "left": 14,
+            "right": 14
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "selection": [
+          {
+            "selectAllCheckboxEnabled": true
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#211C1A"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#F9F5EC"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

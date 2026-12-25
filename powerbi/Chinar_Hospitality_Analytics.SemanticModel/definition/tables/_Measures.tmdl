@@ -1,0 +1,371 @@
+table _Measures
+	lineageTag: 29af3021-fb47-424e-ad7e-d7acb9cbc24b
+
+	measure 'Completed Orders' = CALCULATE ( SUM ( v_bi_fact_sales_orders[completed_order_count] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: #,##0
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: c15b24f5-94a1-40fc-a83f-60827a81a34f
+
+	measure 'Cancelled Orders' = CALCULATE ( SUM ( v_bi_fact_sales_orders[cancelled_order_count] ), v_bi_fact_sales_orders[status] = "cancelled" )
+		formatString: #,##0
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: b8802633-6e3e-45c4-ac12-5a8fb5b03dfb
+
+	measure 'Gross Sales (INR)' = CALCULATE ( SUM ( v_bi_fact_sales_orders[gross_amount] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: f7f876c5-6e88-4a8f-af4d-e887fb8f897c
+
+	measure 'Discounts (INR)' = CALCULATE ( SUM ( v_bi_fact_sales_orders[discount_amount] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: e241a7a8-583b-404f-a4dd-75367f6db031
+
+	measure 'Refunds (INR)' = CALCULATE ( SUM ( v_bi_fact_sales_orders[refund_amount] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: fa2e746e-01d6-47af-a275-e9bb7c7d511f
+
+	measure 'Net Revenue (INR)' = CALCULATE ( SUM ( v_bi_fact_sales_orders[net_revenue] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 8cd5c000-2a0a-41e9-ab68-1af87423baf9
+
+	measure 'Net Sales (INR)' = [Net Revenue (INR)]
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 0511758d-0fb9-4832-a5ec-6012dea66a04
+
+	measure 'Portions Sold' = CALCULATE ( SUM ( v_bi_fact_sales_orders[portions_sold] ), v_bi_fact_sales_orders[status] = "completed" )
+		formatString: #,##0
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 62edd8af-b5a3-4707-a3ed-e55b594a669c
+
+	measure 'Average Order Value (INR)' = DIVIDE ( [Net Revenue (INR)], [Completed Orders] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 9219826a-110e-4e12-a801-2aeadbdea546
+
+	measure 'Cancellation Rate %' = DIVIDE ( [Cancelled Orders], [Completed Orders] + [Cancelled Orders] )
+		formatString: 0.00%
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 8c5dfc7b-e298-4312-a539-b50d19b871f1
+
+	measure 'Revenue Growth MoM %' =
+			VAR PrevRev = CALCULATE ( [Net Revenue (INR)], DATEADD ( v_bi_dim_date[date_key], -1, MONTH ) )
+			RETURN IF ( ISBLANK ( PrevRev ) || PrevRev <= 0, BLANK (), DIVIDE ( [Net Revenue (INR)] - PrevRev, PrevRev ) )
+		formatString: 0.00%
+		displayFolder: 01 · Sales & Revenue (K01-K05, K29-K30)
+		lineageTag: 0230d0d6-bfd0-401e-a1ae-39c3a408379f
+
+	measure 'Dish Quantity Sold' = CALCULATE ( SUM ( v_bi_fact_sales_lines[qty] ), v_bi_fact_sales_lines[order_status] = "completed" )
+		formatString: #,##0
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 28e1f35f-b5e1-49dd-a26e-50ab3fb1bcf7
+
+	measure 'Dish Net Revenue (INR)' = CALCULATE ( SUM ( v_bi_fact_sales_lines[net_revenue] ), v_bi_fact_sales_lines[order_status] = "completed" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 09e885ec-e2b8-4d48-a5c8-2d1ee5664129
+
+	measure 'Dish Served Food Cost (INR)' =
+			VAR CompletedRows = FILTER ( v_bi_fact_sales_lines, v_bi_fact_sales_lines[order_status] = "completed" )
+			VAR MissingCost = COUNTROWS ( FILTER ( CompletedRows, ISBLANK ( v_bi_fact_sales_lines[served_food_cost] ) ) )
+			RETURN IF ( COUNTROWS ( CompletedRows ) = 0 || MissingCost > 0, BLANK (), SUMX ( CompletedRows, v_bi_fact_sales_lines[served_food_cost] ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: f7a32061-2179-42ce-a059-8d00c9978943
+
+	measure 'Dish Gross Profit (INR)' =
+			VAR Rev = [Dish Net Revenue (INR)]
+			VAR Cost = [Dish Served Food Cost (INR)]
+			RETURN IF ( ISBLANK ( Rev ) || ISBLANK ( Cost ), BLANK (), Rev - Cost )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 2500ac4f-59b1-4584-a707-95849a1d4507
+
+	measure 'Dish Gross Margin %' = DIVIDE ( [Dish Gross Profit (INR)], [Dish Net Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 444da996-cfc4-4828-a46c-2a5938a7a7f2
+
+	measure 'Dish Revenue Share %' = DIVIDE ( [Dish Net Revenue (INR)], CALCULATE ( [Dish Net Revenue (INR)], ALLSELECTED ( v_bi_dim_dish ) ) )
+		formatString: 0.00%
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 8fb06f50-2b7b-4227-a102-2f3abb665366
+
+	measure 'Dish Revenue Rank' = IF ( ISINSCOPE ( v_bi_dim_dish[dish_name] ) && NOT ISBLANK ( [Dish Net Revenue (INR)] ), RANKX ( ALLSELECTED ( v_bi_dim_dish ), [Dish Net Revenue (INR)], , DESC, DENSE ), BLANK () )
+		formatString: #,##0
+		displayFolder: 02 · Menu Performance (K27, K29)
+		lineageTag: 1419ed33-9b99-4faf-a64a-1826c6ce5b52
+
+	measure 'Served Food Cost (INR)' =
+			VAR CompletedOrders = FILTER ( v_bi_fact_sales_orders, v_bi_fact_sales_orders[status] = "completed" )
+			VAR UnknownOrders = COUNTROWS ( FILTER ( CompletedOrders, ISBLANK ( v_bi_fact_sales_orders[served_food_cost] ) ) )
+			RETURN IF ( COUNTROWS ( CompletedOrders ) = 0 || UnknownOrders > 0, BLANK (), SUMX ( CompletedOrders, v_bi_fact_sales_orders[served_food_cost] ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: f19b63ff-0b44-4d44-a46f-3ef9f6d667da
+
+	measure 'Gross Profit (INR)' =
+			VAR Rev = [Net Revenue (INR)]
+			VAR Cogs = [Served Food Cost (INR)]
+			RETURN IF ( ISBLANK ( Rev ) || ISBLANK ( Cogs ), BLANK (), Rev - Cogs )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: cdc60ec5-420f-4d8b-acb5-2cb960ba834f
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit (INR)], [Net Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: f1b7d42d-2bfc-407c-ab96-f6ccdba0592e
+
+	measure 'Food Cost %' = DIVIDE ( [Served Food Cost (INR)], [Net Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: 03a83194-dfa4-430c-ad21-f4bb8cc7c601
+
+	measure 'Operating Expenses (INR)' = COALESCE ( SUM ( v_bi_fact_expenses[signed_amount] ), 0 )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: 23f24c83-5da7-489c-abf1-7958ea829674
+
+	measure 'Direct Catering Expenses (INR)' = CALCULATE ( [Operating Expenses (INR)], NOT ISBLANK ( v_bi_fact_expenses[event_id] ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: a8c0eb78-e6c6-4c7b-abd8-577136ac8b3b
+
+	measure 'Common Operating Expenses (INR)' = CALCULATE ( [Operating Expenses (INR)], ISBLANK ( v_bi_fact_expenses[event_id] ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: e1217c1b-4da1-4cb2-ada5-8aaba3a7ace0
+
+	measure 'Food Waste Cost (INR)' =
+			VAR MissingWasteCost = COUNTROWS ( FILTER ( v_bi_fact_waste, ISBLANK ( v_bi_fact_waste[waste_cost_inr] ) ) )
+			RETURN IF ( MissingWasteCost > 0, BLANK (), COALESCE ( SUM ( v_bi_fact_waste[waste_cost_inr] ), 0 ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: f282ce98-9e4b-4700-a499-23b10947938c
+
+	measure 'Inventory Shrinkage Cost (INR)' =
+			VAR MissingShrinkCost = COUNTROWS ( FILTER ( v_bi_fact_shrinkage, v_bi_fact_shrinkage[reason] = "shrinkage" && ISBLANK ( v_bi_fact_shrinkage[shrinkage_cost_inr] ) ) )
+			RETURN IF ( MissingShrinkCost > 0, BLANK (), COALESCE ( SUM ( v_bi_fact_shrinkage[shrinkage_cost_inr] ), 0 ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: ce0544d1-148f-475c-a457-11852177991e
+
+	measure 'Operating Profit (INR)' =
+			VAR GP = [Gross Profit (INR)]
+			VAR Exp = [Operating Expenses (INR)]
+			VAR WasteCost = [Food Waste Cost (INR)]
+			VAR ShrinkCost = [Inventory Shrinkage Cost (INR)]
+			RETURN IF ( ISBLANK ( GP ) || ISBLANK ( WasteCost ) || ISBLANK ( ShrinkCost ), BLANK (), GP - Exp - WasteCost - ShrinkCost )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: 2587ed47-1c05-4faf-a711-6bdd820c58b8
+
+	measure 'Operating Margin %' = DIVIDE ( [Operating Profit (INR)], [Net Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 03 · Profitability (K07-K11, K33)
+		lineageTag: 787ca4e6-a259-40c6-a31c-a357e3ea8212
+
+	measure 'Closing Inventory Qty' = SUM ( v_bi_fact_inventory_lots[closing_qty] )
+		formatString: #,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: 13ebe896-f192-459a-a241-208a78cbd5de
+
+	measure 'Usable Inventory Qty' = SUM ( v_bi_fact_inventory_lots[usable_qty] )
+		formatString: #,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: ba39e1c4-3119-4349-a45c-3e4780daf9c9
+
+	measure 'Expired Inventory Qty' = CALCULATE ( SUM ( v_bi_fact_inventory_lots[closing_qty] ), v_bi_fact_inventory_lots[is_expired] = TRUE () )
+		formatString: #,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: 3b0f1e30-a0b0-4071-aec3-c9e9b3804264
+
+	measure 'Closing Inventory Value (INR)' =
+			VAR UnvaluedLots = COUNTROWS ( FILTER ( v_bi_fact_inventory_lots, v_bi_fact_inventory_lots[closing_qty] <> 0 && ISBLANK ( v_bi_fact_inventory_lots[closing_value] ) ) )
+			RETURN IF ( UnvaluedLots > 0, BLANK (), SUM ( v_bi_fact_inventory_lots[closing_value] ) )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: c35fddfa-c3ef-4fef-a7ec-000a50866e6a
+
+	measure 'Usable Inventory Ratio %' = DIVIDE ( [Usable Inventory Qty], [Closing Inventory Qty] )
+		formatString: 0.00%
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: 4282fd75-c0c5-4665-a47d-308510f53462
+
+	measure 'Inventory Issue Usage Qty' = - CALCULATE ( SUM ( v_bi_fact_inventory_movements[signed_qty] ), v_bi_fact_inventory_movements[basis_kind] = "issue" )
+		formatString: #,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: 49f86997-c59e-436f-aef1-3fde100977e2
+
+	measure 'Inventory Issue Value (INR)' = - CALCULATE ( SUM ( v_bi_fact_inventory_movements[valued_amount] ), v_bi_fact_inventory_movements[basis_kind] = "issue" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: 6a328aea-d50b-47d8-a32e-7f8b6cd1ea20
+
+	measure 'Inventory Turnover (vs Closing)' = DIVIDE ( [Inventory Issue Value (INR)], [Closing Inventory Value (INR)] )
+		formatString: #,##0.00
+		displayFolder: 04 · Inventory & Procurement (K14-K16, K22-K24)
+		lineageTag: baa0738e-ed79-439a-ae03-1eeea503c93d
+
+	measure 'Catering Events' = DISTINCTCOUNT ( v_bi_fact_catering_events[event_id] )
+		formatString: #,##0
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 7c593197-b97d-4348-a6c8-9b9b95e83ded
+
+	measure 'Delivered Catering Events' = CALCULATE ( DISTINCTCOUNT ( v_bi_fact_catering_events[event_id] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: #,##0
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 254fc58e-8118-4543-a9ca-cfceafb0fadc
+
+	measure 'Catering Billed Revenue (INR)' = CALCULATE ( SUM ( v_bi_fact_catering_events[billed_revenue] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 708186ee-d2b0-4411-a6ae-01949134eda7
+
+	measure 'Catering Direct Cost (INR)' = CALCULATE ( SUM ( v_bi_fact_catering_events[direct_total_cost] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 889fca92-3175-4e4b-acf6-f16891a455d2
+
+	measure 'Catering Contribution (INR)' = CALCULATE ( SUM ( v_bi_fact_catering_events[event_contribution] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 000cf704-a54f-4404-a462-b60256c63e7c
+
+	measure 'Catering Margin %' = DIVIDE ( [Catering Contribution (INR)], [Catering Billed Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 4315c272-3722-4472-a025-24c6a477a520
+
+	measure 'Catering Actual Guests' = CALCULATE ( SUM ( v_bi_fact_catering_events[actual_guests] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: #,##0
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: f6731683-c81c-4360-a90e-d9802bc52c76
+
+	measure 'Catering Expected Guests' = CALCULATE ( SUM ( v_bi_fact_catering_events[expected_guests] ), v_bi_fact_catering_events[status] = "delivered" )
+		formatString: #,##0
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 440138de-5522-43aa-a8c1-a514c67d019a
+
+	measure 'Catering Guest Variance' = [Catering Actual Guests] - [Catering Expected Guests]
+		formatString: #,##0
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 5abb738a-22a0-4eea-aeab-fedbc51339bd
+
+	measure 'Catering Attendance Variance %' = DIVIDE ( [Catering Guest Variance], [Catering Expected Guests] )
+		formatString: 0.00%
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 89372881-d78b-4628-a75e-1ae281c81670
+
+	measure 'Catering Revenue per Guest (INR)' = DIVIDE ( [Catering Billed Revenue (INR)], [Catering Actual Guests] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 0842a7f0-3c39-4338-a520-81057a8cf188
+
+	measure 'Catering Cost per Guest (INR)' = DIVIDE ( [Catering Direct Cost (INR)], [Catering Actual Guests] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 05 · Catering Intelligence (K20-K21, K25-K26)
+		lineageTag: 6f6f5af6-3c0e-4ebf-a5f6-87e60c58de74
+
+	measure 'Waste Incidents' = COUNTROWS ( v_bi_fact_waste )
+		formatString: #,##0
+		displayFolder: 06 · Food Waste (K12-K13, K32)
+		lineageTag: 64ffdc56-45d0-49cb-adbb-e0a6c9218ad4
+
+	measure 'Waste Quantity' = SUM ( v_bi_fact_waste[qty] )
+		formatString: #,##0.00
+		displayFolder: 06 · Food Waste (K12-K13, K32)
+		lineageTag: dd73a936-3ee9-46f3-a585-6b203129f8ea
+
+	measure 'Waste % of Net Revenue' = DIVIDE ( [Food Waste Cost (INR)], [Net Revenue (INR)] )
+		formatString: 0.00%
+		displayFolder: 06 · Food Waste (K12-K13, K32)
+		lineageTag: 28ac8da3-4980-4752-ac07-dca0fb0b0123
+
+	measure 'Raw Waste Cost (INR)' = CALCULATE ( [Food Waste Cost (INR)], v_bi_fact_waste[stage] = "raw" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 06 · Food Waste (K12-K13, K32)
+		lineageTag: 39c01e96-4819-4433-abbc-bc800d3a2cb6
+
+	measure 'Prepared Waste Cost (INR)' = CALCULATE ( [Food Waste Cost (INR)], v_bi_fact_waste[stage] = "prepared" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 06 · Food Waste (K12-K13, K32)
+		lineageTag: bc8a940e-5751-4702-a2b0-a1a45a025236
+
+	measure 'Current Revenue Forecast (INR)' = CALCULATE ( SUM ( v_bi_fact_forecasts[predicted_value] ), v_bi_fact_forecasts[is_current] = TRUE (), v_bi_fact_forecasts[target] = "revenue" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 2fd0e50d-4f5e-4348-acb3-803231149f43
+
+	measure 'Current Demand Forecast (Portions)' = CALCULATE ( SUM ( v_bi_fact_forecasts[predicted_value] ), v_bi_fact_forecasts[is_current] = TRUE (), v_bi_fact_forecasts[target] = "demand" )
+		formatString: #,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 737bfbd2-df8b-4e27-af38-1c096b14008f
+
+	measure 'Active Forecast Series' = CALCULATE ( DISTINCTCOUNT ( v_bi_fact_forecasts[series] ), v_bi_fact_forecasts[is_current] = TRUE () )
+		formatString: #,##0
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 21e5b9cf-77c0-4436-ac85-0641dcd749f8
+
+	measure 'Customer Segment Population' = CALCULATE ( SUM ( v_bi_fact_customer_segments[customer_count] ), v_bi_fact_customer_segments[is_current] = TRUE (), v_bi_fact_customer_segments[outcome] = "selected" )
+		formatString: #,##0
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 8e116bbb-ed94-44fc-a993-aab6943b04d8
+
+	measure 'Segmented Customer Revenue (INR)' = CALCULATE ( SUM ( v_bi_fact_customer_segments[cluster_revenue] ), v_bi_fact_customer_segments[is_current] = TRUE (), v_bi_fact_customer_segments[outcome] = "selected" )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: fd2eeb04-161a-40d8-a0cc-7190a2c058f5
+
+	measure 'Avg Segment Recency (Days)' = DIVIDE ( CALCULATE ( SUMX ( FILTER ( v_bi_fact_customer_segments, v_bi_fact_customer_segments[is_current] = TRUE () && v_bi_fact_customer_segments[outcome] = "selected" ), v_bi_fact_customer_segments[avg_recency_days] * v_bi_fact_customer_segments[customer_count] ) ), [Customer Segment Population] )
+		formatString: #,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: e796455d-1e5c-420e-a36c-5ff884784c36
+
+	measure 'Avg Segment Frequency (Orders)' = DIVIDE ( CALCULATE ( SUMX ( FILTER ( v_bi_fact_customer_segments, v_bi_fact_customer_segments[is_current] = TRUE () && v_bi_fact_customer_segments[outcome] = "selected" ), v_bi_fact_customer_segments[avg_frequency] * v_bi_fact_customer_segments[customer_count] ) ), [Customer Segment Population] )
+		formatString: #,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 388d1b25-8311-4292-a070-9889ef00501c
+
+	measure 'Avg Segment Spend (INR)' = DIVIDE ( [Segmented Customer Revenue (INR)], [Customer Segment Population] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 07 · Forecasting & Customers (K17-K19, K28, K31)
+		lineageTag: 49a899f3-b604-41f2-ade4-8739941c0fd0
+
+	measure 'Recon Summary Net Revenue (INR)' = SUM ( v_bi_reconciliation_summary[net_revenue_inr] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 08 · Reconciliation & Provenance
+		lineageTag: aa46d8d2-ddb5-4c4d-a552-77259dc6b752
+
+	measure 'Recon Net Revenue Variance (INR)' = CALCULATE ( [Net Revenue (INR)], ALL ( v_bi_dim_date ) ) - [Recon Summary Net Revenue (INR)]
+		formatString: "₹"#,##,##0.00
+		displayFolder: 08 · Reconciliation & Provenance
+		lineageTag: 5cdc0fe8-a20e-4308-ab98-3f65cba18be3
+
+	measure 'Recon Operating Profit Variance (INR)' = CALCULATE ( [Operating Profit (INR)], ALL ( v_bi_dim_date ) ) - SUM ( v_bi_reconciliation_summary[operating_profit_inr] )
+		formatString: "₹"#,##,##0.00
+		displayFolder: 08 · Reconciliation & Provenance
+		lineageTag: 72649236-5e73-4d67-aa37-6d0ad83ba6ba
+
+	measure 'Simulated Data Disclosure' = "Simulated hospitality academic dataset (INR, Asia/Kolkata) · Workspace B-chinar · Source: PostgreSQL v_bi_* views"
+		displayFolder: 08 · Reconciliation & Provenance
+		lineageTag: 130e611f-c89b-42aa-acc1-0487f09d97a4
+
+	column MeasureScope
+		dataType: string
+		isHidden
+		lineageTag: 9ed8296b-f280-40b5-a2fc-8f97ef42ac9f
+		summarizeBy: none
+		sourceColumn: MeasureScope
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"MeasureScope"}, {{"Chinar KPI Contract K01-K34"}})
+				in
+				    Source

@@ -1,0 +1,108 @@
+table v_bi_fact_waste
+	lineageTag: 6e52d7cc-319a-4203-afcc-e1516b6a511b
+
+	column dataset_id
+		dataType: string
+		lineageTag: 0345ba0c-492b-4e4d-aad0-3261cddb90bd
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column waste_id
+		dataType: int64
+		isKey
+		lineageTag: 9c371732-80e9-4045-aa17-f4819d56c212
+		summarizeBy: sum
+		sourceColumn: waste_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column occurred_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 85a74f99-daa4-4654-a805-be0d15a86acd
+		summarizeBy: none
+		sourceColumn: occurred_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column occurred_at
+		dataType: dateTime
+		lineageTag: 9b81bd3e-7501-4852-aa63-cdedfbb3763f
+		summarizeBy: none
+		sourceColumn: occurred_at
+
+		variation Variation
+			isDefault
+			relationship: 8c2a14fd-ce44-4235-a7e0-981928004627
+			defaultHierarchy: LocalDateTable_69ac87ca-a7a2-4ddb-8851-01b12d904d24.'Date Hierarchy'
+
+	column outlet_id
+		dataType: int64
+		lineageTag: 62be978b-42b5-4f3f-a095-f1374af310c3
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column stage
+		dataType: string
+		lineageTag: 61c67c22-c90c-46b1-a5c7-ed3b7434fe17
+		summarizeBy: none
+		sourceColumn: stage
+
+	column reason
+		dataType: string
+		lineageTag: 146338fb-2b0e-4878-a8d0-29afdd9fc2f9
+		summarizeBy: none
+		sourceColumn: reason
+
+	column ingredient_id
+		dataType: int64
+		lineageTag: d3bb305e-2477-4021-a4e8-d2f0f2874f21
+		summarizeBy: none
+		sourceColumn: ingredient_id
+
+	column dish_id
+		dataType: int64
+		lineageTag: 58010807-0b5b-41d2-a420-7d267d4f05ea
+		summarizeBy: none
+		sourceColumn: dish_id
+
+	column event_id
+		dataType: int64
+		lineageTag: d90672ec-4a3c-4531-a2d2-0ed4950b362f
+		summarizeBy: sum
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: b9be45b1-139e-4c15-a8e7-a44beeb51740
+		summarizeBy: sum
+		sourceColumn: qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit
+		dataType: string
+		lineageTag: afb7b9a8-4f1f-49ab-ad98-481df0207d71
+		summarizeBy: none
+		sourceColumn: unit
+
+	column waste_cost_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: e8bc7dbf-2abf-4ac4-a507-604f1a86b7e5
+		summarizeBy: sum
+		sourceColumn: waste_cost_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_waste = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_waste"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"waste_id", Int64.Type}, {"occurred_date", type date}, {"occurred_at", type datetimezone}, {"outlet_id", Int64.Type}, {"stage", type text}, {"reason", type text}, {"ingredient_id", Int64.Type}, {"dish_id", Int64.Type}, {"event_id", Int64.Type}, {"qty", Currency.Type}, {"unit", type text}, {"waste_cost_inr", Currency.Type}})
+				in
+				    Typed

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "execOverview",
+    "salesRevenue",
+    "menuPerformance",
+    "profitability",
+    "inventoryProcurement",
+    "cateringIntelligence",
+    "foodWaste",
+    "demandForecasting",
+    "customerIntelligence",
+    "dishDrillthrough",
+    "tooltipSummary"
+  ],
+  "activePageName": "tooltipSummary"
+}

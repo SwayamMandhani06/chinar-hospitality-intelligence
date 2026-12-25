@@ -1,0 +1,64 @@
+table v_bi_fact_expenses
+	lineageTag: 7c76f56d-ee48-4dd8-ad1b-2a54ee87f816
+
+	column dataset_id
+		dataType: string
+		lineageTag: ea579cc3-8927-4f37-ad66-50f8d9354ccf
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column expense_id
+		dataType: int64
+		isKey
+		lineageTag: 2f15f396-ed99-4910-a9a2-341f5be17310
+		summarizeBy: none
+		sourceColumn: expense_id
+
+	column outlet_id
+		dataType: int64
+		lineageTag: 9c8c3727-1a7f-4cf7-aa2f-0c9246322ac0
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column incurred_on
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: e0579410-b6c3-46bf-a607-42b0a9385b69
+		summarizeBy: none
+		sourceColumn: incurred_on
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column event_id
+		dataType: int64
+		lineageTag: 94e00049-75b2-43d5-a269-3365f9c5ec34
+		summarizeBy: none
+		sourceColumn: event_id
+
+	column kind
+		dataType: string
+		lineageTag: 8a9d6f74-6d75-41c8-a7f4-36421b7efd6e
+		summarizeBy: none
+		sourceColumn: kind
+
+	column entry_type
+		dataType: string
+		lineageTag: c5ee9848-b5ba-4a50-a9c1-36a1ef0710a1
+		summarizeBy: none
+		sourceColumn: entry_type
+
+	column signed_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: af4fabfc-3eb3-4567-a9da-c3eb7152111c
+		summarizeBy: none
+		sourceColumn: signed_amount
+
+	partition v_bi_fact_expenses = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_expenses"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"expense_id", Int64.Type}, {"outlet_id", Int64.Type}, {"incurred_on", type date}, {"event_id", Int64.Type}, {"kind", type text}, {"entry_type", type text}, {"signed_amount", Currency.Type}})
+				in
+				    Typed

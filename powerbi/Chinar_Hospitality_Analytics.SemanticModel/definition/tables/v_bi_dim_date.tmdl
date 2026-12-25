@@ -1,0 +1,87 @@
+table v_bi_dim_date
+	lineageTag: 8a4ba8aa-4d3a-4e83-ac18-1d51f996f0e7
+	dataCategory: Time
+
+	column dataset_id
+		dataType: string
+		lineageTag: ec7d8620-c89b-4da5-ab82-6a3b681b8f93
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: dd MMM yyyy
+		lineageTag: e4346b3e-5329-4340-aea6-6ffa2313aaad
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: 4b203132-0aad-4b15-ae0c-7b1d48764539
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		lineageTag: a58073cc-4f44-4e55-afb8-0f05d117344b
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_num
+		dataType: int64
+		lineageTag: ec1e138f-444b-4b42-a93c-dc4cabe4e69d
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: cb52928d-e0ea-47f9-a7b3-0347f1c5b553
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_label
+		dataType: string
+		lineageTag: 5e055e07-17fb-412d-a1b8-d3005eb10337
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: year_month
+
+	column week_start
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 14f9f62a-5ad9-444c-a7b2-27af86c3e4ac
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_weekday
+		dataType: int64
+		lineageTag: ca379d9b-4fbb-4022-a265-f30402ab360a
+		summarizeBy: none
+		sourceColumn: iso_weekday
+
+	column weekday_name
+		dataType: string
+		lineageTag: 90613412-745a-4989-aa4a-0f71ef17380e
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: iso_weekday
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 7d2f2d7a-fb84-4099-af69-3ec4e90a25c0
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition v_bi_dim_date = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_date"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"date_key", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month_num", Int64.Type}, {"year_month", type text}, {"month_label", type text}, {"week_start", type date}, {"iso_weekday", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}})
+				in
+				    Typed

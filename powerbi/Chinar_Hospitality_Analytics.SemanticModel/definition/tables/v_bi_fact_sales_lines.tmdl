@@ -1,0 +1,198 @@
+table v_bi_fact_sales_lines
+	lineageTag: 1c421d95-9e41-41ac-a083-8010fbc1baef
+
+	column dataset_id
+		dataType: string
+		lineageTag: f34f454a-6796-44bd-a134-b1a6a2f393e8
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column line_id
+		dataType: int64
+		isKey
+		lineageTag: ec3e1e46-ec2b-4095-a9aa-671668529bc0
+		summarizeBy: sum
+		sourceColumn: line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: int64
+		lineageTag: 1c3ea4ca-8d2d-4006-a356-3f644f3937fd
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_id
+		dataType: int64
+		lineageTag: 53f29fcf-b33b-4fe5-a876-70fd28bcc39f
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column customer_id
+		dataType: int64
+		lineageTag: 0880a1e9-1d80-4f5a-a2b9-a3b3428408ca
+		summarizeBy: sum
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_id
+		dataType: int64
+		lineageTag: bfab0d36-6317-4216-a2f1-caea47713251
+		summarizeBy: sum
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 6f349729-4c6e-43bb-abac-3f43d19f404e
+		summarizeBy: none
+		sourceColumn: business_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ordered_on
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 81f4d0fd-d162-4987-a155-953fbe7d985a
+		summarizeBy: none
+		sourceColumn: ordered_on
+
+		variation Variation
+			isDefault
+			relationship: 37490332-c953-438d-a2bf-41eeb7566040
+			defaultHierarchy: LocalDateTable_6203f240-64c2-4dde-a4ea-737640a47871.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column local_hour
+		dataType: int64
+		lineageTag: 55631828-d970-4f53-a563-51a63e61768c
+		summarizeBy: sum
+		sourceColumn: local_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 775be5b2-890d-4297-a6af-531f2c550ae4
+		summarizeBy: none
+		sourceColumn: segment
+
+	column channel
+		dataType: string
+		lineageTag: 12038f86-02e3-482e-a224-ce57723412d7
+		summarizeBy: none
+		sourceColumn: channel
+
+	column order_status
+		dataType: string
+		lineageTag: be837370-1cc4-4be3-a0bd-81769ce22eec
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column dish_id
+		dataType: int64
+		lineageTag: ded868a1-36b6-4831-a048-75e5d203998e
+		summarizeBy: none
+		sourceColumn: dish_id
+
+	column category_id
+		dataType: int64
+		lineageTag: 523b65f4-8125-459f-acfd-e5df67a38f3f
+		summarizeBy: none
+		sourceColumn: category_id
+
+	column qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: f85ddfaf-f7a3-4d6b-aea1-a8ebc50ca744
+		summarizeBy: sum
+		sourceColumn: qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 5eac9bbf-3c01-4819-a6c3-c51077b9cb3d
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 8c9c817d-0f0d-4395-a5a6-ef7f5944f025
+		summarizeBy: sum
+		sourceColumn: gross_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 3f9c8410-f66d-4f4b-ad5f-9412242bd086
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column tax_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 82ff3f64-f309-42f4-a7c8-6d861c7d9fc0
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 58676936-f607-4d39-a088-7ae612a99373
+		summarizeBy: sum
+		sourceColumn: refund_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_revenue
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 6c76b67e-70f9-45df-a7c8-52f11461dc5d
+		summarizeBy: sum
+		sourceColumn: net_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column served_food_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: b4e4109a-b09f-4c73-a795-03fbf5d39ad8
+		summarizeBy: sum
+		sourceColumn: served_food_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_profit
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: c1c80405-620e-4030-ab38-4c10f61ac500
+		summarizeBy: sum
+		sourceColumn: gross_profit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_sales_lines = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_sales_lines"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"line_id", Int64.Type}, {"order_id", Int64.Type}, {"outlet_id", Int64.Type}, {"customer_id", Int64.Type}, {"event_id", Int64.Type}, {"business_date", type date}, {"ordered_on", type date}, {"local_hour", Int64.Type}, {"segment", type text}, {"channel", type text}, {"order_status", type text}, {"dish_id", Int64.Type}, {"category_id", Int64.Type}, {"qty", Currency.Type}, {"unit_price", Currency.Type}, {"gross_amount", Currency.Type}, {"discount_amount", Currency.Type}, {"tax_amount", Currency.Type}, {"refund_amount", Currency.Type}, {"net_revenue", Currency.Type}, {"served_food_cost", Currency.Type}, {"gross_profit", Currency.Type}})
+				in
+				    Typed

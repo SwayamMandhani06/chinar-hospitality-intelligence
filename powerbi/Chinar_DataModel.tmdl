@@ -1,0 +1,467 @@
+// Chinar Hospitality Intelligence — Tabular Model Definition Language (TMDL) Blueprint
+// Schema source: backend/alembic/versions/0007_bi_reporting_views.sql
+// Design rules:
+//   - Strict star schema: dimensions filter facts via Single cross-filtering; zero fact-to-fact joins.
+//   - Dataset isolation: all tables originate from a single RLS-scoped dataset_id filter.
+//   - Private customer tables (v_bi_dim_customer, v_bi_fact_customer_rfm) are excluded from the
+//     PostgreSQL chinar_reader connection; aggregate cluster metrics use v_bi_fact_customer_segments.
+
+model ChinarHospitalityBI
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+
+	table v_bi_dim_dataset
+		column dataset_id: string
+		column name: string
+		column source_type: string
+		column version: string
+		column currency: string
+		column timezone: string
+		column units: string
+		column revision: int64
+		column status: string
+		column source_at: dateTime
+		column limitations: string
+		column coverage_start: dateTime
+		column coverage_end: dateTime
+
+	table v_bi_dim_date
+		dataCategory: Time
+		column dataset_id: string
+		column date_key: dateTime
+			isKey
+			formatString: dd MMM yyyy
+		column year: int64
+		column quarter: int64
+		column month_num: int64
+		column year_month: string
+		column month_label: string
+			sortByColumn: year_month
+		column week_start: dateTime
+			formatString: dd MMM yyyy
+		column iso_weekday: int64
+		column weekday_name: string
+			sortByColumn: iso_weekday
+		column is_weekend: boolean
+
+	table v_bi_dim_outlet
+		column dataset_id: string
+		column outlet_id: int64
+			isKey
+		column outlet_name: string
+		column timezone: string
+
+	table v_bi_dim_category
+		column dataset_id: string
+		column category_id: int64
+			isKey
+		column category_name: string
+
+	table v_bi_dim_dish
+		column dataset_id: string
+		column dish_id: int64
+			isKey
+		column dish_name: string
+		column category_id: int64
+		column category_name: string
+		column serving_unit: string
+		column unit_price: decimal
+			formatString: "₹"#,##,##0.00
+		column dish_revision: int64
+
+	table v_bi_dim_ingredient
+		column dataset_id: string
+		column ingredient_id: int64
+			isKey
+		column ingredient_name: string
+		column material_kind: string
+		column unit_id: int64
+		column unit_symbol: string
+
+	table v_bi_fact_sales_orders
+		column dataset_id: string
+		column order_id: int64
+			isKey
+		column ticket_key: string
+		column outlet_id: int64
+		column customer_id: int64
+		column event_id: int64
+		column business_date: dateTime
+			formatString: dd MMM yyyy
+		column ordered_on: dateTime
+			formatString: dd MMM yyyy
+		column local_hour: int64
+		column segment: string
+		column channel: string
+		column status: string
+		column completed_order_count: int64
+		column cancelled_order_count: int64
+		column line_count: int64
+		column portions_sold: decimal
+		column gross_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column discount_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column tax_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column refund_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column net_revenue: decimal
+			formatString: "₹"#,##,##0.00
+		column served_food_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column gross_profit: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_sales_lines
+		column dataset_id: string
+		column line_id: int64
+			isKey
+		column order_id: int64
+		column outlet_id: int64
+		column customer_id: int64
+		column event_id: int64
+		column business_date: dateTime
+			formatString: dd MMM yyyy
+		column ordered_on: dateTime
+			formatString: dd MMM yyyy
+		column local_hour: int64
+		column segment: string
+		column channel: string
+		column order_status: string
+		column dish_id: int64
+		column category_id: int64
+		column qty: decimal
+		column unit_price: decimal
+			formatString: "₹"#,##,##0.00
+		column gross_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column discount_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column tax_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column refund_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column net_revenue: decimal
+			formatString: "₹"#,##,##0.00
+		column served_food_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column gross_profit: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_inventory_lots
+		column dataset_id: string
+		column lot_id: int64
+			isKey
+		column policy_id: int64
+		column outlet_id: int64
+		column ingredient_id: int64
+		column supplier_id: int64
+		column received_on: dateTime
+		column expiry_date: dateTime
+		column as_of_date: dateTime
+		column received_qty: decimal
+		column closing_qty: decimal
+		column is_expired: boolean
+		column usable_qty: decimal
+		column unit_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column closing_value: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_inventory_movements
+		column dataset_id: string
+		column movement_id: int64
+			isKey
+		column outlet_id: int64
+		column ingredient_id: int64
+		column lot_id: int64
+		column effective_date: dateTime
+		column effective_at: dateTime
+		column kind: string
+		column basis_kind: string
+		column signed_qty: decimal
+		column unit_cost: decimal
+		column valued_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column batch_id: int64
+		column segment: string
+
+	table v_bi_fact_catering_events
+		column dataset_id: string
+		column event_id: int64
+			isKey
+		column outlet_id: int64
+		column customer_id: int64
+		column booking_date: dateTime
+		column decision_date: dateTime
+		column service_date: dateTime
+		column event_type: string
+		column status: string
+		column expected_guests: int64
+		column actual_guests: int64
+		column guest_variance: int64
+		column quote: decimal
+			formatString: "₹"#,##,##0.00
+		column bill_count: int64
+		column discount_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column refund_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column billed_revenue: decimal
+			formatString: "₹"#,##,##0.00
+		column served_food_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column prepared_loss_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column direct_expense_amount: decimal
+			formatString: "₹"#,##,##0.00
+		column direct_total_cost: decimal
+			formatString: "₹"#,##,##0.00
+		column event_contribution: decimal
+			formatString: "₹"#,##,##0.00
+		column revenue_per_guest: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_waste
+		column dataset_id: string
+		column waste_id: int64
+			isKey
+		column occurred_date: dateTime
+		column occurred_at: dateTime
+		column outlet_id: int64
+		column stage: string
+		column reason: string
+		column ingredient_id: int64
+		column dish_id: int64
+		column event_id: int64
+		column qty: decimal
+		column unit: string
+		column waste_cost_inr: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_expenses
+		column dataset_id: string
+		column expense_id: int64
+			isKey
+		column outlet_id: int64
+		column incurred_on: dateTime
+		column event_id: int64
+		column kind: string
+		column entry_type: string
+		column signed_amount: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_shrinkage
+		column dataset_id: string
+		column movement_id: int64
+			isKey
+		column outlet_id: int64
+		column ingredient_id: int64
+		column lot_id: int64
+		column effective_date: dateTime
+		column reason: string
+		column signed_qty: decimal
+		column unit_cost: decimal
+		column shrinkage_cost_inr: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_fact_forecasts
+		column dataset_id: string
+		column forecast_run_id: int64
+		column model_run_id: int64
+		column revision: int64
+		column is_current: boolean
+		column series: string
+		column outlet_id: int64
+		column dish_id: int64
+		column target: string
+		column grain: string
+		column segment: string
+		column model: string
+		column unit: string
+		column origin: dateTime
+		column horizon: int64
+		column created_at: dateTime
+		column forecast_date: dateTime
+		column predicted_value: decimal
+
+	table v_bi_fact_customer_segments
+		column dataset_id: string
+		column segment_run_id: int64
+		column revision: int64
+		column is_current: boolean
+		column start_date: dateTime
+		column cutoff: dateTime
+		column outcome: string
+		column created_at: dateTime
+		column chosen_k: int64
+		column population: int64
+		column cluster_id: int64
+		column cluster_label: string
+		column customer_count: int64
+		column cluster_revenue: decimal
+			formatString: "₹"#,##,##0.00
+		column avg_recency_days: decimal
+		column avg_frequency: decimal
+		column avg_monetary: decimal
+			formatString: "₹"#,##,##0.00
+
+	table v_bi_reconciliation_summary
+		column dataset_id: string
+		column name: string
+		column revision: int64
+		column currency: string
+		column coverage_start: dateTime
+		column coverage_end: dateTime
+		column completed_orders: int64
+		column cancelled_orders: int64
+		column gross_sales_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column discounts_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column refunds_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column net_revenue_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column served_cogs_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column gross_profit_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column expenses_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column waste_cost_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column shrinkage_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column operating_profit_inr: decimal
+			formatString: "₹"#,##,##0.00
+		column closing_stock_inr: decimal
+			formatString: "₹"#,##,##0.00
+
+	relationship SalesOrders_To_Date
+		fromColumn: v_bi_fact_sales_orders.business_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship SalesOrders_To_Outlet
+		fromColumn: v_bi_fact_sales_orders.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship SalesLines_To_Date
+		fromColumn: v_bi_fact_sales_lines.business_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship SalesLines_To_Outlet
+		fromColumn: v_bi_fact_sales_lines.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship SalesLines_To_Dish
+		fromColumn: v_bi_fact_sales_lines.dish_id
+		toColumn: v_bi_dim_dish.dish_id
+		crossFilteringBehavior: oneDirection
+
+	relationship SalesLines_To_Category
+		fromColumn: v_bi_fact_sales_lines.category_id
+		toColumn: v_bi_dim_category.category_id
+		crossFilteringBehavior: oneDirection
+
+	relationship InventoryLots_To_Outlet
+		fromColumn: v_bi_fact_inventory_lots.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship InventoryLots_To_Ingredient
+		fromColumn: v_bi_fact_inventory_lots.ingredient_id
+		toColumn: v_bi_dim_ingredient.ingredient_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Movements_To_Date
+		fromColumn: v_bi_fact_inventory_movements.effective_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship Movements_To_Outlet
+		fromColumn: v_bi_fact_inventory_movements.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Movements_To_Ingredient
+		fromColumn: v_bi_fact_inventory_movements.ingredient_id
+		toColumn: v_bi_dim_ingredient.ingredient_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Events_To_Date
+		fromColumn: v_bi_fact_catering_events.service_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship Events_To_Outlet
+		fromColumn: v_bi_fact_catering_events.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Waste_To_Date
+		fromColumn: v_bi_fact_waste.occurred_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship Waste_To_Outlet
+		fromColumn: v_bi_fact_waste.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Waste_To_Ingredient
+		fromColumn: v_bi_fact_waste.ingredient_id
+		toColumn: v_bi_dim_ingredient.ingredient_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Waste_To_Dish
+		fromColumn: v_bi_fact_waste.dish_id
+		toColumn: v_bi_dim_dish.dish_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Expenses_To_Date
+		fromColumn: v_bi_fact_expenses.incurred_on
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship Expenses_To_Outlet
+		fromColumn: v_bi_fact_expenses.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Shrinkage_To_Date
+		fromColumn: v_bi_fact_shrinkage.effective_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+
+	relationship Shrinkage_To_Outlet
+		fromColumn: v_bi_fact_shrinkage.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Shrinkage_To_Ingredient
+		fromColumn: v_bi_fact_shrinkage.ingredient_id
+		toColumn: v_bi_dim_ingredient.ingredient_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Forecasts_To_Date
+		fromColumn: v_bi_fact_forecasts.forecast_date
+		toColumn: v_bi_dim_date.date_key
+		crossFilteringBehavior: oneDirection
+		isActive: false
+
+	relationship Forecasts_To_Outlet
+		fromColumn: v_bi_fact_forecasts.outlet_id
+		toColumn: v_bi_dim_outlet.outlet_id
+		crossFilteringBehavior: oneDirection
+
+	relationship Forecasts_To_Dish
+		fromColumn: v_bi_fact_forecasts.dish_id
+		toColumn: v_bi_dim_dish.dish_id
+		crossFilteringBehavior: oneDirection

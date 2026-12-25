@@ -1,0 +1,215 @@
+table v_bi_fact_catering_events
+	lineageTag: 46abff69-eaae-4d68-ab96-86026b1752a2
+
+	column dataset_id
+		dataType: string
+		lineageTag: 038dca55-7bdd-414a-a68f-0af25c14a436
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column event_id
+		dataType: int64
+		isKey
+		lineageTag: 651ebcba-486c-427b-a644-800017600d89
+		summarizeBy: sum
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_id
+		dataType: int64
+		lineageTag: 8487a778-e493-400b-a651-45d022ffed34
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column customer_id
+		dataType: int64
+		lineageTag: e50fd8ba-d392-4f53-ac02-68b519ede914
+		summarizeBy: sum
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 20b52ae1-1951-4ccb-aa27-7fe010fa2efb
+		summarizeBy: none
+		sourceColumn: booking_date
+
+		variation Variation
+			isDefault
+			relationship: 6cf7c3ee-654d-43f7-a96d-2d2aea2ad6f1
+			defaultHierarchy: LocalDateTable_a9f8b266-818b-4fa5-82d5-e9559c3e50e3.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column decision_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 63ba304e-49b9-4ff5-a8a5-1f46d839c93f
+		summarizeBy: none
+		sourceColumn: decision_date
+
+		variation Variation
+			isDefault
+			relationship: 0f9ceb2b-4168-439a-9fd4-6b5707ffe5a8
+			defaultHierarchy: LocalDateTable_4c8a0016-9963-452c-b20a-cebcf646797b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column service_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 4536fa8a-d10b-42b9-aeda-86feab22884e
+		summarizeBy: none
+		sourceColumn: service_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column event_type
+		dataType: string
+		lineageTag: 42574c26-a6c8-4bb6-a6a8-0327b2183a72
+		summarizeBy: none
+		sourceColumn: event_type
+
+	column status
+		dataType: string
+		lineageTag: 8a5098d7-928b-43c3-ac39-bbcb8b5f6aea
+		summarizeBy: none
+		sourceColumn: status
+
+	column expected_guests
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 7c443101-504d-45db-a02a-25c0274e7a34
+		summarizeBy: sum
+		sourceColumn: expected_guests
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_guests
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4a594371-f2a4-4034-aae0-28782da08746
+		summarizeBy: sum
+		sourceColumn: actual_guests
+
+		annotation SummarizationSetBy = Automatic
+
+	column guest_variance
+		dataType: int64
+		formatString: #,##0
+		lineageTag: bc0d7f35-5914-4777-ab78-5e8961e51d2b
+		summarizeBy: sum
+		sourceColumn: guest_variance
+
+		annotation SummarizationSetBy = Automatic
+
+	column quote
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: fd02f515-d914-4df0-ad4f-a0f959131110
+		summarizeBy: sum
+		sourceColumn: quote
+
+		annotation SummarizationSetBy = Automatic
+
+	column bill_count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: eafbe921-d419-4c7e-a627-52cc09833ecc
+		summarizeBy: sum
+		sourceColumn: bill_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 8d097402-c16e-4b39-a244-0a95c81d523a
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 15a03458-837a-4d5c-afa3-fb3463a129dc
+		summarizeBy: sum
+		sourceColumn: refund_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column billed_revenue
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 93ed92d1-66aa-4e06-ade9-f5fa6b88c8d9
+		summarizeBy: sum
+		sourceColumn: billed_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column served_food_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 789d64d8-746e-41c2-adeb-f5d64471324d
+		summarizeBy: sum
+		sourceColumn: served_food_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column prepared_loss_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 4173aca4-0290-4422-ad0e-86d64b5724d8
+		summarizeBy: sum
+		sourceColumn: prepared_loss_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column direct_expense_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: d62456f8-c336-4ac1-af9c-04fb030a2308
+		summarizeBy: sum
+		sourceColumn: direct_expense_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column direct_total_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 5f3fdf79-2a46-462d-ab83-9027902143cf
+		summarizeBy: sum
+		sourceColumn: direct_total_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_contribution
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 0025cbbf-48e7-44a1-a1df-7644c9440b2b
+		summarizeBy: sum
+		sourceColumn: event_contribution
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_per_guest
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: b80d146d-ef83-4fc6-ae5c-305fe471324a
+		summarizeBy: sum
+		sourceColumn: revenue_per_guest
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_catering_events = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_catering_events"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"event_id", Int64.Type}, {"outlet_id", Int64.Type}, {"customer_id", Int64.Type}, {"booking_date", type date}, {"decision_date", type date}, {"service_date", type date}, {"event_type", type text}, {"status", type text}, {"expected_guests", Int64.Type}, {"actual_guests", Int64.Type}, {"guest_variance", Int64.Type}, {"quote", Currency.Type}, {"bill_count", Int64.Type}, {"discount_amount", Currency.Type}, {"refund_amount", Currency.Type}, {"billed_revenue", Currency.Type}, {"served_food_cost", Currency.Type}, {"prepared_loss_cost", Currency.Type}, {"direct_expense_amount", Currency.Type}, {"direct_total_cost", Currency.Type}, {"event_contribution", Currency.Type}, {"revenue_per_guest", Currency.Type}})
+				in
+				    Typed

@@ -1,0 +1,147 @@
+table v_bi_fact_inventory_lots
+	lineageTag: 0db57d9e-8d45-4afa-aa3a-d2d9763aec85
+
+	column dataset_id
+		dataType: string
+		lineageTag: 182a5e6a-f178-4391-a683-585d05bed73a
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column lot_id
+		dataType: int64
+		isKey
+		lineageTag: 55d0c2c5-9d01-419f-a05a-02ea7f8a2d79
+		summarizeBy: sum
+		sourceColumn: lot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column policy_id
+		dataType: int64
+		lineageTag: d266f57c-928b-42d6-af0b-e76bfe92a340
+		summarizeBy: sum
+		sourceColumn: policy_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_id
+		dataType: int64
+		lineageTag: e39b8859-d522-4f18-a2ce-d5bf4f619afb
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column ingredient_id
+		dataType: int64
+		lineageTag: 8475268c-7889-46ae-a6e6-c15c00d30dc2
+		summarizeBy: none
+		sourceColumn: ingredient_id
+
+	column supplier_id
+		dataType: int64
+		lineageTag: 19e34598-21b0-450c-adb2-2757cb50b674
+		summarizeBy: sum
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_on
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 9e3295cd-fee4-4f52-a521-b9ce6a12e17b
+		summarizeBy: none
+		sourceColumn: received_on
+
+		variation Variation
+			isDefault
+			relationship: e43f0f97-f657-4847-9e2b-89545df92bc8
+			defaultHierarchy: LocalDateTable_57191ae5-92c0-44a3-a7ce-9bdf0cf32c06.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column expiry_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: d084dbdc-6743-4846-a115-2ada712c162d
+		summarizeBy: none
+		sourceColumn: expiry_date
+
+		variation Variation
+			isDefault
+			relationship: 16956e82-c3e0-4b2a-821b-20db4316c408
+			defaultHierarchy: LocalDateTable_7cf1a5a0-8f03-4e0d-aca4-c85f29895690.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column as_of_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: ffea701b-a354-46ea-af85-607ab8b5775d
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		variation Variation
+			isDefault
+			relationship: fe9c50d2-6d40-4769-aa8e-e5626d3567c4
+			defaultHierarchy: LocalDateTable_9b10dc74-ff64-4127-b928-3e67a67c9301.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column received_qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 0823ed84-937e-4908-aaae-436ecadd274a
+		summarizeBy: sum
+		sourceColumn: received_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: e68acdd5-d331-4f22-af1e-ad7b2f8c551b
+		summarizeBy: sum
+		sourceColumn: closing_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_expired
+		dataType: boolean
+		lineageTag: 8213c10e-193f-4b7b-ae39-699165da9688
+		summarizeBy: none
+		sourceColumn: is_expired
+
+	column usable_qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 2e194283-404b-4e2d-aed8-8d1408ffc8bd
+		summarizeBy: sum
+		sourceColumn: usable_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 6a9b221e-c7f8-4dff-a051-2cc01e8ddcb5
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_value
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 67b7f80f-c8f0-4f49-abd7-42debb12a8d9
+		summarizeBy: sum
+		sourceColumn: closing_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_inventory_lots = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_inventory_lots"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"lot_id", Int64.Type}, {"policy_id", Int64.Type}, {"outlet_id", Int64.Type}, {"ingredient_id", Int64.Type}, {"supplier_id", Int64.Type}, {"received_on", type date}, {"expiry_date", type date}, {"as_of_date", type date}, {"received_qty", Currency.Type}, {"closing_qty", Currency.Type}, {"is_expired", type logical}, {"usable_qty", Currency.Type}, {"unit_cost", Currency.Type}, {"closing_value", Currency.Type}})
+				in
+				    Typed

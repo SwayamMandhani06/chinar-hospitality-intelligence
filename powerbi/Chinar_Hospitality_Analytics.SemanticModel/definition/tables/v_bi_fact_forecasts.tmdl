@@ -1,0 +1,146 @@
+table v_bi_fact_forecasts
+	lineageTag: 8712ef82-bcd5-4baa-aced-2ce16db4ca17
+
+	column dataset_id
+		dataType: string
+		lineageTag: a32ee5b5-05ba-4b78-aae8-f83f43b0cb3f
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column forecast_run_id
+		dataType: int64
+		lineageTag: 500aaf7d-191c-458e-a1e7-48b57060f7d6
+		summarizeBy: sum
+		sourceColumn: forecast_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_run_id
+		dataType: int64
+		lineageTag: 4e07ddfe-a5fe-4f3c-a613-053770be611b
+		summarizeBy: sum
+		sourceColumn: model_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column revision
+		dataType: int64
+		lineageTag: b70fcb2f-e736-4c7e-a3af-3c3e9bded280
+		summarizeBy: sum
+		sourceColumn: revision
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		lineageTag: 9c8812cd-9b2b-4aee-ae0b-8a8468788ab8
+		summarizeBy: none
+		sourceColumn: is_current
+
+	column series
+		dataType: string
+		lineageTag: 776ee1e5-234e-408b-a5ee-247676947a59
+		summarizeBy: none
+		sourceColumn: series
+
+	column outlet_id
+		dataType: int64
+		lineageTag: c9a92e4c-b0a3-47fb-a90a-9137022b1df1
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column dish_id
+		dataType: int64
+		lineageTag: 692ad5aa-3654-4462-a657-10f90197953f
+		summarizeBy: none
+		sourceColumn: dish_id
+
+	column target
+		dataType: string
+		lineageTag: be75ef3d-5df0-43a2-a1f2-bf7d5e1236df
+		summarizeBy: none
+		sourceColumn: target
+
+	column grain
+		dataType: string
+		lineageTag: 3b3725b9-cb26-4a29-a443-f1d525b8bf43
+		summarizeBy: none
+		sourceColumn: grain
+
+	column segment
+		dataType: string
+		lineageTag: 0bbf21fa-f67a-46d4-a0c6-6f9f9e67bc0e
+		summarizeBy: none
+		sourceColumn: segment
+
+	column model
+		dataType: string
+		lineageTag: c77b52fe-04c0-4e6f-a82c-8ffc61de036c
+		summarizeBy: none
+		sourceColumn: model
+
+	column unit
+		dataType: string
+		lineageTag: 97c4a90d-b9d7-456a-a554-8e4f26dbcbbd
+		summarizeBy: none
+		sourceColumn: unit
+
+	column origin
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 8cd7c288-2f18-4fed-a611-be7ec574b243
+		summarizeBy: none
+		sourceColumn: origin
+
+		variation Variation
+			isDefault
+			relationship: 947b93d5-f828-4a23-bc52-5073537405d4
+			defaultHierarchy: LocalDateTable_09d06cfe-bd0e-4e3d-9833-dece5318eb96.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column horizon
+		dataType: int64
+		lineageTag: 832aba80-9092-4b3e-a3b6-5b1a4c70baf9
+		summarizeBy: sum
+		sourceColumn: horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		lineageTag: ed463f88-10c0-4704-ad71-c48f353566dc
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 49f4f60e-1961-4b90-8599-a1a966b6fc17
+			defaultHierarchy: LocalDateTable_4fc5ae32-2975-4bb8-9273-803e53fbdb60.'Date Hierarchy'
+
+	column forecast_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: 077653d5-e94f-452f-ad85-b30dfecd6e8e
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column predicted_value
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 46f696a2-fd63-4491-a324-7a2216dd54e1
+		summarizeBy: sum
+		sourceColumn: predicted_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_bi_fact_forecasts = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_forecasts"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"forecast_run_id", Int64.Type}, {"model_run_id", Int64.Type}, {"revision", Int64.Type}, {"is_current", type logical}, {"series", type text}, {"outlet_id", Int64.Type}, {"dish_id", Int64.Type}, {"target", type text}, {"grain", type text}, {"segment", type text}, {"model", type text}, {"unit", type text}, {"origin", type date}, {"horizon", Int64.Type}, {"created_at", type datetimezone}, {"forecast_date", type date}, {"predicted_value", Currency.Type}})
+				in
+				    Typed

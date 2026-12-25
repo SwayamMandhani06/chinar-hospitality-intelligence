@@ -1,0 +1,61 @@
+table v_bi_dim_dish
+	lineageTag: 284df529-b7a4-4195-a143-72bd971767bd
+
+	column dataset_id
+		dataType: string
+		lineageTag: 8a938e7b-7fca-4568-a184-27729c1c560c
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column dish_id
+		dataType: int64
+		isKey
+		lineageTag: 765cabe3-0b26-4a1e-a766-714768c67e51
+		summarizeBy: none
+		sourceColumn: dish_id
+
+	column dish_name
+		dataType: string
+		lineageTag: 7ddb07e4-d9f7-44bd-a500-b100372ff0a2
+		summarizeBy: none
+		sourceColumn: dish_name
+
+	column category_id
+		dataType: int64
+		lineageTag: c5a3b585-cc9e-4fac-a14c-7756a292efd1
+		summarizeBy: none
+		sourceColumn: category_id
+
+	column category_name
+		dataType: string
+		lineageTag: cff163ef-9758-4f0f-af07-5b5b74a6b2d6
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column serving_unit
+		dataType: string
+		lineageTag: a2f9a071-0767-475e-ada4-3694423b88ee
+		summarizeBy: none
+		sourceColumn: serving_unit
+
+	column unit_price
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 3a1421fe-4223-4484-a6c3-dc5170b5ef1f
+		summarizeBy: none
+		sourceColumn: unit_price
+
+	column dish_revision
+		dataType: int64
+		lineageTag: 9b9291e1-30af-49e7-a7f3-7a7305d9266b
+		summarizeBy: none
+		sourceColumn: dish_revision
+
+	partition v_bi_dim_dish = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_dish"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"dish_id", Int64.Type}, {"dish_name", type text}, {"category_id", Int64.Type}, {"category_name", type text}, {"serving_unit", type text}, {"unit_price", Currency.Type}, {"dish_revision", Int64.Type}})
+				in
+				    Typed

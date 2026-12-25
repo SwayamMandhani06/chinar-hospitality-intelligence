@@ -1,0 +1,116 @@
+table v_bi_dim_dataset
+	lineageTag: 92cd37ff-54df-4a72-a07b-9849fa8bb2bf
+
+	column dataset_id
+		dataType: string
+		isKey
+		lineageTag: 831c2f7c-fb29-4a09-a859-492618297160
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column name
+		dataType: string
+		lineageTag: 509ed4dc-352c-46ad-a46c-4c0e2a9f2243
+		summarizeBy: none
+		sourceColumn: name
+
+	column source_type
+		dataType: string
+		lineageTag: 8864a138-ec7d-4bd3-a050-d70b543f32e4
+		summarizeBy: none
+		sourceColumn: source_type
+
+	column version
+		dataType: string
+		lineageTag: 1e9e9c70-2eaf-4421-ade5-ddb93f6dbc94
+		summarizeBy: none
+		sourceColumn: version
+
+	column currency
+		dataType: string
+		lineageTag: 7f487206-9ee4-4b74-a8c9-6c1ead01174e
+		summarizeBy: none
+		sourceColumn: currency
+
+	column timezone
+		dataType: string
+		lineageTag: 1815badb-4bce-4ff3-a920-6fd9537302b8
+		summarizeBy: none
+		sourceColumn: timezone
+
+	column units
+		dataType: string
+		lineageTag: 0f5fdb80-b126-47a2-a967-8d3f18416cd7
+		summarizeBy: none
+		sourceColumn: units
+
+	column revision
+		dataType: int64
+		lineageTag: c945fc79-b00b-4eab-a940-4ffc087f9976
+		summarizeBy: sum
+		sourceColumn: revision
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 46e16ce3-13cf-40d3-ade3-b56d2822a56d
+		summarizeBy: none
+		sourceColumn: status
+
+	column source_at
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5b4990db-5b26-44f4-a509-4dd8a1016fe4
+		summarizeBy: none
+		sourceColumn: source_at
+
+		variation Variation
+			isDefault
+			relationship: a3a6addb-facd-43f6-b56b-149cd6a985aa
+			defaultHierarchy: LocalDateTable_ac93d456-7a68-4105-bb1c-07a77e2ca65d.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column limitations
+		dataType: string
+		lineageTag: c1258f72-d24a-4e44-aea8-f32302ff1261
+		summarizeBy: none
+		sourceColumn: limitations
+
+	column coverage_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9892d30c-e897-46dc-ad23-8b8d0b9dfe2f
+		summarizeBy: none
+		sourceColumn: coverage_start
+
+		variation Variation
+			isDefault
+			relationship: 7015ff11-e7d8-4396-a7ce-0f96078b892e
+			defaultHierarchy: LocalDateTable_81126fee-e567-4054-9f69-68cdeceaee96.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column coverage_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 28321b76-6774-473d-a7f1-bc38fb277cf7
+		summarizeBy: none
+		sourceColumn: coverage_end
+
+		variation Variation
+			isDefault
+			relationship: fe71b374-cf9c-48de-a6d5-4861215783bf
+			defaultHierarchy: LocalDateTable_72f92fe7-f553-4a9b-8a42-4d623eebb5fd.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition v_bi_dim_dataset = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_dataset"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"name", type text}, {"source_type", type text}, {"version", type text}, {"currency", type text}, {"timezone", type text}, {"units", type text}, {"revision", Int64.Type}, {"status", type text}, {"source_at", type date}, {"limitations", type text}, {"coverage_start", type date}, {"coverage_end", type date}})
+				in
+				    Typed

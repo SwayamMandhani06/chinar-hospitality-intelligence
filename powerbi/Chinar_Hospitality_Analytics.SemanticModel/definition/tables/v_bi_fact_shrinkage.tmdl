@@ -1,0 +1,78 @@
+table v_bi_fact_shrinkage
+	lineageTag: b5054d9f-b533-442e-af79-838e096073a8
+
+	column dataset_id
+		dataType: string
+		lineageTag: fe374b38-958b-4354-a5d1-1e5e77a0e28e
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column movement_id
+		dataType: int64
+		isKey
+		lineageTag: 3719fe83-61ee-401b-a478-73bc603d0bc8
+		summarizeBy: none
+		sourceColumn: movement_id
+
+	column outlet_id
+		dataType: int64
+		lineageTag: c5df6731-d12a-4b6e-a36d-ff130852d929
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column ingredient_id
+		dataType: int64
+		lineageTag: 8e0755df-16da-4082-a7aa-41c1cbe1814f
+		summarizeBy: none
+		sourceColumn: ingredient_id
+
+	column lot_id
+		dataType: int64
+		lineageTag: 1925fe99-033c-4896-a265-ac537fbb946c
+		summarizeBy: none
+		sourceColumn: lot_id
+
+	column effective_date
+		dataType: dateTime
+		formatString: dd MMM yyyy
+		lineageTag: eb9f0715-214b-46a9-a836-9dc650edffc7
+		summarizeBy: none
+		sourceColumn: effective_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reason
+		dataType: string
+		lineageTag: 90b9b01c-ab5a-4cdc-ae2d-ff3cf0053d45
+		summarizeBy: none
+		sourceColumn: reason
+
+	column signed_qty
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 862d645f-8a1f-4320-a17d-bb91dd201f55
+		summarizeBy: none
+		sourceColumn: signed_qty
+
+	column unit_cost
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 7fc9d8e9-5fae-4888-a0fd-8a2a6527904b
+		summarizeBy: none
+		sourceColumn: unit_cost
+
+	column shrinkage_cost_inr
+		dataType: decimal
+		formatString: "₹"#,##,##0.00
+		lineageTag: 07c3e053-72bb-4aca-aba4-199aa2535eb7
+		summarizeBy: none
+		sourceColumn: shrinkage_cost_inr
+
+	partition v_bi_fact_shrinkage = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_fact_shrinkage"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"movement_id", Int64.Type}, {"outlet_id", Int64.Type}, {"ingredient_id", Int64.Type}, {"lot_id", Int64.Type}, {"effective_date", type date}, {"reason", type text}, {"signed_qty", Currency.Type}, {"unit_cost", Currency.Type}, {"shrinkage_cost_inr", Currency.Type}})
+				in
+				    Typed

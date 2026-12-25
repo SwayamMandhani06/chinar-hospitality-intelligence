@@ -1,0 +1,30 @@
+table v_bi_dim_category
+	lineageTag: 1f831a2f-55ed-434a-adf3-de88ee3bf814
+
+	column dataset_id
+		dataType: string
+		lineageTag: 892a72fd-ac15-4827-a211-975ab18ba424
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column category_id
+		dataType: int64
+		isKey
+		lineageTag: 0852987d-cb2e-4209-a3bd-fa9f15e8bd72
+		summarizeBy: none
+		sourceColumn: category_id
+
+	column category_name
+		dataType: string
+		lineageTag: a1fa5f86-1296-4c81-a5a6-3b0e64b4ef28
+		summarizeBy: none
+		sourceColumn: category_name
+
+	partition v_bi_dim_category = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_category"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"category_id", Int64.Type}, {"category_name", type text}})
+				in
+				    Typed

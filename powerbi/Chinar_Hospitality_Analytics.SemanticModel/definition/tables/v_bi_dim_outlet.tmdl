@@ -1,0 +1,36 @@
+table v_bi_dim_outlet
+	lineageTag: b66d29fd-4543-4ca6-a153-c0a42d83af81
+
+	column dataset_id
+		dataType: string
+		lineageTag: 35f4c4b0-da7b-45e9-a540-7ac712828be0
+		summarizeBy: none
+		sourceColumn: dataset_id
+
+	column outlet_id
+		dataType: int64
+		isKey
+		lineageTag: 40bcb555-3c50-4140-a399-8f09b86097b8
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+	column outlet_name
+		dataType: string
+		lineageTag: 46a99b84-ea13-4897-a4dc-05cb74285cb1
+		summarizeBy: none
+		sourceColumn: outlet_name
+
+	column timezone
+		dataType: string
+		lineageTag: dc257cec-a84b-4b59-aac0-cc57c465d75d
+		summarizeBy: none
+		sourceColumn: timezone
+
+	partition v_bi_dim_outlet = m
+		mode: import
+		source =
+				let
+				    Raw = LoadChinarTable("v_bi_dim_outlet"),
+				    Typed = Table.TransformColumnTypes(Raw, {{"dataset_id", type text}, {"outlet_id", Int64.Type}, {"outlet_name", type text}, {"timezone", type text}})
+				in
+				    Typed
