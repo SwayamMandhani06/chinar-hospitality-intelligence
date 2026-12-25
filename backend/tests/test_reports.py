@@ -13,7 +13,7 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 import pytest
-from disposable import disposable
+from disposable import disposable, disposable_work
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
@@ -175,12 +175,12 @@ def test_chinar_deterministic_generation_and_manifest_hash(tmp_path):
 
 
 @pytest.mark.integration
-def test_bi_views_reports_csv_powerbi_snapshot_and_dynamic_reconciliation():
+def test_bi_views_reports_csv_powerbi_snapshot_and_dynamic_reconciliation(tmp_path):
     with disposable() as (cfg, engines):
         command.upgrade(cfg, "head")
         runtime = engines["runtime"]
         reader = engines["reader"]
-        work = source.release(source.WORK)
+        work = disposable_work(tmp_path)
         storage.register(engines["owner"], work, runtime.url.username)
         assert pipeline.run(runtime, work)["status"] == "committed"
 

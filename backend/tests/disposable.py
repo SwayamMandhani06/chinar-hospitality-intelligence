@@ -10,9 +10,12 @@ from alembic.config import Config
 from psycopg import sql
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
+from scripts.hospitality.schema import Config as SimConfig
+from scripts.hospitality.simulate import generate
 
 from app.config import Settings
 from app.database import open_engine
+from app.etl import source as etl_source
 
 
 class Bootstrap(BaseSettings, extra="ignore", hide_input_in_errors=True):
@@ -109,3 +112,13 @@ def disposable():
             assert connection.scalar(sa.text("SELECT current_database()")) == name
             assert not sa.inspect(connection).get_table_names()
         yield config, engines
+
+
+def disposable_work(tmp_path: Path):
+    """Return B-work backed by local data or a temporary generated fixture (for clean CI)."""
+    small_dir = etl_source.DATA / "generated" / "small"
+    if (small_dir / "manifest.json").exists():
+        return etl_source.release(etl_source.WORK)
+    target = tmp_path / "small"
+    generate(SimConfig(), target)
+    return etl_source.workspace(etl_source.release("B-small", target))

@@ -3,7 +3,7 @@
 import secrets
 
 import pytest
-from disposable import disposable
+from disposable import disposable, disposable_work
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -39,12 +39,12 @@ def test_password_hashing_and_rbac_matrix():
 
 
 @pytest.mark.integration
-def test_cookie_session_csrf_lockout_and_rbac_lifecycle():
+def test_cookie_session_csrf_lockout_and_rbac_lifecycle(tmp_path):
     _LOGIN_RATE_LOCKOUT.clear()
     with disposable() as (cfg, engines):
         command.upgrade(cfg, "head")
         runtime = engines["runtime"]
-        work = source.release(source.WORK)
+        work = disposable_work(tmp_path)
         storage.register(engines["owner"], work, runtime.url.username)
         assert pipeline.run(runtime, work)["status"] == "committed"
 

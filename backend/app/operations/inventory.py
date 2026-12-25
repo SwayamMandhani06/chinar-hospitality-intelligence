@@ -65,41 +65,78 @@ def postings(q, *, segments=True):
 
 def balances(s, q, start, day):
     params = q.model_dump() | dict(start=start, end=day + DAY)
-    # On a newly seeded scope PostgreSQL may estimate one lot and rescan the
-    # entire ledger for each stock_lot. Materialize only the grouped totals.
-    # A delta on day D contributes to each close from max(D,start) through end-1.
+    dim_pre = dimensions(q, "m", "outlet_id", "ingredient_id")
+    # Pre-window movements only alter opening, closing, and baseline stock_days
+    # (greatest(day, start) == start), so only [start, end) rows need reversal
+    # basis or prep_batch segment joins. Aggregating to (outlet, ingredient) in
+    # by_pos before joining ingredient/unit prevents NestedLoop row multiplication.
     sql = f"""
-    WITH journal AS ({postings(q)}), per_lot AS MATERIALIZED (
-      SELECT dataset_id,lot_id,sum(qty) AS closing,
-        coalesce(sum(qty) FILTER(WHERE day<:start),0) AS opening,
-        coalesce(sum(qty) FILTER(WHERE day>=:start AND basis='opening'),0) AS intake,
-        coalesce(sum(qty) FILTER(WHERE day>=:start AND basis='receipt'),0) AS receipts,
-        -coalesce(sum(qty) FILTER(WHERE day>=:start AND segment='restaurant'),0) AS restaurant,
-        -coalesce(sum(qty) FILTER(WHERE day>=:start AND segment='catering'),0) AS catering,
-        -coalesce(sum(qty) FILTER(WHERE day>=:start AND basis='raw'),0) AS raw,
-        coalesce(sum(qty) FILTER(WHERE day>=:start AND basis='adjustment'),0) AS adjustments,
-        sum(qty*(CAST(:end AS date)-greatest(day,CAST(:start AS date)))) AS stock_days
-      FROM journal GROUP BY dataset_id,lot_id
+    WITH pre AS (
+      SELECT m.dataset_id,m.lot_id,sum(m.signed_qty) AS closing,sum(m.signed_qty) AS opening,
+        0::numeric AS intake,0::numeric AS receipts,0::numeric AS restaurant,
+        0::numeric AS catering,0::numeric AS raw,0::numeric AS adjustments,
+        sum(m.signed_qty)*(CAST(:end AS date)-CAST(:start AS date)) AS stock_days
+      FROM movement m
+      WHERE m.effective_at<(CAST(:start AS timestamp) AT TIME ZONE 'Asia/Kolkata')
+      {dim_pre}
+      GROUP BY m.dataset_id,m.lot_id
+    ), win_mov AS (
+      SELECT m.dataset_id,m.lot_id,m.signed_qty AS qty,
+        {local("m.effective_at")} AS day,
+        CASE WHEN m.reversal_of IS NULL THEN m.kind ELSE orig.kind END AS basis,
+        CASE WHEN coalesce(m.batch_id,orig.batch_id) IS NOT NULL
+          THEN CASE WHEN b.event_id IS NULL THEN 'restaurant' ELSE 'catering' END END AS segment
+      FROM movement m
+      LEFT JOIN movement orig
+        ON orig.dataset_id=m.dataset_id AND orig.id=m.reversal_of AND m.reversal_of IS NOT NULL
+      LEFT JOIN prep_batch b
+        ON b.dataset_id=m.dataset_id AND b.id=coalesce(m.batch_id,orig.batch_id)
+      WHERE m.effective_at>=(CAST(:start AS timestamp) AT TIME ZONE 'Asia/Kolkata')
+        AND m.effective_at<(CAST(:end AS timestamp) AT TIME ZONE 'Asia/Kolkata')
+      {dim_pre}
+    ), win AS (
+      SELECT dataset_id,lot_id,sum(qty) AS closing,0::numeric AS opening,
+        coalesce(sum(qty) FILTER(WHERE basis='opening'),0) AS intake,
+        coalesce(sum(qty) FILTER(WHERE basis='receipt'),0) AS receipts,
+        -coalesce(sum(qty) FILTER(WHERE segment='restaurant'),0) AS restaurant,
+        -coalesce(sum(qty) FILTER(WHERE segment='catering'),0) AS catering,
+        -coalesce(sum(qty) FILTER(WHERE basis='raw'),0) AS raw,
+        coalesce(sum(qty) FILTER(WHERE basis='adjustment'),0) AS adjustments,
+        sum(qty*(CAST(:end AS date)-day)) AS stock_days
+      FROM win_mov GROUP BY dataset_id,lot_id
+    ), per_lot AS (
+      SELECT dataset_id,lot_id,sum(closing) AS closing,sum(opening) AS opening,
+        sum(intake) AS intake,sum(receipts) AS receipts,sum(restaurant) AS restaurant,
+        sum(catering) AS catering,sum(raw) AS raw,sum(adjustments) AS adjustments,
+        sum(stock_days) AS stock_days
+      FROM (SELECT * FROM pre UNION ALL SELECT * FROM win) u
+      GROUP BY dataset_id,lot_id
+    ), by_pos AS MATERIALIZED (
+      SELECT l.dataset_id,l.outlet_id,l.ingredient_id,
+        sum(opening) AS opening,sum(intake) AS intake,sum(receipts) AS receipts,
+        sum(restaurant) AS restaurant,sum(catering) AS catering,sum(raw) AS raw,
+        sum(adjustments) AS adjustments,sum(closing) AS closing,
+        CASE WHEN bool_and(closing=0 OR l.unit_cost IS NOT NULL)
+          THEN sum(CASE WHEN closing=0 THEN 0 ELSE closing*l.unit_cost END) END AS value,
+        CASE WHEN bool_and(restaurant+catering=0 OR l.unit_cost IS NOT NULL)
+          THEN sum(CASE WHEN restaurant+catering=0 THEN 0
+                        ELSE (restaurant+catering)*l.unit_cost END) END AS issue_value,
+        CASE WHEN bool_and(stock_days=0 OR l.unit_cost IS NOT NULL)
+          THEN sum(CASE WHEN stock_days=0 THEN 0 ELSE stock_days*l.unit_cost END) END AS integral,
+        array_agg(l.id ORDER BY l.id) FILTER(WHERE closing<>0) AS ids,
+        array_agg(l.expiry_date ORDER BY l.id) FILTER(WHERE closing<>0) AS dates,
+        array_agg(closing ORDER BY l.id) FILTER(WHERE closing<>0) AS quantities
+      FROM per_lot t JOIN stock_lot l ON l.dataset_id=t.dataset_id AND l.id=t.lot_id
+      GROUP BY 1,2,3
     )
-    SELECT l.outlet_id,l.ingredient_id,i.name,u.symbol AS unit,
-      sum(opening) AS opening,sum(intake) AS intake,sum(receipts) AS receipts,
-      sum(restaurant) AS restaurant,sum(catering) AS catering,sum(raw) AS raw,
-      sum(adjustments) AS adjustments,sum(closing) AS closing,
-      CASE WHEN bool_and(closing=0 OR l.unit_cost IS NOT NULL)
-        THEN sum(CASE WHEN closing=0 THEN 0 ELSE closing*l.unit_cost END) END AS value,
-      CASE WHEN bool_and(restaurant+catering=0 OR l.unit_cost IS NOT NULL)
-        THEN sum(CASE WHEN restaurant+catering=0 THEN 0
-                      ELSE (restaurant+catering)*l.unit_cost END) END AS issue_value,
-      CASE WHEN bool_and(stock_days=0 OR l.unit_cost IS NOT NULL)
-        THEN sum(CASE WHEN stock_days=0 THEN 0 ELSE stock_days*l.unit_cost END) END AS integral,
-      array_agg(l.id ORDER BY l.id) FILTER(WHERE closing<>0) AS ids,
-      array_agg(l.expiry_date ORDER BY l.id) FILTER(WHERE closing<>0) AS dates,
-      array_agg(closing ORDER BY l.id) FILTER(WHERE closing<>0) AS quantities
-    FROM per_lot t JOIN stock_lot l ON l.dataset_id=t.dataset_id AND l.id=t.lot_id
-    JOIN ingredient i ON i.dataset_id=l.dataset_id AND i.id=l.ingredient_id
+    SELECT p.outlet_id,p.ingredient_id,i.name,u.symbol AS unit,
+      p.opening,p.intake,p.receipts,p.restaurant,p.catering,p.raw,p.adjustments,p.closing,
+      p.value,p.issue_value,p.integral,p.ids,p.dates,p.quantities
+    FROM by_pos p
+    JOIN ingredient i ON i.dataset_id=p.dataset_id AND i.id=p.ingredient_id
     JOIN unit u ON u.dataset_id=i.dataset_id AND u.id=i.unit_id
     WHERE i.material_kind='food'
-    GROUP BY 1,2,3,4 ORDER BY 1,2 LIMIT {MAX_ROWS + 1}"""
+    ORDER BY 1,2 LIMIT {MAX_ROWS + 1}"""
     items = []
     count = 0
     for row in rows(s, sql, params):

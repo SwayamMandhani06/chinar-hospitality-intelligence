@@ -6,7 +6,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from disposable import disposable
+from disposable import disposable, disposable_work
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from scripts.hospitality.chinar_menu import DISHES_SPEC, build_catalogue
@@ -50,13 +50,13 @@ def test_generated_chinar_dataset_reconciles():
 
 
 @pytest.mark.integration
-def test_chinar_operational_writes_export_and_import():
+def test_chinar_operational_writes_export_and_import(tmp_path):
     import hashlib
 
     with disposable() as (cfg, engines):
         command.upgrade(cfg, "head")
         runtime = engines["runtime"]
-        work = source.release(source.WORK)
+        work = disposable_work(tmp_path)
         storage.register(engines["owner"], work, runtime.url.username)
         assert pipeline.run(runtime, work)["status"] == "committed"
 

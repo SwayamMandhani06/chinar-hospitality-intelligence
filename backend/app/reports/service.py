@@ -1318,7 +1318,7 @@ def build_powerbi_snapshot_zip(
     file_counts: dict[str, int] = {}
     file_hashes: dict[str, str] = {}
 
-    with ZipFile(buf, "w", compression=ZIP_DEFLATED) as zf:
+    with ZipFile(buf, "w", compression=ZIP_DEFLATED, compresslevel=1) as zf:
         for file_stem, view_name, date_col, outlet_col, order_by in SNAPSHOT_TABLES:
             csv_bytes, row_count, _ = query_bi_view_csv(
                 session,

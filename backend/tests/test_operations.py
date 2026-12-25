@@ -237,11 +237,11 @@ def test_inventory_uses_scoped_keys_for_reversals_and_lots():
     q = sc.StockQuery(outlet_id=1, ingredient_id=2)
     inventory.balances(session, q, DAY, DAY)
     sql = " ".join(str(session.execute.call_args.args[0]).split())
-    assert "per_lot AS MATERIALIZED (" in sql
-    assert "FROM journal GROUP BY dataset_id,lot_id" in sql
-    assert "JOIN movement orig" not in sql
+    assert "by_pos AS MATERIALIZED (" in sql
+    assert "per_lot AS (" in sql
+    assert "FROM win_mov GROUP BY dataset_id,lot_id" in sql
     assert "orig.dataset_id=m.dataset_id AND orig.id=m.reversal_of" in sql
-    assert "b.dataset_id=j.dataset_id AND b.id=j.batch_id" in sql
+    assert "b.dataset_id=m.dataset_id AND b.id=coalesce(m.batch_id,orig.batch_id)" in sql
     assert "CASE WHEN m.reversal_of IS NULL THEN m.kind" in sql
     assert "l.dataset_id=t.dataset_id AND l.id=t.lot_id" in sql
     assert "m.outlet_id=:outlet_id AND m.ingredient_id=:ingredient_id" in sql

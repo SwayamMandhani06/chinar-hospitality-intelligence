@@ -10,10 +10,10 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from scripts.hospitality.validate import Invalid
-from sqlalchemy import select, text
+from sqlalchemy import text
+from sqlalchemy.exc import NoResultFound
 
 from .auth import permitted_codes_for_role, require_csrf, resolve_session
-from .database import scoped_session
 from .etl import storage
 from .etl.source import CHINAR_WORK, RELEASES, WORK, catalogue
 
@@ -110,15 +110,14 @@ def authorize(request: Request, sources: Annotated[list, Depends(authenticate)])
 @contextmanager
 def access(request, src):
     engine = request.app.state.engine
-    with scoped_session(engine, src.scope) as s:
-        table = storage.TABLES["dataset"]
-        if not s.scalar(select(table.c.dataset_id).where(table.c.dataset_id == src.scope)):
-            raise HTTPException(404)
     try:
         snapshot = engine.execution_options(isolation_level="REPEATABLE READ")
         with storage.runtime(snapshot, src) as s:
             s.execute(text("SET LOCAL statement_timeout='10s'"))
+            s.execute(text("SET LOCAL jit=off"))
             revision = storage.scalar(s, "SELECT revision FROM dataset")
             yield s, revision
+    except NoResultFound:
+        raise HTTPException(404) from None
     except Invalid:
         raise HTTPException(403) from None

@@ -13,8 +13,8 @@ def open_engine(settings: Settings) -> Engine:
         settings.database_url(),
         pool_pre_ping=True,
         pool_timeout=2,
-        pool_size=3,
-        max_overflow=2,
+        pool_size=6,
+        max_overflow=4,
         connect_args={"connect_timeout": 3, "options": "-c statement_timeout=3000"},
         hide_parameters=True,
     )
