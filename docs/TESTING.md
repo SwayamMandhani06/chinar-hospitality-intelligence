@@ -10,7 +10,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_dashboa
 if ($LASTEXITCODE -ne 0) { throw 'Dashboard checks failed. Review the first failure.' }
 ```
 
-The script verifies Compose health, reuses database regression checks including disposable migrations (`0006_workspace_auth`), runs frontend lint/typecheck/Vitest/production build and `check_stack.py`, and executes both live Playwright suites via `scripts/verify_dashboard.py`. The persistent suite authenticates via an ephemeral administrator account (deactivated and session-revoked in `finally:`) against `B-chinar-513d6eeeaacf52` (`68` forecast runs + `1` segment run), verifies all 11 views, 6 responsive widths, dark theme, zero non-announcer alerts, and captures PNGs in `artifacts/dashboard`. The disposable suite tests persistent order and supplier writes (`revision 1 -> 3`), browser refresh persistence, sign-out session clearing, and unauthenticated `401` denial in an isolated disposable database.
+The script verifies Compose health, reuses database regression checks including disposable migrations (`0007_bi_reporting_views`), runs frontend lint/typecheck/Vitest/production build and `check_stack.py`, and executes both live Playwright suites via `scripts/verify_dashboard.py`. The persistent suite authenticates via an ephemeral administrator account (deactivated and session-revoked in `finally:`) against `B-chinar-513d6eeeaacf52` (`68` forecast runs + `1` segment run), verifies all 12 views (including **Reports** preview, multi-page PDF download, full-scope CSV export, and Power BI `.zip` package download), 6 responsive widths, dark theme, zero non-announcer alerts, and captures PNGs in `artifacts/dashboard`. The disposable suite tests persistent order and supplier writes (`revision 1 -> 3`), browser refresh persistence, updated `Reports` screen reconciliation, sign-out session clearing, and unauthenticated `401` denial in an isolated disposable database.
+
+Before running `verify_dashboard.ps1` after pulling Phase 11, apply migration `0007_bi_reporting_views` to your existing `chinar_dev` database once using your existing `chinar_owner` credential (`scripts/api_data.py --upgrade`), then launch verification:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.api_data --upgrade
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_dashboard.ps1
+```
+
+Observed Phase 11 live Windows telemetry to carry forward into **Phase 12 performance investigation**:
+- Initial persistent inventory reorder latency measured **`13.7 seconds`** (exceeding typical interactive targets; inspect index selectivity / CTE plans in Phase 12 without increasing timeouts).
+- Initial cold KPI reconciliation execution measured **`~7 seconds`** (inspect SQL aggregation path in Phase 12).
 
 For manual interactive exploration after building, create a local administrator (`.\.venv\Scripts\python.exe -m scripts.init_admin --username admin --email admin@chinarhospitality.local --display-name "Chinar Administrator"`) and run `npm run dev` cleanly on ports `8001`/`3001`, or launch `verify_dashboard.ps1 -Serve` and open [the Chinar workspace](http://127.0.0.1:3001/). Backend [health](http://127.0.0.1:8001/api/v1/health) and [readiness](http://127.0.0.1:8001/api/v1/ready) remain active; the client `/status` page is removed (`HTTP 404`). See [Phase 10 evidence](PHASE_10_REPORT.md).
 

@@ -160,3 +160,12 @@ Implemented operator GET paths under /api/v1/datasets/{dataset_id}/customers inc
 - `GET /api/v1/datasets/{dataset_id}/export/workbook`: Streams a live `.xlsx` snapshot (`Reconciliation_Summary`, `Menu_Items`, `Sales_Orders`, `Catering_Events`, `Operating_Expenses`, `Waste_Records`, `README_Provenance`) with OWASP formula-injection neutralization.
 - `POST /api/v1/datasets/{dataset_id}/imports/expenses`: Validates and atomically imports CSV or strict value-only XLSX operating expense batches into `B-chinar` or `B-work`.
 - Operational write extensions on `B-chinar` & `B-work`: `POST /orders/record` (multi-line POS order with atomic FIFO batch issue & tax/discount calculation), `POST /customers`, `POST /dishes`, and `PATCH /dishes/{id}` (`B-chinar` only, audited).
+
+## Phase 11 business reporting, analytical CSV & Power BI snapshot routes
+
+All reporting and export routes under `/api/v1/datasets/{dataset_id}` enforce `authorize`, `permitted(request, dataset_id)`, explicit `export` permission (`has_permission(role, "export")`), and `REPEATABLE READ` PostgreSQL isolation. Supported `type` values: `executive`, `sales_profitability`, `inventory_procurement`, `catering`, `waste`, `customers`, `forecasting`.
+
+- `GET /reports/preview`: Returns typed `ReportPreview` payload (`kpis`, `chart`, `secondary_chart`, `tables`, `warnings`, `disclosure`) assembled from authoritative backend services (`K01`–`K34`, INR, Asia/Kolkata).
+- `GET /reports/business`: Generates and streams a branded multi-page A4 `application/pdf` management report (`Page X of Y`, logo, KPI grid, vector charts, wrapped tables, timestamp, dataset revision, concise simulated-data disclosure, Unicode `₹` TTF with clean ASCII fallback).
+- `GET /exports/{export_table}`: Streams full filtered (unpaginated) `text/csv; charset=utf-8` rows from one of 11 allowlisted non-private `v_bi_*` views (`sales_orders`, `sales_lines`, `inventory_lots`, `inventory_movements`, `catering_events`, `waste`, `expenses`, `shrinkage`, `forecasts`, `customer_segments`, `reconciliation_summary`) with OWASP formula-injection neutralization. Private customer pseudonym/RFM views are rejected (`422`).
+- `GET /reports/snapshot`: Downloads a scoped `Chinar_PowerBI_Snapshot_rev{N}.zip` package containing all 17 star-schema CSVs, `powerbi/Chinar_Theme.json`, `Chinar_Measures.dax`, `Chinar_DataModel.tmdl`, `chinar_snapshot_package.pq`, and `manifest.json` with SHA-256 checksums and reconciliation summary.

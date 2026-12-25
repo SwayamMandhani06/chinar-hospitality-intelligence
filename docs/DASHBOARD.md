@@ -14,6 +14,7 @@ Signed-in administrators access one unified, writable Chinar Hospitality & Cater
 | Forecasting | `forecasts/capabilities`, `forecasts/history`, `forecasts`, `model-runs`, `forecasts/ingredients` | H01–04, H06–07 |
 | Customers | `customers/summary`, `customers/rfm`, `customers/segments`, `customers/segments/history` | F01–04 |
 | Records | Persistent forms (`orders/record`, `receipts`, `adjustments`, `waste`, `events`, `expenses`, `dishes`, `customers`, `suppliers`, `ingredients`, `imports/expenses`), live `.xlsx` export, record explorer | C, D, E, B05, I03–08 |
+| Reports | Report Builder across 7 management modules (`executive`, `sales_profitability`, `inventory_procurement`, `catering`, `waste`, `customers`, `forecasting`), live KPI/chart/table preview, multi-page PDF download, full-scope CSV exports (11 BI views), live `.xlsx` workbook export, Power BI star-schema `.zip` package | J02, J03, J04, G01–05, N02, N07 |
 | Settings | Active administrator session/RBAC summary, Warm Ivory / Midnight Espresso theme toggle, live `.xlsx` snapshot download | N02, N07, J01 |
 
 ## Operating guide

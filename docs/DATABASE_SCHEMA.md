@@ -169,3 +169,8 @@ model_run has scoped outlet and optional dish links, a series/revision lookup in
 ## Customer intelligence
 
 Migration [0005_customers](../backend/alembic/versions/0005_customers.sql) brings the mapped total to 43. Two append-only tables use composite scoped keys, forced RLS and operator-only writes at the active revision. Assignment uniqueness is per release, run and customer. Run revision and customer references are enforced by foreign keys. No reader grants. [Storage semantics](CUSTOMER_INTELLIGENCE.md#api-and-storage).
+
+## Revision 0006_workspace_auth & 0007_bi_reporting_views
+
+- `0006_workspace_auth` adds `admin_user` and `auth_session` under forced RLS for administrator authentication (`scrypt`), CSRF protection, and account lockout (`45` persisted base tables).
+- [0007_bi_reporting_views](../backend/alembic/versions/0007_bi_reporting_views.py) and [0007_bi_reporting_views.sql](../backend/alembic/versions/0007_bi_reporting_views.sql) define 19 `WITH (security_invoker = true)` star-schema views (6 dimensions, 12 facts, and `v_bi_reconciliation_summary`). Only the 17 non-private analytical views (and non-PII `model_run`, `forecast_run`, aggregate `segment_run`) grant `SELECT` to the read-only `chinar_reader` role; `v_bi_dim_customer`, `v_bi_fact_customer_rfm`, `customer`, and `segment_assignment` remain restricted to `chinar_app`.

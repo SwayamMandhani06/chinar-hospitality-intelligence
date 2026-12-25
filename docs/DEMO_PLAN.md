@@ -11,8 +11,8 @@ Live walkthrough against local PostgreSQL (`5433`), FastAPI (`8001`), and Next.j
 | 2 min | Inspect `Sales`, `Menu Performance`, and `Profitability` | Trace the 10 verified `chinarhospitality.com/dine-in` items alongside Kashmiri simulated dishes, revenue vs. margin matrix, and P&L waterfall (`Gross -> Net Revenue -> COGS -> OpEx -> Operating Profit`). |
 | 2 min | Open `Inventory`, `Catering`, and `Food Waste` | Show FIFO lot valuations, `Reorder Thresholds` coverage, `119` delivered catering events, and raw/prepared waste breakdown (`K13`). |
 | 2 min | Review `Forecasting` and `Customers` | Compare backtest MAE/WAPE against baselines, projected 7-day ingredient requirements (`K31`), and 180-day RFM `KMeans` customer clusters (`k=2`, `ARI=0.9822`). |
-| 3 min | Use `Records` to submit a sales order, supplier/stock receipt, waste incident, or catering booking; export `.xlsx` | Confirm transactional persistence across browser refresh, increment of dataset `revision`, forecast/segmentation invalidation, and reconciled snapshot download matching PostgreSQL. |
-| 1 min | Open `Settings` provenance cards & toggle Dark theme | Show Mendeley `A1`/`A2` (CC BY 4.0) source links clearly separated from the simulated `B-chinar` business workspace. |
+| 3 min | Use `Records` to submit a sales order, supplier/stock receipt, waste incident, or catering booking; open `Reports` | Confirm transactional persistence across browser refresh, increment of dataset `revision`, forecast/segmentation invalidation, live `.xlsx` export, multi-page PDF download, full-scope CSV export, and Power BI `.zip` star-schema snapshot matching PostgreSQL & Excel totals. |
+| 1 min | Open `Settings` & Power BI offline package guide | Toggle Dark theme, inspect [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) / `powerbi/Chinar_Measures.dax` DAX & `Recon Net Revenue Variance (INR) = 0.00`. |
 
 ## Recovery and academic honesty
 
