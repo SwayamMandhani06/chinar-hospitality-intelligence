@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpenText,
   ChefHat,
+  FileText,
   Flame,
   LayoutDashboard,
   LogOut,
@@ -39,6 +40,7 @@ import { FallingLeaves } from "./leaves";
 import { LoginScreen } from "./login";
 import { Operations } from "./management";
 import { Customers, Forecasts } from "./models";
+import { Reports } from "./reports";
 import { Catering, Inventory, Waste } from "./service";
 import { Settings } from "./settings";
 import { Lookup, Select, Workspace } from "./ui";
@@ -54,6 +56,7 @@ const PAGES = [
   { key: "forecasts", title: "Forecasting", group: "Intelligence", Icon: TrendingUp },
   { key: "customers", title: "Customers", group: "Intelligence", Icon: Users },
   { key: "records", title: "Records", group: "Workspace", Icon: BookOpenText },
+  { key: "reports", title: "Reports", group: "Workspace", Icon: FileText },
   { key: "settings", title: "Settings", group: "Workspace", Icon: SettingsIcon },
 ] as const;
 
@@ -270,6 +273,7 @@ function DashboardShell({
     forecasts: () => <Forecasts />,
     customers: () => <Customers />,
     records: () => <Operations />,
+    reports: () => <Reports />,
     settings: () => <Settings />,
   };
 

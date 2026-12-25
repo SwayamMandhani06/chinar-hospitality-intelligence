@@ -27,12 +27,14 @@ def test_frozen_schema_and_policies():
     configure_mappers()
     output = StringIO()
     cfg = Config(str(INI), output_buffer=output)
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["0006_workspace_auth"]
+    assert ScriptDirectory.from_config(cfg).get_heads() == ["0007_bi_reporting_views"]
     command.upgrade(cfg, "head", sql=True)
     upgrade = normalized(output.getvalue())
     tables = Base.metadata.sorted_tables
     assert len(tables) == len(Base.registry.mappers) == 45
     assert upgrade.count("CREATE TABLE ") == len(tables) + 1  # + alembic_version
+    assert upgrade.count("CREATE VIEW v_bi_") == 19
+    assert "WITH (security_invoker = true)" in upgrade
     assert "CREATE TRIGGER check_revision BEFORE UPDATE OF revision ON dataset" in upgrade
     assert WORK_SCOPE == catalogue("B-work").scope
     assert all(catalogue(code).scope != WORK_SCOPE for code in RELEASES)

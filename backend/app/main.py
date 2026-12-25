@@ -24,6 +24,7 @@ from .customers.router import router as customers
 from .forecast.router import router as forecasts
 from .operations.router import router as operations
 from .operations.writes import router as writes
+from .reports.router import router as reports
 
 logger = logging.getLogger("uvicorn.error.chinar")
 router = APIRouter(prefix="/api/v1")
@@ -235,5 +236,10 @@ def create_app(
         responses={
             n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 415, 422, 500, 503)
         },
+    )
+    app.include_router(
+        reports,
+        prefix="/api/v1",
+        responses={n: {"model": Failure} for n in (400, 401, 403, 404, 409, 413, 422, 500, 503)},
     )
     return app

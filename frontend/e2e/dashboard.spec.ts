@@ -206,6 +206,36 @@ if (mode === "persistent") {
     await visit(page, "records");
     await shot(page, "records");
 
+    const previewWait = capture(page, "reports/preview");
+    await visit(page, "reports");
+    const previewBody = await (await previewWait).json();
+    expect(previewBody.kpis.length).toBeGreaterThan(0);
+    await shot(page, "reports");
+
+    const pdfWait = page.waitForResponse(
+      (r) => r.request().method() === "GET" && new URL(r.url()).pathname.endsWith("/reports/business"),
+    );
+    await page.getByRole("button", { name: /Download PDF Report/i }).click();
+    const pdfRes = await pdfWait;
+    expect(pdfRes.status()).toBe(200);
+    expect(pdfRes.headers()["content-type"]).toContain("application/pdf");
+
+    const zipWait = page.waitForResponse(
+      (r) => r.request().method() === "GET" && new URL(r.url()).pathname.endsWith("/reports/snapshot"),
+    );
+    await page.getByRole("button", { name: /Power BI Package/i }).click();
+    const zipRes = await zipWait;
+    expect(zipRes.status()).toBe(200);
+    expect(zipRes.headers()["content-type"]).toContain("application/zip");
+
+    const csvWait = page.waitForResponse(
+      (r) => r.request().method() === "GET" && new URL(r.url()).pathname.endsWith("/exports/sales_orders"),
+    );
+    await page.getByRole("button", { name: /Export Full CSV/i }).click();
+    const csvRes = await csvWait;
+    expect(csvRes.status()).toBe(200);
+    expect(csvRes.headers()["content-type"]).toContain("text/csv");
+
     await visit(page, "settings");
     await expect(page.getByText("Administrator Session & Access")).toBeVisible();
     await expect(page.getByText("Data Provenance & Academic Transparency")).toHaveCount(0);
@@ -249,13 +279,22 @@ if (mode === "disposable") {
     await expect(page.locator(".notice-banner").first()).toContainText("Revision 3");
     await shot(page, "completed-form");
 
-    // 3. Refresh browser and confirm session cookie + revision 3 persisted
+    // 3. Refresh browser and confirm session cookie + revision 3 persisted and reports reflect update
     await page.reload();
     await settled(page);
     const insightsReloadWait = capture(page, "insights");
     await visit(page, "overview");
     const checkInsights = await (await insightsReloadWait).json();
     expect(checkInsights.context.revision).toBe(3);
+
+    const repWait = capture(page, "reports/preview");
+    await visit(page, "reports");
+    const repData = await (await repWait).json();
+    expect(repData.context.revision).toBe(3);
+    await shot(page, "reports-disposable");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, "reports-mobile-disposable");
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // 4. Logout clears session and returns to login screen
     await page.getByRole("button", { name: "Sign out" }).click();

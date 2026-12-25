@@ -323,9 +323,18 @@ def test_migrated_catalog(db):
     with db["owner"].connect() as c:
         assert (
             c.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0006_workspace_auth"
+            == "0007_bi_reporting_views"
         )
         assert set(sa.inspect(c).get_table_names()) == set(TABLES) | {"alembic_version"}
+        bi_views = set(
+            c.scalars(
+                sa.text(
+                    "SELECT viewname FROM pg_views "
+                    "WHERE schemaname='public' AND viewname LIKE 'v_bi_%'"
+                )
+            )
+        )
+        assert len(bi_views) == 19
         forced = c.scalars(
             sa.text("""
             SELECT relname FROM pg_class WHERE relnamespace='public'::regnamespace

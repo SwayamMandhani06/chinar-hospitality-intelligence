@@ -40,7 +40,7 @@ def register(owner, src, principal):
         guard(s)
         require(
             scalar(s, "SELECT version_num FROM alembic_version")
-            in ("0005_customers", "0006_workspace_auth"),
+            in ("0005_customers", "0006_workspace_auth", "0007_bi_reporting_views"),
             "migration",
         )
         require(

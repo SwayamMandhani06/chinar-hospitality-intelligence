@@ -97,6 +97,79 @@ export type ActivityItem = {
   recorded_at: string;
 };
 
+export type ReportType =
+  | "executive"
+  | "sales_profitability"
+  | "inventory_procurement"
+  | "catering"
+  | "waste"
+  | "customers"
+  | "forecasting";
+
+export type ExportTable =
+  | "sales_orders"
+  | "sales_lines"
+  | "inventory_lots"
+  | "inventory_movements"
+  | "catering_events"
+  | "waste"
+  | "expenses"
+  | "shrinkage"
+  | "forecasts"
+  | "customer_segments"
+  | "reconciliation_summary";
+
+export type ReportMetric = {
+  key: string;
+  label: string;
+  value: string | number | null;
+  formatted: string;
+  unit: string;
+};
+
+export type ReportChartPoint = {
+  label: string;
+  value: number;
+  secondary?: number | null;
+  formatted: string;
+};
+
+export type ReportChart = {
+  title: string;
+  kind: "bar" | "line" | "hbar";
+  unit: string;
+  primary_label: string;
+  secondary_label?: string | null;
+  points: ReportChartPoint[];
+};
+
+export type ReportTable = {
+  title: string;
+  columns: string[];
+  rows: string[][];
+  total_rows: number;
+  truncated: boolean;
+};
+
+export type ReportPreview = {
+  request_id: string;
+  context: Release;
+  report_type: ReportType;
+  title: string;
+  start: string;
+  end: string;
+  outlet_id: number | null;
+  outlet_label: string;
+  generated_at: string;
+  currency: string | null;
+  disclosure: string;
+  warnings: string[];
+  kpis: ReportMetric[];
+  chart: ReportChart | null;
+  secondary_chart: ReportChart | null;
+  tables: ReportTable[];
+};
+
 export const simulated = (c: Release) => c.release.startsWith("B-");
 export const writable = (c: Release) =>
   (c.release === "B-work" || c.release === "B-chinar") && c.revision > 0;
@@ -437,9 +510,9 @@ export class Session {
     return result;
   }
 
-  async downloadWorkbook(): Promise<void> {
+  private async _triggerDownload(path: string, fallbackName: string): Promise<void> {
     const res = await apiFetch<Response>(
-      `/datasets/${encodeURIComponent(this.scope.dataset_id)}/export/workbook`,
+      `/datasets/${encodeURIComponent(this.scope.dataset_id)}/${path}`,
       { method: "GET" },
       { bearerToken: this.bearerToken, raw: true },
     );
@@ -447,10 +520,41 @@ export class Session {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Chinar_Hospitality_Live_Snapshot_rev${this.scope.revision}.xlsx`;
+    link.download = fallbackName;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  }
+
+  async downloadWorkbook(): Promise<void> {
+    await this._triggerDownload(
+      "export/workbook",
+      `Chinar_Hospitality_Live_Snapshot_rev${this.scope.revision}.xlsx`,
+    );
+  }
+
+  async downloadReportPdf(reportType: ReportType, params: Params = {}): Promise<void> {
+    const qs = query({ ...params, type: reportType, revision: this.scope.revision });
+    await this._triggerDownload(
+      `reports/business${qs}`,
+      `Chinar_${reportType}_rev${this.scope.revision}.pdf`,
+    );
+  }
+
+  async downloadExportCsv(table: ExportTable, params: Params = {}): Promise<void> {
+    const qs = query({ ...params, revision: this.scope.revision });
+    await this._triggerDownload(
+      `exports/${encodeURIComponent(table)}${qs}`,
+      `chinar_${table}_rev${this.scope.revision}.csv`,
+    );
+  }
+
+  async downloadPowerBiSnapshot(params: Params = {}): Promise<void> {
+    const qs = query({ ...params, revision: this.scope.revision });
+    await this._triggerDownload(
+      `reports/snapshot${qs}`,
+      `Chinar_PowerBI_Snapshot_rev${this.scope.revision}.zip`,
+    );
   }
 }

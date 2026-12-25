@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Isolated transport fixtures for layout, error recovery, theme, and accessibility regression.
-test("isolated shell handles login, all 11 views, recovery, theme toggle, and responsive widths", async ({
+test("isolated shell handles login, all 12 views, recovery, theme toggle, and responsive widths", async ({
   page,
 }) => {
   const base = "http://127.0.0.1:8001/api/v1";
@@ -99,6 +99,29 @@ test("isolated shell handles login, all 11 views, recovery, theme toggle, and re
       await route.fulfill({ json: { request_id: "ws", workspace: context, benchmarks: [], user } });
       return;
     }
+    if (path.endsWith("/reports/preview")) {
+      await route.fulfill({
+        json: {
+          request_id: "rep-fixture",
+          context,
+          report_type: "executive",
+          title: "Executive Business Performance Report",
+          start: "2025-12-01",
+          end: "2026-12-01",
+          outlet_id: null,
+          outlet_label: "All Outlets",
+          generated_at: "2026-12-01T10:00:00+05:30",
+          currency: "INR",
+          disclosure: "Simulated dataset disclosure",
+          warnings: [],
+          kpis: [{ key: "K03", label: "Net Revenue", value: "1000", formatted: "₹1,000", unit: "INR" }],
+          chart: null,
+          secondary_chart: null,
+          tables: [{ title: "Summary", columns: ["Period", "Net Revenue"], rows: [["2025-12", "₹1,000"]], total_rows: 1, truncated: false }],
+        },
+      });
+      return;
+    }
     if (outage && path.endsWith("/sales/trends")) {
       outage = false;
       await route.fulfill({ status: 503, json: { code: "DATABASE_UNAVAILABLE" } });
@@ -170,6 +193,7 @@ test("isolated shell handles login, all 11 views, recovery, theme toggle, and re
     "forecasts",
     "customers",
     "records",
+    "reports",
     "settings",
   ]) {
     await page.locator(`nav a[href="#${key}"]`).click();

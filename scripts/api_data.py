@@ -44,10 +44,16 @@ def inspect(settings, *, allow_previous=False):
         heads = conn.execute("SELECT version_num FROM public.alembic_version").fetchall()
         print("chinar_dev migrations", heads)
         require(len(heads) == 1, "expected one migration revision")
-        return heads[0][0] == "0006_workspace_auth" or (
+        return heads[0][0] == "0007_bi_reporting_views" or (
             allow_previous
             and heads[0][0]
-            in ("0002_observations", "0003_operations", "0004_forecasts", "0005_customers")
+            in (
+                "0002_observations",
+                "0003_operations",
+                "0004_forecasts",
+                "0005_customers",
+                "0006_workspace_auth",
+            )
         )
 
 
@@ -92,7 +98,13 @@ def report(engine):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--initialize", nargs="+", choices=(*RELEASES, "B-work", CHINAR_WORK))
-    codes = parser.parse_args().initialize or []
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="Upgrade chinar_dev Alembic migrations to head using chinar_owner",
+    )
+    args = parser.parse_args()
+    codes = args.initialize or []
     settings = Settings()
     require(
         (
@@ -106,12 +118,12 @@ def main():
         == ("development", "127.0.0.1", 5433, "chinar_app", "chinar_dev", "psycopg"),
         "expected local Chinar development target",
     )
-    ready = inspect(settings)
+    ready = inspect(settings, allow_previous=args.upgrade)
     engine = open_engine(settings)
     try:
-        if ready:
+        if ready and not args.upgrade:
             report(engine)
-        if not codes:
+        if not codes and not args.upgrade:
             if not ready:
                 print("Development schema is not at head. No changes requested.")
             return
@@ -123,10 +135,12 @@ def main():
             username="chinar_owner", password=getpass("Existing chinar_owner password: ")
         )
         cfg.attributes["owner_url"] = url
-        if not ready:
-            command.upgrade(cfg, "head")
+        command.upgrade(cfg, "head")
         command.check(cfg)
         require(inspect(settings), "migration incomplete")
+        if args.upgrade and not codes:
+            report(engine)
+            return
         owner = open_engine(
             settings.model_copy(
                 update={

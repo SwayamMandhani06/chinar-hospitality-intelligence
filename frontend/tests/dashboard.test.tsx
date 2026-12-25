@@ -11,6 +11,7 @@ import {
   writable,
   type Release,
 } from "../lib/dashboard";
+import { Reports } from "../app/reports";
 import { Read, Table, Workspace } from "../app/ui";
 import { Profiles, ForecastResult } from "../app/models";
 import { Metric } from "../app/finance";
@@ -275,4 +276,74 @@ it("renders administrator login without manual token input and restores authenti
 
   expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
   expect(screen.queryByText("Active release")).toBeNull();
+});
+
+it("renders Reports hub and requests authoritative preview and export routes", async () => {
+  mock
+    .mockResolvedValueOnce(
+      Response.json({
+        request_id: "rep-1",
+        context: c,
+        report_type: "executive",
+        title: "Executive Business Performance Report",
+        start: "2025-12-01",
+        end: "2026-12-01",
+        outlet_id: null,
+        outlet_label: "All Outlets",
+        generated_at: "2026-12-01T10:00:00+05:30",
+        currency: "INR",
+        disclosure: "Simulated dataset disclosure",
+        warnings: [],
+        kpis: [{ key: "K03", label: "Net Revenue", value: "39338677.75", formatted: "₹3,93,38,677.75", unit: "INR" }],
+        chart: null,
+        secondary_chart: null,
+        tables: [
+          {
+            title: "Period Performance Summary",
+            columns: ["Period", "Net Revenue"],
+            rows: [["Dec 2025", "₹31,25,000"]],
+            total_rows: 1,
+            truncated: false,
+          },
+        ],
+      }),
+    )
+    .mockResolvedValueOnce(
+      new Response(new Blob(["%PDF-1.4\n"], { type: "application/pdf" }), { status: 200 }),
+    )
+    .mockResolvedValueOnce(
+      new Response(new Blob(["order_id,net_revenue\n1,550\n"], { type: "text/csv" }), { status: 200 }),
+    )
+    .mockResolvedValueOnce(
+      new Response(new Blob(["PK\x03\x04"], { type: "application/zip" }), { status: 200 }),
+    );
+
+  const origCreateObjUrl = URL.createObjectURL;
+  const origRevokeObjUrl = URL.revokeObjectURL;
+  const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  URL.createObjectURL = vi.fn(() => "blob:test-chinar");
+  URL.revokeObjectURL = vi.fn();
+  try {
+    const client = new Session(c, "csrf-xyz");
+    render(wrap(client, <Reports />));
+    expect(await screen.findByText("Executive Business Performance Report")).toBeTruthy();
+    expect(screen.getByText("₹3,93,38,677.75")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Download PDF Report/i }));
+    await waitFor(() =>
+      expect(mock.mock.calls.some(([u]) => String(u).includes("/reports/business"))).toBe(true),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Export Full CSV/i }));
+    await waitFor(() =>
+      expect(mock.mock.calls.some(([u]) => String(u).includes("/exports/sales_orders"))).toBe(true),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Power BI Package/i }));
+    await waitFor(() =>
+      expect(mock.mock.calls.some(([u]) => String(u).includes("/reports/snapshot"))).toBe(true),
+    );
+  } finally {
+    clickSpy.mockRestore();
+    URL.createObjectURL = origCreateObjUrl;
+    URL.revokeObjectURL = origRevokeObjUrl;
+  }
 });
